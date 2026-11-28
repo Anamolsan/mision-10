@@ -312,6 +312,13 @@ textarea.campo{font:inherit;font-size:1.05rem;resize:vertical}
 .espbtn svg{width:58px}
 .espbtn small{font-weight:600;font-size:.78rem}
 .espbtn.sel{outline:4px solid var(--azul);outline-offset:2px;background:#e2f1fd}
+/* guías */
+.panel.guia{display:flex;gap:12px;align-items:flex-start}
+.g-num{font-size:2rem;width:54px;height:54px;flex:none;border-radius:16px;background:linear-gradient(135deg,#fff7c2,#ffd23f);display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.panel.guia h3{margin:2px 0 6px;color:var(--azul2)}
+.g-tx{font-size:1.08rem;line-height:1.5}
+.g-mini{display:inline-block;background:#f3f8fc;border-radius:99px;padding:3px 10px;margin:3px 4px 0 0;font-size:.95rem;font-weight:600}
+.guias-btn{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:18px 0}
 /* jugadores y ranking */
 .jugadores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:16px}
 .jug{position:relative;background:#fff;border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.13);text-align:center;transition:transform .12s}
@@ -951,7 +958,7 @@ function inicio(){
   }).join('');
   const frases = ['¿Qué examen estudiamos hoy?','¡Hoy vamos a aprender un montón!','¿Preparado para ganar puntos?','¡Juntos vamos a sacar un 10!'];
   app.innerHTML = hud(`<button class="avbtn" id="mipj" title="Mi personaje">${miPJ()}</button><div class="logo mini">MISIÓN <span>10</span></div><button class="pill" id="cambia">👤 ${esc(NOMBRE)} · cambiar</button>`) + `
-    <div class="hero"><div class="av">${miPJ({bob:true})}</div><div style="flex:1"><h1>${saludo()}, ${esc(NOMBRE)}!</h1><div class="hero2"><div class="av-mini">${gotita('feliz')}</div><div class="bocadillo">Soy <b>Gotita</b>. ${pick(frases)}</div></div><button class="pill" id="editpj" style="margin-top:8px;display:inline-flex">✏️ Cambiar mi personaje</button></div></div>
+    <div class="hero"><div class="av">${miPJ({bob:true})}</div><div style="flex:1"><h1>${saludo()}, ${esc(NOMBRE)}!</h1><div class="hero2"><div class="av-mini">${gotita('feliz')}</div><div class="bocadillo">Soy <b>Gotita</b>. ${pick(frases)}</div></div><button class="pill" id="editpj" style="margin-top:8px;display:inline-flex">✏️ Cambiar mi personaje</button> <button class="pill" id="ayuda" style="margin-top:8px;display:inline-flex">❓ Cómo se juega</button></div></div>
     ${nivelHTML()}
     ${(() => { const r = recomendacion(); const px = proximosExamenes().slice(0,3); return `<div class="panel examenes-home"><h3 style="margin:0 0 8px">📅 Próximos exámenes</h3>${px.map(e=>examenHTML(e,false)).join('')}${r?`<button class="big g latido" id="hoytoca" style="width:100%;margin-top:8px">👉 Hoy toca: ${r.t.emoji} ${esc(r.t.asignatura)} · Día ${r.k+1}</button>`:''}<div style="text-align:center;margin-top:8px"><button class="pill" id="vercal" style="display:inline-flex">Ver todos los exámenes</button></div></div>`; })()}
     <div class="acciones"><button class="big" id="rank">🏆 Ranking</button>${botonesPremios()}</div>
@@ -963,6 +970,7 @@ function inicio(){
   app.querySelectorAll('[data-eva]').forEach(b => b.onclick = () => { evaVista = +b.dataset.eva; inicio(); });
   const edita = () => editaJugador(PF.actual, inicio);
   app.querySelector('#mipj').onclick = edita; app.querySelector('#editpj').onclick = edita;
+  app.querySelector('#ayuda').onclick = () => guiaNinos(inicio);
   app.querySelector('#rank').onclick = () => ranking(inicio);
   app.querySelector('#vercal').onclick = () => calendario(inicio);
   const ht = app.querySelector('#hoytoca'); if (ht) ht.onclick = () => { const r = recomendacion(); empiezaDia(r.t, r.k); };
@@ -1013,6 +1021,48 @@ function calendario(volver){
   conectaExamenes();
 }
 
+// ---------- guías ----------
+function guia(titulo, intro, secciones, volver, leer){
+  app.innerHTML = `<div class="hud"><button class="back">⬅ Volver</button></div>
+    <h1 class="titulo-tema" style="text-align:center">${titulo}</h1>
+    <div class="hero" style="justify-content:center"><div class="av" style="width:90px">${gotita('feliz2',{bob:true, color:'azul', acc:'nada', mascota:'nada'})}</div><div class="bocadillo">${intro}</div></div>
+    ${leer?'<div style="text-align:center;margin-bottom:12px"><button class="big l" id="leer">🔊 Que me lo lea Gotita</button></div>':''}
+    ${secciones.map(([e,h_,x],i)=>`<div class="panel guia"><div class="g-num">${e}</div><div><h3>${h_}</h3><div class="g-tx">${x}</div></div></div>`).join('')}
+    <div style="text-align:center;margin:10px 0 20px"><button class="big g" id="fin">¡Entendido! ➜</button></div>`;
+  app.querySelector('.back').onclick = volver; app.querySelector('#fin').onclick = () => { calla(); volver(); };
+  const l = app.querySelector('#leer'); if (l) l.onclick = () => speak(secciones.map(([,h_,x])=>h_+'. '+x).join('. '));
+  window.scrollTo(0,0);
+}
+const mini = (ico, txt) => `<span class="g-mini">${ico} ${txt}</span>`;
+function guiaNinos(volver){
+  guia('📖 ¿Cómo se juega?', '¡Hola! Soy <b>Gotita</b>. Te explico cómo jugar a <b>Misión 10</b> para aprender jugando y sacar un 10. 💪', [
+    ['👤','1. Elige tu jugador','Toca tu nombre en "¿Quién juega hoy?". Si es la primera vez, pulsa <b>➕ Nuevo jugador</b>: escribe tu nombre o un apodo y <b>hazte tu personaje</b>. Puedes ser un niño, una niña, ¡o un gato, un dragón, un robot...!'],
+    ['📅','2. Mira qué examen toca','En tu pantalla verás <b>Próximos exámenes</b> y cuántos días faltan. El botón verde <b>👉 Hoy toca</b> te lleva justo a lo que tienes que estudiar hoy.'],
+    ['🗺️','3. El camino de cada tema','Cada tema tiene un camino de <b>5 días</b>. Lo mejor es hacer <b>un día cada tarde</b>. Pulsa el círculo que dice <b>¡EMPEZAR!</b>'],
+    ['📚','4. Primero, aprende','Al empezar salen <b>tarjetas</b> con lo que tienes que saber. Léelas con calma. Si quieres, pulsa <b>🔊</b> y te las leo yo.'],
+    ['🎮','5. Después, ¡a jugar!','Hay muchos juegos: '+mini('🅰️','elegir la respuesta')+mini('✅','verdadero o falso')+mini('🔗','unir parejas')+mini('🔢','ordenar')+mini('📦','meter en cajas')+mini('👆','tocar en el dibujo o el mapa')+mini('⌨️','escribir números')+mini('✍️','escribir palabras')+mini('🗣️','decirlo en voz alta')],
+    ['🗣️','6. "Dilo en voz alta"','En estas preguntas tienes que <b>explicarlo con tus palabras</b> (¡mejor a tu mamá o tu papá!). Luego miras la respuesta y dices si lo sabías. <b>Sé sincero</b>: así el juego sabe qué tienes que repasar.'],
+    ['⭐','7. Gana puntos','Cada acierto suma <b>10 puntos</b>. Si aciertas varias seguidas tienes una <b>racha 🔥</b> y los puntos valen el doble, el triple... ¡o x4!'],
+    ['💡','8. Equivocarse está bien','Si fallas, te explico la respuesta y <b>esa pregunta vuelve a salir</b> más tarde y otro día. ¡Así es como el cerebro aprende! 🧠 Y cada vez que juegas, las preguntas cambian.'],
+    ['🎁','9. Premios','Con los puntos <b>subes de nivel</b> (de Gotita a Océano... ¡y Leyenda!). Ganas <b>cofres sorpresa</b> con pegatinas para tu álbum. En la <b>🛍️ Tienda</b> compras gorras, mascotas, colores y fondos. Gastar puntos <b>no te baja de nivel</b>.'],
+    ['🏆','10. El ranking','Puedes ver cómo van tus amigos. Pero lo más importante no es ganar: es la <b>💪 Constancia</b>, ¡los días que estudias!'],
+    ['🧘','11. Descansa','Si llevas mucho rato, haz una pausa: bebe agua, muévete y descansa la vista. Tu cerebro guarda lo aprendido cuando descansas y duermes. 😴']
+  ], volver, true);
+}
+function guiaMamas(volver){
+  guia('👩 Guía para mamás', 'Todo lo que necesitáis saber sobre <b>Misión 10</b>, el juego para que los niños de 3º estudien los exámenes jugando.', [
+    ['🎯','¿Qué es Misión 10?','Un juego para estudiar los temas de cada examen en <b>5 días</b> (un ratito cada tarde). Cada día empieza con tarjetas para aprender y sigue con juegos y preguntas. Está pensado con criterios educativos: <b>recordar sin mirar</b>, <b>repetir lo que falla</b> en días distintos y <b>explicarlo con sus palabras</b>.'],
+    ['📱','Cómo empezar','Abrid el enlace en el ordenador, la tablet o el móvil (mejor con <b>Chrome</b> o <b>Edge</b>). Pulsad <b>➕ Nuevo jugador</b> y que vuestro hijo o hija se haga su personaje.<br>⚠️ El progreso se guarda <b>en cada aparato</b>: si juega en dos aparatos distintos, tendrá dos progresos diferentes. Lo mejor es usar siempre el mismo.'],
+    ['📅','Calendario y "Hoy toca"','En la pantalla principal salen los <b>próximos exámenes</b>, con los días que faltan y <b>lo que hay que preparar</b> (tocad cada examen para verlo). El botón <b>👉 Hoy toca</b> elige solo el tema más urgente.'],
+    ['💡','Cómo ayudarles a estudiar','• <b>Poco y a menudo</b>: un día del juego (15-20 min) cada tarde es mejor que todo de golpe.<br>• Las preguntas <b>🗣️ "Dilo en voz alta"</b> son las que más ayudan: escuchadles y preguntadles "¿por qué?".<br>• <b>Elogiad el esfuerzo</b> ("has trabajado mucho") más que el resultado.<br>• Los <b>fallos son buenos</b>: el juego los repite para fijarlos.<br>• El día antes del examen, un <b>⚡ Repaso relámpago</b> y a <b>dormir bien</b>.<br>• En cada tema, "👩 Para mamá" muestra lo que entra en el examen y lo que ya han practicado.'],
+    ['📤','Zona de mamás: subir materia nueva','Está abajo del todo en "¿Quién juega?" y pide una <b>clave</b> (os la da Ana).<br>1️⃣ Elegid la <b>asignatura</b>.<br>2️⃣ Escribid el <b>tema</b> (por ejemplo: "Tema 3 · Las plantas").<br>3️⃣ Marcad la <b>evaluación</b> y la <b>fecha del examen</b>.<br>4️⃣ Copiad <b>lo que ha dicho la profe</b> que entra (muy útil).<br>5️⃣ Subid <b>fotos</b> del libro, del cuaderno o de la hoja de la profe. Que se lean bien y <b>sin caras de niños</b>.<br>6️⃣ Pulsad <b>Enviar materia</b>.<br>Ana lo convierte en un tema nuevo del juego. En la lista veréis "⏳ Pendiente" o "✅ Ya está en el juego".'],
+    ['📘','Evaluaciones','Los temas se agrupan por evaluación. Cuando empieza una nueva, los temas anteriores pasan a <b>"📦 (repaso)"</b>: siguen ahí por si quieren repasar, pero ya no salen en el calendario. Los <b>puntos, niveles, personajes y premios se conservan</b>.'],
+    ['🏆','Ranking entre amigos','Cada niño aparece con su <b>apodo, su personaje y sus puntos</b>. También hay un ranking de <b>💪 Constancia</b> (días estudiados), para premiar el esfuerzo y no solo los aciertos. Si veis un nombre raro o alguien desconocido, avisad a Ana.'],
+    ['🔒','Privacidad y seguridad','• Solo se pide un <b>nombre o apodo</b>, sin apellidos.<br>• No hay publicidad ni enlaces externos.<br>• En el ranking solo se comparte el apodo, el personaje y los puntos.<br>• Las fotos de la Zona de mamás solo las ve Ana para preparar los temas.'],
+    ['🛠️','Si algo no funciona','• <b>No se oye la voz</b>: subid el volumen y usad Chrome o Edge.<br>• <b>No aparece lo nuevo</b>: recargad la página (en el ordenador, Ctrl + F5).<br>• <b>Se ha perdido el progreso</b>: pasa si se borran los datos del navegador o se cambia de aparato.<br>• Cualquier otra cosa: decídselo a Ana.']
+  ], volver, false);
+}
+
 // ---------- zona de mamás ----------
 const ASIGNATURAS = ['Lengua','Matemáticas','Ciencias Sociales','Ciencias Naturales','Inglés','Otra'];
 let mamasOK = false;
@@ -1032,6 +1082,7 @@ function zonaMamas(volver){
   }
   app.innerHTML = `<div class="hud"><button class="back">⬅ Volver</button></div>
     <h1 class="titulo-tema">👩‍👧‍👦 Zona de mamás</h1>
+    <div style="margin:-4px 0 12px"><button class="pill" id="gm2" style="display:inline-flex">📖 Ver la guía para mamás</button></div>
     ${ONLINE ? '' : '<div class="panel" style="background:#fff3c4"><b>⚠️ Todavía no está conectada la base de datos.</b><br>Hasta entonces, mandad las fotos a Ana por WhatsApp y ella las añade al juego.</div>'}
     <div class="panel">
       <h2 style="margin-top:0">📤 Subir materia nueva</h2>
@@ -1056,6 +1107,7 @@ function zonaMamas(volver){
     </div>
     <div class="panel"><h2 style="margin-top:0">📬 Materia enviada</h2><div id="lista">${ONLINE?'⏳ Cargando...':'Aparecerá aquí cuando la base de datos esté conectada.'}</div></div>`;
   app.querySelector('.back').onclick = volver;
+  app.querySelector('#gm2').onclick = () => guiaMamas(() => zonaMamas(volver));
   const sel = {asig:null, eva:null}; let fotos = [];
   ['asig','eva'].forEach(k => app.querySelectorAll('#'+k+' button').forEach(b => b.onclick = () => { sel[k] = b.dataset.v; app.querySelectorAll('#'+k+' button').forEach(x=>x.classList.toggle('sel', x===b)); }));
   app.querySelector('#fotos').onchange = async e => {
@@ -1165,7 +1217,7 @@ function quienJuega(){
     ${filas.length ? `<div style="text-align:right;margin:-6px 0 12px"><button class="pill" id="editar" style="display:inline-flex">✏️ Editar o borrar jugadores</button></div>` : ''}
     <div class="panel"><h2 style="text-align:center;margin-bottom:10px">🏆 Así van todos</h2><div id="rkbox"></div>
       <div style="text-align:center;margin-top:8px"><button class="big w" id="vertodo">Ver ranking completo</button></div></div>
-    <div style="text-align:center;margin:18px 0"><button class="pill" id="mamas" style="display:inline-flex;font-size:1rem">👩‍👧‍👦 Zona de mamás</button></div>`;
+    <div class="guias-btn"><button class="big y" id="gninos">📖 ¿Cómo se juega?</button><button class="pill" id="gmamas" style="display:inline-flex;font-size:1rem">👩 Guía para mamás</button><button class="pill" id="mamas" style="display:inline-flex;font-size:1rem">👩‍👧‍👦 Zona de mamás</button></div>`;
   app.querySelectorAll('.jbtn').forEach(b => b.onclick = () => { cargaPerfil(b.dataset.id); aplicaFondo(); speak('¡Hola, '+NOMBRE+'!'); inicio(); });
   app.querySelector('#nuevo').onclick = () => editaPersonaje({nuevo:true, volver:quienJuega, alTerminar:(cfg,n,gc) => { const id = nuevoId(); PF.lista.push({id, nombre:n}); cargaPerfil(id); S._personaje = cfg; P().color = gc||'azul'; save(); sync(); aplicaFondo(); confeti(50); fanfarria(); speak('¡Bienvenido, '+n+'!'); inicio(); }});
   const ed = app.querySelector('#editar'); if (ed) ed.onclick = () => app.querySelector('.jugadores').classList.toggle('editando');
@@ -1177,6 +1229,8 @@ function quienJuega(){
   });
   app.querySelector('#vertodo').onclick = () => ranking(quienJuega);
   app.querySelector('#mamas').onclick = () => zonaMamas(quienJuega);
+  app.querySelector('#gninos').onclick = () => guiaNinos(quienJuega);
+  app.querySelector('#gmamas').onclick = () => guiaMamas(quienJuega);
   pintaRanking(app.querySelector('#rkbox'), null, 5);
 }
 function nuevoJugador(){
