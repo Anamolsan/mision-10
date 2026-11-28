@@ -1,6 +1,6 @@
 // =============================================================
 //  INGLÉS · UNIT 2 · BODY PARTS · 3º de Primaria
-//  Mini-test todos los lunes: 8 palabras + 2 frases dictadas
+//  Mini-test todos los lunes: la profe DICTA 8 palabras + 2 frases y ellos las escriben
 // =============================================================
 (function(){
 const P = a => a[Math.floor(Math.random()*a.length)];
@@ -20,7 +20,13 @@ function oye(lista){ const w = P(lista); const otros = mezcla(lista.filter(x=>x!
   return {t:'quiz', q:'🎧 Escucha y toca el dibujo correcto:', en:w[0], o:[w[2], ...otros.map(x=>x[2])], a:0, why:`<b>${w[0]}</b> = ${w[1]}`}; }
 function traduce(lista){ const w = P(lista); const otros = mezcla(lista.filter(x=>x!==w)).slice(0,3);
   return {t:'quiz', q:`¿Cómo se dice <b>${w[1]}</b> en inglés? ${w[2]||''}`, html:true, o:[w[0], ...otros.map(x=>x[0])], a:0}; }
-function escribe(lista){ const w = P(lista); return {t:'txt', q:`✍️ Escucha y escribe en inglés: ${w[2]||''} (${w[1]})`, en:w[0], a:w[0]}; }
+function escribe(lista){ const w = P(lista); return {t:'txt', q:'🎧 Escucha la palabra y escríbela en inglés:', en:w[0], a:w[0], why:`<b>${w[0]}</b> = ${w[1]}`}; }
+// Dictado de la semana: todas las palabras, una a una, sin pistas
+function dictadoPasos(lista, frases){
+  return [{ t:'learn', e:'✍️', h:'Dictado de la semana', x:'¡Como en el mini-test! Gotita dice una palabra en inglés y tú la <b>escribes</b>.<br>🔊 Puedes escucharla todas las veces que quieras.<br>No hay pistas... ¡concéntrate! 🎧' }]
+    .concat(lista.map(w => ({ t:'txt', q:'🎧 Escucha la palabra y escríbela en inglés:', en:w[0], a:w[0], why:`<b>${w[0]}</b> = ${w[1]}` })))
+    .concat((frases||[]).map(f => ({ t:'txt', q:'🎧 Dictado: escucha la frase y escríbela.', en:f, a:[f], why:'Fíjate en las mayúsculas, los espacios y el punto final.' })));
+}
 
 const SUJ = [['She','has'],['He','has'],['It','has'],['I','have'],['You','have']];
 const DESC = ['long brown hair','short blond hair','blue eyes','green eyes','brown eyes','a small nose','a big mouth','black hair','four arms','five green eyes','one white tooth','two big ears'];
@@ -72,8 +78,8 @@ TEMAS.push({
     { t:'gen', g:'oye1' }, { t:'gen', g:'oye1' }, { t:'gen', g:'oye1' },
     { t:'match', q:'Une cada palabra con su significado:', pares:W1.slice(0,6).map(w=>[w[0], w[1]]) },
     { t:'gen', g:'tr1' }, { t:'gen', g:'tr1' }, { t:'gen', g:'oye1' },
-    { t:'gen', g:'es1' }, { t:'gen', g:'es1' }, { t:'gen', g:'es1' }, { t:'gen', g:'es1' },
     { t:'gen', g:'color' }, { t:'gen', g:'color' },
+    ...dictadoPasos(W1, ['I have got blue eyes.','She has got a small nose.']),
     { t:'say', q:'Señala tu cara y di en inglés 5 partes.', a:'face, nose, hair, ears, eyes, mouth, teeth...' }
   ]},
 
@@ -86,7 +92,7 @@ TEMAS.push({
     { t:'match', q:'Une cada palabra con su significado:', pares:W2.slice(0,6).map(w=>[w[0], w[1]]) },
     { t:'quiz', q:'Un pie es "foot". ¿Y dos pies?', o:['feet','foots','foot'], a:0, why:'Como tooth → teeth, foot → <b>feet</b>.' },
     { t:'gen', g:'tr2' }, { t:'gen', g:'oye3' }, { t:'gen', g:'oye3' },
-    { t:'gen', g:'es2' }, { t:'gen', g:'es2' }, { t:'gen', g:'es2' },
+    ...dictadoPasos(W2, ['I have got two hands.','It has got four legs.']),
     { t:'gen', g:'numero' }, { t:'gen', g:'numero' }, { t:'gen', g:'numero' }
   ]},
 
@@ -116,8 +122,7 @@ TEMAS.push({
     { t:'gen', g:'isHas' }, { t:'gen', g:'isHas' }, { t:'gen', g:'isHas' },
     { t:'quiz', q:'¿Cuál es la negativa de "She is happy"?', o:['She isn\'t happy.','She hasn\'t happy.','She not happy.'], a:0 },
     { t:'quiz', q:'¿Qué diferencia hay?', o:['"is" = es/está · "has got" = tiene','Significan lo mismo','"is" = tiene · "has got" = es'], a:0 },
-    { t:'gen', g:'esAdj' }, { t:'gen', g:'esAdj' }, { t:'gen', g:'esAdj' },
-    { t:'gen', g:'dictado' },
+    ...dictadoPasos(ADJ.slice(0,8), ['He is tall.','She isn\'t angry.']),
     { t:'say', q:'Di en inglés: "El elefante es grande. No es pequeño."', a:'The elephant is big. It isn\'t small.' }
   ]},
 
@@ -129,17 +134,8 @@ TEMAS.push({
     { t:'gen', g:'trTh' }, { t:'gen', g:'trTh' },
     { t:'quiz', q:'¿Cómo se llamaba el barco de los pilgrims?', o:['Mayflower','Titanic','England'], a:0 },
     { t:'learn', e:'✍️', h:'Spelling: ¡a escribirlas bien!', x:'Fíjate en las letras difíciles:<br><b>Tha<u>nks</u>gi<u>v</u>ing</b> · <b>E<u>ng</u>land</b> (con mayúscula) · <b>pil<u>g</u>rims</b><br><b>Ma<u>y</u>flo<u>w</u>er</b> · <b>hun<u>g</u>ry</b> · <b>Ind<u>ia</u>ns</b> (con mayúscula)<br><b>sha<u>re</u></b> · <b>cele<u>b</u>rate</b> · <b>to<u>g</u>e<u>th</u>er</b> · <b>tha<u>nk</u> you</b> (dos palabras)', en:'Thanksgiving. England. pilgrims. Mayflower. hungry. Indians. share. celebrate. together. thank you.' },
-    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🦃 Acción de Gracias', en:'Thanksgiving', a:'Thanksgiving' },
-    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🏰 Inglaterra', en:'England', a:'England' },
-    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🧳 peregrinos', en:'pilgrims', a:'pilgrims' },
-    { t:'txt', q:'✍️ Escucha y escribe en inglés: ⛵ el barco', en:'Mayflower', a:'Mayflower' },
-    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🍽️ hambriento', en:'hungry', a:'hungry' },
-    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🏕️ indios', en:'Indians', a:'Indians' },
-    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🤝 compartir', en:'share', a:'share' },
-    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🎉 celebrar', en:'celebrate', a:'celebrate' },
-    { t:'txt', q:'✍️ Escucha y escribe en inglés: 👨‍👩‍👧‍👦 juntos', en:'together', a:'together' },
-    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🙏 gracias', en:'thank you', a:'thank you' },
-    { t:'learn', e:'🎯', h:'¡Simulacro de mini-test!', x:'Como el lunes: <b>8 palabras</b> y <b>2 frases</b> dictadas.<br>Escucha bien y escribe despacio. ¡Tú puedes! 💪' },
+    ...dictadoPasos(TH),
+    { t:'learn', e:'🎯', h:'¡Simulacro de mini-test!', x:'Como el lunes: Gotita te dicta <b>8 palabras</b> y <b>2 frases</b>, sin pistas.<br>Escucha bien y escribe despacio. ¡Tú puedes! 💪' },
     { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' },
     { t:'gen', g:'dictTh' }, { t:'gen', g:'dictTh' },
     { t:'say', q:'Cuenta en inglés qué es Thanksgiving con 3 palabras que sepas.', a:'Por ejemplo: The pilgrims were hungry. The Indians share food. We celebrate together. Thank you!' }
