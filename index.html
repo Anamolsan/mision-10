@@ -827,7 +827,7 @@ function inicio(){
     const estrellas = t.dias.reduce((n,_,k)=>n+((d[k]&&d[k].stars)||0),0);
     return `<button class="tcard" data-i="${i}"><div class="band" style="background:linear-gradient(135deg,${t.color},${t.color}cc)"><div class="em">${t.emoji}</div><div class="as">${esc(t.asignatura)}</div><div class="ti">${esc(t.titulo)}</div></div>
       <div class="body"><div class="bar"><i style="width:${hechos/t.dias.length*100}%"></i></div>
-      <div style="margin-top:8px;font-weight:600;display:flex;justify-content:space-between"><span>${hechos===t.dias.length?'🏆 ¡Completado!':'📅 '+hechos+' de '+t.dias.length+' días'}</span><span>⭐ ${estrellas}/${t.dias.length*3}</span></div>
+      <div style="margin-top:8px;font-weight:600;display:flex;justify-content:space-between"><span>${hechos===t.dias.length?'🏆 ¡Camino recorrido!':'📅 '+hechos+' de '+t.dias.length+' días'}</span><span>⭐ ${estrellas}/${t.dias.length*3}</span></div>
       <div class="ex">📝 Examen: ${esc(t.examen||'')}</div>${cuenta}</div></button>`;
   }).join('');
   const frases = ['¿Qué examen estudiamos hoy?','¡Hoy vamos a aprender un montón!','¿Preparado para ganar puntos?','¡Juntos vamos a sacar un 10!'];
@@ -1023,7 +1023,7 @@ function tema(t){
     <h1 class="titulo-tema">${t.emoji} ${esc(t.asignatura)}</h1>
     <h2 class="contorno">${esc(t.titulo)}</h2>
     <div class="fecha">📅 Examen: ${esc(t.examen||'')}</div>
-    ${todo ? `<div class="panel" style="text-align:center"><div style="font-size:2.6rem">🏆</div><b style="font-size:1.3rem">¡Has terminado los ${t.dias.length} días! Ya te sabes el tema.</b><br>Haz un repaso relámpago cada día hasta el examen.</div>` :
+    ${todo ? `<div class="panel" style="text-align:center"><div style="font-size:2.6rem">🏆</div><b style="font-size:1.3rem">¡Has recorrido todo el camino!</b><br>Sigue practicando: cada vez que juegas un día o un repaso relámpago, las preguntas cambian.</div>` :
       `<div class="hero" style="margin:8px 0 0"><div class="av" style="width:80px">${gotita('feliz')}</div><div class="bocadillo">Haz <b>un día cada día</b>. ¡En ${t.dias.length} días te sabrás todo el tema! 💪</div></div>`}
     <div class="camino">${nodos}</div>
     <div class="acciones">
@@ -1038,9 +1038,10 @@ function tema(t){
   app.querySelector('.back').onclick = inicio;
   conecta(() => tema(t));
   app.querySelectorAll('.nodo[data-k]').forEach(b => b.onclick = () => empiezaDia(t, +b.dataset.k));
-  app.querySelector('#rel').onclick = () => {
+  app.querySelector('#rel').onclick = () => relampago(t);
+  const _x = () => {
     const hechos = t.dias.map((_,k)=>k).filter(k=>s.dias[k]&&s.dias[k].done);
-    const pool = juegos(t).filter(p => hechos.includes(p.dia));
+    const pool = juegos(t).filter(p => hechos.includes(p.dia)).concat(autoPreguntas(t, hechos, 6));
     sesion(t, [{t:'learn',e:'⚡',h:'Repaso relámpago',x:'12 preguntas variadas de todo lo que has estudiado. ¡Consigue la racha más larga!'}, ...shuffle(pool).slice(0,12)], {titulo:'Repaso relámpago'});
   };
   app.querySelector('#fal').onclick = () => {
@@ -1050,6 +1051,43 @@ function tema(t){
   app.querySelector('#reset').onclick = () => { if (confirm('¿Seguro que quieres borrar todo el progreso de este tema?')) { delete S[t.id]; save(); tema(t); } };
 }
 
+// Crea preguntas nuevas a partir del material de un día (parejas y clasificaciones)
+function autoPreguntas(t, dias, n){
+  const pares = [], cosas = [];
+  dias.forEach(k => t.dias[k].pasos.forEach(p => {
+    if (p.t === 'match') p.pares.forEach(x => pares.push(x));
+    if (p.t === 'sort') p.items.forEach(([it, c]) => cosas.push([it, p.cajas[c], p.cajas]));
+  }));
+  const out = [], usados = new Set();
+  for (let intento = 0; out.length < n && intento < n*6; intento++){
+    const tipo = Math.floor(Math.random()*4);
+    if (tipo <= 2 && pares.length >= 4){
+      const par = pick(pares), otros = shuffle(pares.filter(x => x !== par && x[1] !== par[1] && x[0] !== par[0])).slice(0,3);
+      const clave = tipo+par[0]; if (usados.has(clave) || otros.length < 2) continue; usados.add(clave);
+      if (tipo === 0) out.push({t:'quiz', q:`¿Qué significa <b>${esc(par[0])}</b>?`, html:true, o:[esc(par[1]), ...otros.map(x=>esc(x[1]))], a:0});
+      else if (tipo === 1) out.push({t:'quiz', q:`¿Qué palabra es? <i>"${esc(par[1])}"</i>`, html:true, o:[esc(par[0]), ...otros.map(x=>esc(x[0]))], a:0});
+      else { const verdad = Math.random() < .5, def = verdad ? par[1] : otros[0][1];
+        out.push({t:'tf', q:`<b>${esc(par[0])}</b>: ${esc(def)}.`, a:verdad, why: verdad ? '' : `<b>${esc(par[0])}</b>: ${esc(par[1])}.`}); }
+    } else if (cosas.length >= 4){
+      const [it, caja, cajas] = pick(cosas); if (usados.has('c'+it)) continue; usados.add('c'+it);
+      out.push({t:'quiz', q:`¿Dónde va <b>${esc(it)}</b>?`, html:true, o:[caja, ...cajas.filter(c => c !== caja)], a:0});
+    }
+  }
+  return out.map((q, i) => Object.assign(q, {id:'auto:'+dias.join('-')+':'+Date.now()+':'+i, dia:dias[0], auto:true}));
+}
+// Mezcla el orden de los juegos dentro de cada bloque (las tarjetas de aprender siguen en su sitio)
+function mezclaBloques(pasos){
+  const out = []; let juegos_ = [];
+  const vuelca = () => { out.push(...shuffle(juegos_)); juegos_ = []; };
+  pasos.forEach(p => { if (p.t === 'learn'){ vuelca(); out.push(p); } else juegos_.push(p); });
+  vuelca(); return out;
+}
+
+function relampago(t){
+  const s = st(t), hechos = t.dias.map((_,k)=>k).filter(k=>s.dias[k]&&s.dias[k].done);
+  const pool = juegos(t).filter(p => hechos.includes(p.dia)).concat(autoPreguntas(t, hechos, 6));
+  sesion(t, [{t:'learn',e:'⚡',h:'Repaso relámpago',x:'12 preguntas variadas de todo lo que has estudiado. ¡Consigue la racha más larga!'}, ...shuffle(pool).slice(0,12)], {titulo:'Repaso relámpago'});
+}
 function empiezaDia(t, k){
   const s = st(t), d = t.dias[k];
   let pasos = [];
@@ -1062,9 +1100,11 @@ function empiezaDia(t, k){
   } else {
     pasos.push({t:'learn',e:d.emoji,h:'Día 1: '+d.titulo,x:'¡Empezamos! Primero leerás unas tarjetas y después jugaremos.<br>⭐ Cada acierto suma puntos.<br>🔥 ¡Si aciertas varias seguidas, los puntos se multiplican!'});
   }
-  pasos = pasos.concat(d.pasos);
+  const extra = autoPreguntas(t, [k], 4);
+  const bloques = mezclaBloques(d.pasos.concat(extra));
+  pasos = pasos.concat(bloques);
   if (d.repasoFinal){
-    const otros = shuffle(juegos(t).filter(p => p.dia < k)).slice(0, d.repasoFinal);
+    const otros = shuffle(juegos(t).filter(p => p.dia < k).concat(autoPreguntas(t, t.dias.map((_,i)=>i).filter(i=>i<k), 6))).slice(0, d.repasoFinal);
     pasos.push({t:'learn',e:'🏆',h:'¡Gran repaso final!',x:'Ahora, preguntas de <b>todo el tema</b>, como en el examen. ¡Demuestra todo lo que sabes!'}, ...otros);
   }
   sesion(t, pasos, {dia:k, titulo:'Día '+(k+1)});
@@ -1088,6 +1128,17 @@ function sesion(t, pasos, opt){
   function pinta(){
     if (i >= cola.length) return fin();
     let p = cola[i];
+    if ((p.t === 'sort' && p.items.length > 8) || (p.t === 'match' && p.pares.length > 5)){
+      let q = Object.assign({}, p);
+      if (p.t === 'match') q.pares = shuffle(p.pares).slice(0, 5);
+      else { // al menos uno de cada caja
+        const porCaja = p.cajas.map((_,c) => shuffle(p.items.filter(it => it[1] === c)));
+        const base = porCaja.map(l => l[0]).filter(Boolean);
+        const resto = shuffle(p.items.filter(it => !base.includes(it))).slice(0, Math.max(0, 8 - base.length));
+        q.items = base.concat(resto);
+      }
+      p = cola[i] = q;
+    }
     if (p.t === 'gen'){ // pregunta que se inventa cada vez (números al azar)
       const g = t.gen && t.gen[p.g];
       p = Object.assign(g ? g() : {t:'learn', h:'?'}, {id:p.id, dia:p.dia});
@@ -1116,7 +1167,7 @@ function sesion(t, pasos, opt){
     } else {
       if (nota > 0) gana = 5;
       pr.racha = 0; rachaSesion = 0;
-      if (!s.fallos.includes(p.id)) s.fallos.push(p.id);
+      if (!p.auto && !s.fallos.includes(p.id)) s.fallos.push(p.id);
       if (!repetido.has(p.id)){ repetido.add(p.id); cola.push(p); }
     }
     s.puntos = (s.puntos||0) + gana; ganados += gana;
@@ -1154,17 +1205,19 @@ function sesion(t, pasos, opt){
     }
     save(); confeti(70); fanfarria();
     const k = opt.dia, ultimo = k === t.dias.length-1;
-    const msg = k === undefined ? '¡Repaso terminado!' : ultimo ? '¡HAS TERMINADO TODO EL TEMA!' : '¡Día '+(k+1)+' completado!';
+    const msg = k === undefined ? '¡Bravo, '+NOMBRE+'!' : ultimo ? '¡Has recorrido todo el camino, '+NOMBRE+'!' : '¡Muy bien, '+NOMBRE+'!';
     app.innerHTML = `<div class="card end" style="margin-top:10px"><div class="av">${gotita('wow',{bob:true})}</div><h2>${msg}</h2>
       <div class="stars">${[0,1,2].map(n=>`<span style="animation-delay:${.3+n*.35}s">${n<est?'⭐':'☆'}</span>`).join('')}</div>
       ${record?'<div class="record">🏅 ¡NUEVO RÉCORD!</div>':''}
       <div class="marcador"><div>Puntos ganados<b id="cuenta">0</b></div><div>Aciertos a la primera<b>${Math.round(media*100)}%</b></div><div>Mejor racha<b>🔥 ${mejorSesion}</b></div></div>
-      <p class="lx" style="font-size:1.1rem">Incluye <b>+${bonus}</b> de premio por terminar. ${est===3?'¡Increíble, '+NOMBRE+'!':est===2?'¡Muy bien! Mañana repasaremos lo que falló.':'¡Buen trabajo! Repetirlo te dará más estrellas.'}</p>
+      <p class="lx" style="font-size:1.1rem">Incluye <b>+${bonus}</b> de premio por terminar. ${est===3?'¡Increíble, '+NOMBRE+'!':est===2?'¡Muy bien! Lo que falló volverá a salir para que lo practiques.':'¡Buen trabajo! Si lo repites, sacarás más estrellas.'}</p>
       ${(() => { const hoy = new Date().toDateString(); const p = P(); if (p.hoyFecha !== hoy){ p.hoyFecha = hoy; p.hoySesiones = 0; } p.hoySesiones++; save();
-        return p.hoySesiones >= 3 ? '<div class="pausa">😴 <b>¡Por hoy ya has trabajado un montón!</b><br>Tu cerebro guarda lo aprendido mientras descansas, juegas y duermes. ¡Mañana más!</div>' : '<div class="pausa">🧘 <b>Pausa de 5 minutos:</b> bebe agua, estírate y mira por la ventana. ¡Descansar también es aprender!</div>'; })()}
-      ${ultimo?'<p class="lx">🏆 ¡Estás listo para el examen! Haz un repaso relámpago cada día.</p>': k!==undefined ? '<p class="lx">🌙 Mañana te espera el <b>Día '+(k+2)+'</b>.</p>' : ''}
-      <div class="btnrow" style="justify-content:center">${cofresPend()?`<button class="big y latido" data-cofre>🎁 ¡Abrir cofre! (${cofresPend()})</button>`:''}<button class="big g" id="vol">Volver al camino</button></div></div>`;
+        return p.hoySesiones >= 3 ? '<div class="pausa">🧘 <b>¡Llevas un buen rato estudiando!</b> Haz una pausa de 5 minutos: bebe agua y muévete. Tu cerebro guarda mejor lo aprendido cuando descansa.</div>' : ''; })()}
+      <p class="lx" style="font-size:1.05rem">🔁 Cada vez que juegas, las preguntas cambian. ¡Puedes seguir practicando todo lo que quieras!</p>
+      <div class="btnrow" style="justify-content:center">${cofresPend()?`<button class="big y latido" data-cofre>🎁 ¡Abrir cofre! (${cofresPend()})</button>`:''}${k!==undefined && !ultimo?`<button class="big g" id="sig">➡️ Seguir con el Día ${k+2}</button>`:''}${k!==undefined?`<button class="big l" id="otra">🔁 Otra vez con preguntas nuevas</button>`:`<button class="big l" id="otra">⚡ Otro repaso</button>`}<button class="big w" id="vol">Volver al camino</button></div></div>`;
     app.querySelector('#vol').onclick = () => tema(t);
+    const sg = app.querySelector('#sig'); if (sg) sg.onclick = () => empiezaDia(t, k+1);
+    app.querySelector('#otra').onclick = () => k !== undefined ? empiezaDia(t, k) : relampago(t);
     conecta(() => tema(t));
     const el = app.querySelector('#cuenta'); let n = 0; const paso = Math.max(1, Math.ceil(ganados/40));
     const iv = setInterval(()=>{ n = Math.min(ganados, n+paso); el.textContent = '+'+fmt(n); if (n>=ganados) clearInterval(iv); }, 30);
