@@ -33,20 +33,25 @@ TEMAS.push({
   evaluacion: 1,
   emoji: '💂',
   color: '#3f51b5',
-  examen: 'Mini-test todos los lunes',
+  examen: 'Mini-test cada lunes · lunes 30: Thanksgiving',
+  fecha: '2026-11-30',
+  libre: true,      // cada día es una semana: se pueden abrir en cualquier orden
+  diaActual: 4,     // semana que toca ahora
 
   contenidosExamen: [
-    ['Body parts week 1: face, nose, hair, ears, eyes, mouth, tooth, teeth', 1],
-    ['Body parts week 2: cheeks, tongue, arm, hand, finger, leg, foot, feet + numbers', 2],
-    ['Colours y "have got / has got"', 3],
-    ['Adjectives + verb to be (is / isn\'t)', 4],
-    ['Thanksgiving', 5]
+    ['Semana 1: face, nose, hair, ears, eyes, mouth, tooth, teeth', 1],
+    ['Semana 2: cheeks, tongue, arm, hand, finger, leg, foot, feet', 2],
+    ['Colours, numbers y "have got / has got"', 3],
+    ['Semana 3: adjectives + verb to be', 4],
+    ['Semana 4 (lunes 30): Thanksgiving', 5]
   ],
 
   gen: {
     oye1(){ return oye(W1); }, oye2(){ return oye(W2); }, oye3(){ return oye(W3); }, oyeAdj(){ return oye(ADJ); }, oyeTh(){ return oye(TH); },
     tr1(){ return traduce(W1); }, tr2(){ return traduce(W2); }, trAdj(){ return traduce(ADJ); }, trTh(){ return traduce(TH); },
-    es1(){ return escribe(W1); }, es2(){ return escribe(W2); }, esAdj(){ return escribe(ADJ); }, esTh(){ return escribe(TH.filter(x=>!['Thanksgiving','Mayflower'].includes(x[0]))); },
+    es1(){ return escribe(W1); }, es2(){ return escribe(W2); }, esAdj(){ return escribe(ADJ); }, esTh(){ return escribe(TH); },
+    dictTh(){ const f = P(['We celebrate Thanksgiving together.','The pilgrims are hungry.','We share the food.','Thank you for the food.','The Mayflower is big.','We will celebrate at school.','The Indians share food with the pilgrims.']);
+      return {t:'txt', q:'✍️ Dictado: escucha la frase y escríbela.', en:f, a:[f], why:'Fíjate en las mayúsculas y en los espacios.'}; },
     color(){ const c = P(COL); const otros = mezcla(COL.filter(x=>x!==c)).slice(0,3);
       return Math.random()<.5 ? {t:'quiz', q:'🎧 Escucha y toca el color:', en:c[0], o:[cuadro(c[2]), ...otros.map(x=>cuadro(x[2]))], html:true, a:0, why:`<b>${c[0]}</b> = ${c[1]}`}
         : {t:'quiz', q:`¿Qué color es este? ${cuadro(c[2])}`, html:true, o:[c[0], ...otros.map(x=>x[0])], a:0}; },
@@ -61,7 +66,7 @@ TEMAS.push({
 
   dias: [
   // ------------------------------------------------ DÍA 1
-  { titulo:'Body parts: the face', emoji:'🙂', pasos:[
+  { titulo:'Semana 1 · The face', emoji:'🙂', pasos:[
     { t:'learn', e:'🙂', h:'Parts of the face', x:'🙂 <b>face</b> = cara · 👃 <b>nose</b> = nariz<br>💇 <b>hair</b> = pelo · 👂 <b>ears</b> = orejas<br>👀 <b>eyes</b> = ojos · 👄 <b>mouth</b> = boca<br>🦷 <b>tooth</b> = diente · 😁 <b>teeth</b> = dientes', en:'face. nose. hair. ears. eyes. mouth. tooth. teeth.' },
     { t:'learn', e:'🦷', h:'¡Ojo! tooth y teeth', x:'Un diente → <b>tooth</b> 🦷<br>Muchos dientes → <b>teeth</b> 😁<br>(¡No se dice "tooths"!)', en:'one tooth. many teeth.' },
     { t:'gen', g:'oye1' }, { t:'gen', g:'oye1' }, { t:'gen', g:'oye1' },
@@ -73,7 +78,7 @@ TEMAS.push({
   ]},
 
   // ------------------------------------------------ DÍA 2
-  { titulo:'Body parts: from head to toe', emoji:'🦶', pasos:[
+  { titulo:'Semana 2 · Body parts', emoji:'🦶', pasos:[
     { t:'learn', e:'✋', h:'Body parts (week 2)', x:'😊 <b>cheeks</b> = mejillas · 👅 <b>tongue</b> = lengua<br>💪 <b>arm</b> = brazo · ✋ <b>hand</b> = mano<br>☝️ <b>finger</b> = dedo · 🦵 <b>leg</b> = pierna<br>🦶 <b>foot</b> = pie · 👣 <b>feet</b> = pies', en:'cheeks. tongue. arm. hand. finger. leg. foot. feet.' },
     { t:'learn', e:'🐧', h:'From head to toe', x:'<b>head</b> = cabeza · <b>neck</b> = cuello · <b>shoulders</b> = hombros<br><b>back</b> = espalda · <b>chest</b> = pecho · <b>hips</b> = caderas<br><b>knees</b> = rodillas · <b>toes</b> = dedos del pie<br>"I am a penguin and I can turn my <b>head</b>. Can you do it? I can do it!" 🐧', en:'head. neck. shoulders. back. chest. hips. knees. toes. I am a penguin and I can turn my head. Can you do it? I can do it!' },
     { t:'learn', e:'🔟', h:'Numbers 1-10', x:'1 one · 2 two · 3 three · 4 four · 5 five<br>6 six · 7 seven · 8 eight · 9 nine · 10 ten', en:'one, two, three, four, five, six, seven, eight, nine, ten' },
@@ -86,7 +91,7 @@ TEMAS.push({
   ]},
 
   // ------------------------------------------------ DÍA 3
-  { titulo:'Have got / has got', emoji:'👾', pasos:[
+  { titulo:'Colours y have got', emoji:'👾', pasos:[
     { t:'learn', e:'🎨', h:'Colours', x:'red 🔴 rojo · blue 🔵 azul · yellow amarillo · green verde<br>orange naranja · purple morado · pink rosa<br>black negro · white blanco · brown marrón · grey gris', en:'red, blue, yellow, green, orange, purple, pink, black, white, brown, grey' },
     { t:'learn', e:'✋', h:'Have got = tener', x:'<b>I have got</b> · <b>You have got</b> · We / They have got<br><b>She has got</b> · <b>He has got</b> · <b>It has got</b> 👈 ¡con has!<br>Ejemplo: <b>She has got blue eyes.</b> = Ella tiene ojos azules.', en:'I have got. You have got. She has got. He has got. It has got. She has got blue eyes.' },
     { t:'learn', e:'🚫', h:'Hasn\'t got y preguntas', x:'Negativa: <b>It hasn\'t got a nose.</b> = No tiene nariz.<br>Pregunta: <b>Has she got long hair?</b><br>Respuestas: <b>Yes, she has.</b> / <b>No, she hasn\'t.</b>', en:'It hasn\'t got a nose. Has she got long hair? Yes, she has. No, she hasn\'t.' },
@@ -102,7 +107,7 @@ TEMAS.push({
   ]},
 
   // ------------------------------------------------ DÍA 4
-  { titulo:'Adjectives + to be', emoji:'😄', pasos:[
+  { titulo:'Semana 3 · Adjectives', emoji:'😄', pasos:[
     { t:'learn', e:'🐘', h:'Adjectives', x:'🌲 <b>tall</b> = alto · 🧒 <b>short</b> = bajo<br>🐘 <b>big</b> = grande · 🐭 <b>small</b> = pequeño<br>😄 <b>happy</b> = contento · 😠 <b>angry</b> = enfadado<br>🐷 <b>fat</b> = gordo · 🥢 <b>thin</b> = delgado', en:'tall. short. big. small. happy. angry. fat. thin.' },
     { t:'learn', e:'✅', h:'Verb to be (ser / estar)', x:'<b>I am</b> · <b>You are</b> · <b>He is</b> · <b>She is</b> · <b>It is</b> · We are · They are<br>Negativa: I\'m not · You aren\'t · <b>He isn\'t</b> · <b>She isn\'t</b> · <b>It isn\'t</b><br>Ejemplo: <b>The elephant is big. It isn\'t small.</b>', en:'He is. She is. It is. He isn\'t. She isn\'t. It isn\'t. The elephant is big. It isn\'t small.' },
     { t:'learn', e:'❓', h:'Preguntas con to be', x:'<b>Is he happy?</b> → Yes, he is. / No, he isn\'t.<br><b>Is it big?</b> → Yes, it is. / No, it isn\'t.', en:'Is he happy? Yes, he is. No, he isn\'t.' },
@@ -117,14 +122,27 @@ TEMAS.push({
   ]},
 
   // ------------------------------------------------ DÍA 5
-  { titulo:'Thanksgiving', emoji:'🦃', repasoFinal:12, pasos:[
+  { titulo:'Semana 4 · Thanksgiving', emoji:'🦃', pasos:[
     { t:'learn', e:'🦃', h:'Thanksgiving', x:'<b>Thanksgiving</b> = Día de Acción de Gracias 🦃<br>Los <b>pilgrims</b> (peregrinos) salieron de <b>England</b> (Inglaterra) en el barco <b>Mayflower</b> ⛵.<br>Llegaron a América y tenían mucha hambre: estaban <b>hungry</b> 🍽️.<br>Los <b>Indians</b> les ayudaron, y juntos (<b>together</b>) <b>celebrate</b> (celebran) y <b>share</b> (comparten) la comida. <b>Thank you!</b> 🙏', en:'Thanksgiving. England. pilgrims. Mayflower. hungry. Indians. share. celebrate. together. thank you.' },
     { t:'gen', g:'oyeTh' }, { t:'gen', g:'oyeTh' }, { t:'gen', g:'oyeTh' },
     { t:'match', q:'Une cada palabra con su significado:', pares:[['share','compartir'],['celebrate','celebrar'],['together','juntos'],['hungry','hambriento'],['thank you','gracias']] },
     { t:'gen', g:'trTh' }, { t:'gen', g:'trTh' },
     { t:'quiz', q:'¿Cómo se llamaba el barco de los pilgrims?', o:['Mayflower','Titanic','England'], a:0 },
-    { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' },
-    { t:'say', q:'Completa en inglés: "We will celebrate at ... We will eat ..."', a:'Por ejemplo: We will celebrate at school. We will eat pizza and chocolate.' }
+    { t:'learn', e:'✍️', h:'Spelling: ¡a escribirlas bien!', x:'Fíjate en las letras difíciles:<br><b>Tha<u>nks</u>gi<u>v</u>ing</b> · <b>E<u>ng</u>land</b> (con mayúscula) · <b>pil<u>g</u>rims</b><br><b>Ma<u>y</u>flo<u>w</u>er</b> · <b>hun<u>g</u>ry</b> · <b>Ind<u>ia</u>ns</b> (con mayúscula)<br><b>sha<u>re</u></b> · <b>cele<u>b</u>rate</b> · <b>to<u>g</u>e<u>th</u>er</b> · <b>tha<u>nk</u> you</b> (dos palabras)', en:'Thanksgiving. England. pilgrims. Mayflower. hungry. Indians. share. celebrate. together. thank you.' },
+    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🦃 Acción de Gracias', en:'Thanksgiving', a:'Thanksgiving' },
+    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🏰 Inglaterra', en:'England', a:'England' },
+    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🧳 peregrinos', en:'pilgrims', a:'pilgrims' },
+    { t:'txt', q:'✍️ Escucha y escribe en inglés: ⛵ el barco', en:'Mayflower', a:'Mayflower' },
+    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🍽️ hambriento', en:'hungry', a:'hungry' },
+    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🏕️ indios', en:'Indians', a:'Indians' },
+    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🤝 compartir', en:'share', a:'share' },
+    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🎉 celebrar', en:'celebrate', a:'celebrate' },
+    { t:'txt', q:'✍️ Escucha y escribe en inglés: 👨‍👩‍👧‍👦 juntos', en:'together', a:'together' },
+    { t:'txt', q:'✍️ Escucha y escribe en inglés: 🙏 gracias', en:'thank you', a:'thank you' },
+    { t:'learn', e:'🎯', h:'¡Simulacro de mini-test!', x:'Como el lunes: <b>8 palabras</b> y <b>2 frases</b> dictadas.<br>Escucha bien y escribe despacio. ¡Tú puedes! 💪' },
+    { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' },
+    { t:'gen', g:'dictTh' }, { t:'gen', g:'dictTh' },
+    { t:'say', q:'Cuenta en inglés qué es Thanksgiving con 3 palabras que sepas.', a:'Por ejemplo: The pilgrims were hungry. The Indians share food. We celebrate together. Thank you!' }
   ]}
   ]
 });

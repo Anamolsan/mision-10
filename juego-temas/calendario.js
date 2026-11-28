@@ -15,6 +15,6 @@ window.CALENDARIO = [
     prepara:['Las funciones vitales de los animales','Vertebrados e invertebrados','Los 6 grupos de invertebrados','Los moluscos: características y grupos','Los insectos: características y grupos'] },
   { fecha:'2026-12-10', asig:'Mates · Números, medida y geometría', emoji:'📐', tema:'mates-t2',
     prepara:['Números de 4 cifras: descomponer, leer, escribir, comparar, anterior y posterior','Pares e impares','Aproximar a decenas, centenas y millares','Las horas: en punto, y cuarto, y media, menos cuarto (reloj de agujas y digital)','Rectas paralelas y secantes','Ángulos rectos, agudos y obtusos; consecutivos y adyacentes'] },
-  { semanal:1, asig:'Inglés · Mini-test', emoji:'💂', tema:'ingles-t2', nota:'Todos los lunes: 8 palabras + 2 frases dictadas',
-    prepara:['Body parts (partes del cuerpo)','Adjectives (adjetivos) y colours','Numbers 1-10','Have got / has got','Verb to be: is / isn\'t','Thanksgiving'] }
+  { fecha:'2026-11-30', asig:'Inglés · Mini-test Thanksgiving', emoji:'💂', tema:'ingles-t2', dia:4, nota:'8 palabras + 2 frases dictadas',
+    prepara:['Thanksgiving, England, pilgrims, Mayflower, hungry','Indians, share, celebrate, together, thank you','Escribirlas bien (spelling) mirando el dibujo','2 frases que dicta la profe'] }
 ];

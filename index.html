@@ -996,8 +996,8 @@ function recomendacion(){
   for (const e of proximosExamenes()){
     const t = TEMAS.find(x => x.id === e.tema); if (!t) continue;
     const s_ = st(t), pend = t.dias.filter((_,i)=>!(s_.dias[i]&&s_.dias[i].done)).length; if (!pend) continue;
-    const k = t.dias.findIndex((_,i)=>!(s_.dias[i]&&s_.dias[i].done));
-    const margen = (e.semanal!==undefined ? 7 : e.faltan) - pend;
+    const k = (e.dia!==undefined && !(s_.dias[e.dia]&&s_.dias[e.dia].done)) ? e.dia : t.dias.findIndex((_,i)=>!(s_.dias[i]&&s_.dias[i].done));
+    const margen = e.dia!==undefined ? e.faltan - 1 : (e.semanal!==undefined ? 7 : e.faltan) - pend;
     if (!mejor || margen < mejor.margen) mejor = {t, k, e, margen};
   }
   return mejor;
@@ -1219,8 +1219,8 @@ function ranking(volver){
 function tema(t){
   calla();
   const s = st(t);
-  const desbloq = k => k===0 || (s.dias[k-1] && s.dias[k-1].done);
-  const sigue = t.dias.findIndex((_,k)=>!(s.dias[k]&&s.dias[k].done));
+  const desbloq = k => t.libre || k===0 || (s.dias[k-1] && s.dias[k-1].done);
+  const sigue = t.libre && t.diaActual!==undefined && !(s.dias[t.diaActual]&&s.dias[t.diaActual].done) ? t.diaActual : t.dias.findIndex((_,k)=>!(s.dias[k]&&s.dias[k].done));
   const todo = sigue === -1;
   const X = [0, 70, 0, -70, 0, 70, 0, -70];
   const nodos = t.dias.map((d,k) => {
@@ -1240,7 +1240,7 @@ function tema(t){
     <h2 class="contorno">${esc(t.titulo)}</h2>
     <div class="fecha">📅 Examen: ${esc(t.examen||'')}</div>
     ${todo ? `<div class="panel" style="text-align:center"><div style="font-size:2.6rem">🏆</div><b style="font-size:1.3rem">¡Has recorrido todo el camino!</b><br>Sigue practicando: cada vez que juegas un día o un repaso relámpago, las preguntas cambian.</div>` :
-      `<div class="hero" style="margin:8px 0 0"><div class="av" style="width:80px">${gotita('feliz')}</div><div class="bocadillo">Haz <b>un día cada día</b>. ¡En ${t.dias.length} días te sabrás todo el tema! 💪</div></div>`}
+      `<div class="hero" style="margin:8px 0 0"><div class="av" style="width:80px">${gotita('feliz')}</div><div class="bocadillo">${t.libre ? `Cada día es una semana del mini-test. Puedes abrir el que quieras.${t.diaActual!==undefined?` ¡Esta semana toca <b>${esc(t.dias[t.diaActual].titulo)}</b>!`:""}` : `Haz <b>un día cada día</b>. ¡En ${t.dias.length} días te sabrás todo el tema! 💪`}</div></div>`}
     <div class="camino">${nodos}</div>
     <div class="acciones">
       <button class="big y" id="rel" ${s.dias[0]&&s.dias[0].done?'':'disabled'}>⚡ Repaso relámpago</button>
