@@ -319,6 +319,10 @@ textarea.campo{font:inherit;font-size:1.05rem;resize:vertical}
 .g-tx{font-size:1.08rem;line-height:1.5}
 .g-mini{display:inline-block;background:#f3f8fc;border-radius:99px;padding:3px 10px;margin:3px 4px 0 0;font-size:.95rem;font-weight:600}
 .guias-btn{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:18px 0}
+.vozfila{display:flex;align-items:center;gap:8px;padding:10px;border-radius:14px;background:#f6faff;margin-bottom:8px;flex-wrap:wrap}
+.vozfila.sel{background:#e2fbe9;outline:3px solid var(--ok)}
+.vozfila .big{font-size:.95rem;padding:8px 12px}
+.mejor{font-size:.8rem;background:#fff3c4;border-radius:99px;padding:2px 8px}
 /* jugadores y ranking */
 .jugadores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:16px}
 .jug{position:relative;background:#fff;border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.13);text-align:center;transition:transform .12s}
@@ -474,21 +478,56 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt
 const fmt = n => n.toLocaleString('es-ES');
 
 let voz = null;
-function cargaVoz(){ if(!('speechSynthesis' in window)) return; const v = speechSynthesis.getVoices(); voz = v.find(x=>/^es[-_]ES/i.test(x.lang)) || v.find(x=>/^es/i.test(x.lang)) || null; }
-if ('speechSynthesis' in window){ cargaVoz(); speechSynthesis.onvoiceschanged = cargaVoz; }
+// Puntúa las voces: primero las "naturales" (neuronales) de mujer en español de España
+function puntuaVoz(v, lang){
+  if (!new RegExp('^'+lang, 'i').test(v.lang)) return -1;
+  let p = 0;
+  if (/natural|neural|online/i.test(v.name)) p += 50;                 // voces modernas, mucho más humanas
+  if (/google/i.test(v.name)) p += 25;
+  if (/elvira|ximena|abril|irene|lucia|lucía|esperanza|triana|vera|estrella|laia|dalia|paloma|helena|laura|m[oó]nica|paulina|sabina|isabela|elena|marta|conchita|sonia|libby|maisie|mia|jenny|aria|ava|hazel|susan|emma|olivia/i.test(v.name)) p += 20; // voces de mujer
+  if (lang==='es' && /es[-_]ES/i.test(v.lang)) p += 10;
+  if (lang==='en' && /en[-_]GB/i.test(v.lang)) p += 10;
+  if (/pablo|alvaro|álvaro|jorge|raul|raúl|david|enrique|jorge|ryan|thomas|george|guy|davis/i.test(v.name)) p -= 15;
+  return p;
+}
+function vocesDe(lang){ if (!('speechSynthesis' in window)) return []; return speechSynthesis.getVoices().filter(v => puntuaVoz(v, lang) >= 0).sort((x,y)=>puntuaVoz(y,lang)-puntuaVoz(x,lang)); }
+function cargaVoz(){
+  const lista = vocesDe('es'); if (!lista.length) return;
+  const elegida = localStorage.getItem('mision-voz');
+  voz = lista.find(v => v.name === elegida) || lista[0];
+}
+if ('speechSynthesis' in window){ cargaVoz(); speechSynthesis.onvoiceschanged = () => { cargaVoz(); if (typeof cargaVozEn==='function') cargaVozEn(); }; }
 function speak(txt){
   if(!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(strip(txt)); u.lang='es-ES'; u.rate=.92; if(voz) u.voice=voz;
+  if (!voz) cargaVoz();
+  const u = new SpeechSynthesisUtterance(strip(txt)); u.lang = voz ? voz.lang : 'es-ES';
+  const natural = voz && /natural|neural|online|google/i.test(voz.name);
+  u.rate = natural ? .95 : .9;           // un poco más despacio
+  u.pitch = natural ? 1.1 : 1.25;        // un poco más aguda y dulce
+  if (voz) u.voice = voz;
   speechSynthesis.speak(u);
 }
+function eligeVoz(volver){
+  const lista = vocesDe('es');
+  app.innerHTML = `<div class="hud"><button class="back">⬅ Volver</button></div>
+    <h1 class="titulo-tema" style="text-align:center">🔊 La voz de Gotita</h1>
+    <div class="hero" style="justify-content:center"><div class="av" style="width:80px">${gotita('feliz2',{bob:true})}</div><div class="bocadillo">Prueba las voces y elige la que más te guste.</div></div>
+    <div class="panel">${lista.length ? lista.map((v,i)=>`<div class="vozfila ${voz&&v.name===voz.name?'sel':''}"><div style="flex:1"><b>${esc(v.name.replace(/Microsoft |Google |Online |\(Natural\)| - .*$/g,'').trim() || v.name)}</b>${/natural|neural|online|google/i.test(v.name)?' <span class="mejor">✨ muy natural</span>':''}<br><small>${esc(v.lang)}</small></div><button class="big w" data-p="${i}">▶️ Probar</button><button class="big g" data-e="${i}">${voz&&v.name===voz.name?'✓ Elegida':'Elegir'}</button></div>`).join('') : 'Este aparato no tiene voces en español.'}</div>
+    <div class="panel" style="font-size:.95rem">💡 <b>Para mamás:</b> las voces más naturales (✨) están en el navegador <b>Microsoft Edge</b> (Windows) y en los móviles y tablets más nuevos. Si solo salen voces "robóticas", abrid el juego con <b>Edge</b>.</div>`;
+  app.querySelector('.back').onclick = volver;
+  const frase = '¡Hola! Soy Gotita. ¡Qué bien que estés aquí! Vamos a aprender un montón juntos.';
+  app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const prev = voz; voz = lista[+b.dataset.p]; speak(frase); voz = prev; });
+  app.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { voz = lista[+b.dataset.e]; localStorage.setItem('mision-voz', voz.name); speak(frase); eligeVoz(volver); });
+}
 let vozEn = null;
-function cargaVozEn(){ if(!('speechSynthesis' in window)) return; const v = speechSynthesis.getVoices(); vozEn = v.find(x=>/^en[-_]GB/i.test(x.lang)) || v.find(x=>/^en/i.test(x.lang)) || null; }
+function cargaVozEn(){ const l = vocesDe('en'); vozEn = l[0] || null; }
 if ('speechSynthesis' in window){ cargaVozEn(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', cargaVozEn); }
 function speakEn(txt){
   if(!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(txt); u.lang='en-GB'; u.rate=.8; if(vozEn) u.voice=vozEn;
+  if (!vozEn) cargaVozEn();
+  const u = new SpeechSynthesisUtterance(txt); u.lang = vozEn ? vozEn.lang : 'en-GB'; u.rate=.82; u.pitch=1.05; if(vozEn) u.voice=vozEn;
   speechSynthesis.speak(u);
 }
 const calla = () => { if (window.speechSynthesis) speechSynthesis.cancel(); };
@@ -958,7 +997,7 @@ function inicio(){
   }).join('');
   const frases = ['¿Qué examen estudiamos hoy?','¡Hoy vamos a aprender un montón!','¿Preparado para ganar puntos?','¡Juntos vamos a sacar un 10!'];
   app.innerHTML = hud(`<button class="avbtn" id="mipj" title="Mi personaje">${miPJ()}</button><div class="logo mini">MISIÓN <span>10</span></div><button class="pill" id="cambia">👤 ${esc(NOMBRE)} · cambiar</button>`) + `
-    <div class="hero"><div class="av">${miPJ({bob:true})}</div><div style="flex:1"><h1>${saludo()}, ${esc(NOMBRE)}!</h1><div class="hero2"><div class="av-mini">${gotita('feliz')}</div><div class="bocadillo">Soy <b>Gotita</b>. ${pick(frases)}</div></div><button class="pill" id="editpj" style="margin-top:8px;display:inline-flex">✏️ Cambiar mi personaje</button> <button class="pill" id="ayuda" style="margin-top:8px;display:inline-flex">❓ Cómo se juega</button></div></div>
+    <div class="hero"><div class="av">${miPJ({bob:true})}</div><div style="flex:1"><h1>${saludo()}, ${esc(NOMBRE)}!</h1><div class="hero2"><div class="av-mini">${gotita('feliz')}</div><div class="bocadillo">Soy <b>Gotita</b>. ${pick(frases)}</div></div><button class="pill" id="editpj" style="margin-top:8px;display:inline-flex">✏️ Cambiar mi personaje</button> <button class="pill" id="ayuda" style="margin-top:8px;display:inline-flex">❓ Cómo se juega</button> <button class="pill" id="vozb" style="margin-top:8px;display:inline-flex">🔊 Voz</button></div></div>
     ${nivelHTML()}
     ${(() => { const r = recomendacion(); const px = proximosExamenes().slice(0,3); return `<div class="panel examenes-home"><h3 style="margin:0 0 8px">📅 Próximos exámenes</h3>${px.map(e=>examenHTML(e,false)).join('')}${r?`<button class="big g latido" id="hoytoca" style="width:100%;margin-top:8px">👉 Te recomiendo: ${r.t.emoji} ${esc(r.t.asignatura)} · Parte ${r.k+1}</button>`:''}<div style="text-align:center;margin-top:8px"><button class="pill" id="vercal" style="display:inline-flex">Ver todos los exámenes</button></div></div>`; })()}
     <div class="acciones"><button class="big" id="rank">🏆 Ranking</button>${botonesPremios()}</div>
@@ -971,6 +1010,7 @@ function inicio(){
   const edita = () => editaJugador(PF.actual, inicio);
   app.querySelector('#mipj').onclick = edita; app.querySelector('#editpj').onclick = edita;
   app.querySelector('#ayuda').onclick = () => guiaNinos(inicio);
+  app.querySelector('#vozb').onclick = () => eligeVoz(inicio);
   app.querySelector('#rank').onclick = () => ranking(inicio);
   app.querySelector('#vercal').onclick = () => calendario(inicio);
   const ht = app.querySelector('#hoytoca'); if (ht) ht.onclick = () => { const r = recomendacion(); empiezaDia(r.t, r.k); };
@@ -1059,7 +1099,7 @@ function guiaMamas(volver){
     ['📘','Evaluaciones','Los temas se agrupan por evaluación. Cuando empieza una nueva, los temas anteriores pasan a <b>"📦 (repaso)"</b>: siguen ahí por si quieren repasar, pero ya no salen en el calendario. Los <b>puntos, niveles, personajes y premios se conservan</b>.'],
     ['🏆','Ranking entre amigos','Cada niño aparece con su <b>apodo, su personaje y sus puntos</b>. También hay un ranking de <b>💪 Constancia</b> (partes hechas), para premiar el esfuerzo y no solo los aciertos. Si veis un nombre raro o alguien desconocido, avisad a Ana.'],
     ['🔒','Privacidad y seguridad','• Solo se pide un <b>nombre o apodo</b>, sin apellidos.<br>• No hay publicidad ni enlaces externos.<br>• En el ranking solo se comparte el apodo, el personaje y los puntos.<br>• Las fotos de la Zona de mamás solo las ve Ana para preparar los temas.'],
-    ['🛠️','Si algo no funciona','• <b>No se oye la voz</b>: subid el volumen y usad Chrome o Edge.<br>• <b>No aparece lo nuevo</b>: recargad la página (en el ordenador, Ctrl + F5).<br>• <b>Se ha perdido el progreso</b>: pasa si se borran los datos del navegador o se cambia de aparato.<br>• Cualquier otra cosa: decídselo a Ana.']
+    ['🛠️','Si algo no funciona','• <b>No se oye la voz</b>: subid el volumen. La voz más natural está en <b>Microsoft Edge</b>; podéis elegirla en <b>🔊 Voz de Gotita</b>.<br>• <b>No aparece lo nuevo</b>: recargad la página (en el ordenador, Ctrl + F5).<br>• <b>Se ha perdido el progreso</b>: pasa si se borran los datos del navegador o se cambia de aparato.<br>• Cualquier otra cosa: decídselo a Ana.']
   ], volver, false);
 }
 
@@ -1217,7 +1257,7 @@ function quienJuega(){
     ${filas.length ? `<div style="text-align:right;margin:-6px 0 12px"><button class="pill" id="editar" style="display:inline-flex">✏️ Editar o borrar jugadores</button></div>` : ''}
     <div class="panel"><h2 style="text-align:center;margin-bottom:10px">🏆 Así van todos</h2><div id="rkbox"></div>
       <div style="text-align:center;margin-top:8px"><button class="big w" id="vertodo">Ver ranking completo</button></div></div>
-    <div class="guias-btn"><button class="big y" id="gninos">📖 ¿Cómo se juega?</button><button class="pill" id="gmamas" style="display:inline-flex;font-size:1rem">👩 Guía para mamás</button><button class="pill" id="mamas" style="display:inline-flex;font-size:1rem">👩‍👧‍👦 Zona de mamás</button></div>`;
+    <div class="guias-btn"><button class="big y" id="gninos">📖 ¿Cómo se juega?</button><button class="pill" id="gmamas" style="display:inline-flex;font-size:1rem">👩 Guía para mamás</button><button class="pill" id="voz" style="display:inline-flex;font-size:1rem">🔊 Voz de Gotita</button><button class="pill" id="mamas" style="display:inline-flex;font-size:1rem">👩‍👧‍👦 Zona de mamás</button></div>`;
   app.querySelectorAll('.jbtn').forEach(b => b.onclick = () => { cargaPerfil(b.dataset.id); aplicaFondo(); speak('¡Hola, '+NOMBRE+'!'); inicio(); });
   app.querySelector('#nuevo').onclick = () => editaPersonaje({nuevo:true, volver:quienJuega, alTerminar:(cfg,n,gc) => { const id = nuevoId(); PF.lista.push({id, nombre:n}); cargaPerfil(id); S._personaje = cfg; P().color = gc||'azul'; save(); sync(); aplicaFondo(); confeti(50); fanfarria(); speak('¡Bienvenido, '+n+'!'); inicio(); }});
   const ed = app.querySelector('#editar'); if (ed) ed.onclick = () => app.querySelector('.jugadores').classList.toggle('editando');
@@ -1231,6 +1271,7 @@ function quienJuega(){
   app.querySelector('#mamas').onclick = () => zonaMamas(quienJuega);
   app.querySelector('#gninos').onclick = () => guiaNinos(quienJuega);
   app.querySelector('#gmamas').onclick = () => guiaMamas(quienJuega);
+  app.querySelector('#voz').onclick = () => eligeVoz(quienJuega);
   pintaRanking(app.querySelector('#rkbox'), null, 5);
 }
 function nuevoJugador(){
