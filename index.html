@@ -1145,9 +1145,11 @@ function zonaMamas(volver){
       <div style="margin-top:14px"><button class="big g" id="enviar" style="width:100%;font-size:1.2rem" ${ONLINE?'':'disabled'}>📤 Enviar materia</button></div>
       <div id="estado" style="margin-top:10px;font-weight:600"></div>
     </div>
+    <div class="panel" style="background:#fff0ee"><h3 style="margin-top:0">🗑️ Empezar de cero en este aparato</h3><p style="margin:0 0 10px">Borra todos los jugadores, puntos y premios guardados en <b>este</b> ordenador, tablet o móvil. (El ranking de internet se borra desde Supabase.)</p><button class="big w" id="reset-todo" style="color:#c0392b">Borrar todo en este aparato</button></div>
     <div class="panel"><h2 style="margin-top:0">📬 Materia enviada</h2><div id="lista">${ONLINE?'⏳ Cargando...':'Aparecerá aquí cuando la base de datos esté conectada.'}</div></div>`;
   app.querySelector('.back').onclick = volver;
   app.querySelector('#gm2').onclick = () => guiaMamas(() => zonaMamas(volver));
+  app.querySelector('#reset-todo').onclick = () => { if (!confirm('¿Seguro? Se borrarán TODOS los jugadores de este aparato con sus puntos y premios.')) return; Object.keys(localStorage).filter(k=>/^estudia-/.test(k)).forEach(k=>localStorage.removeItem(k)); location.reload(); };
   const sel = {asig:null, eva:null}; let fotos = [];
   ['asig','eva'].forEach(k => app.querySelectorAll('#'+k+' button').forEach(b => b.onclick = () => { sel[k] = b.dataset.v; app.querySelectorAll('#'+k+' button').forEach(x=>x.classList.toggle('sel', x===b)); }));
   app.querySelector('#fotos').onchange = async e => {
