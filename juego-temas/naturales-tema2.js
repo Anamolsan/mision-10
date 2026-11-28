@@ -1,6 +1,6 @@
 // =============================================================
 //  CIENCIAS NATURALES · TEMA 2 · LOS ANIMALES
-//  3º de Primaria · Plan de 5 días
+//  3º de Primaria · Por partes
 // =============================================================
 TEMAS.push({
   id: 'naturales-t2',
@@ -110,7 +110,7 @@ TEMAS.push({
       { t:'learn', e:'🐭', h:'Las partes de su cuerpo', dibujo:'raton', x:'🧠 <b>Cabeza</b>: tiene la boca y muchos órganos de los sentidos. Dentro está el <b>cráneo</b>.<br>💪 <b>Tronco</b>: lo recorre la <b>columna vertebral</b>. De él salen las <b>extremidades</b> (patas, aletas o alas).<br>〰️ <b>Cola</b>: también la recorre la columna vertebral.' },
       { t:'learn', e:'🧥', h:'¿Cómo es su piel?', x:'Algunos tienen la <b>piel desnuda</b> (como la rana).<br>Otros la tienen cubierta de <b>pelos</b>, <b>plumas</b> o <b>escamas</b>.' },
       { t:'learn', e:'🖐️', h:'Los 5 grupos de vertebrados', x:'🐟 <b>Peces</b>: escamas, aletas, respiran con branquias.<br>🐸 <b>Anfibios</b>: piel desnuda (rana, sapo).<br>🦎 <b>Reptiles</b>: escamas (lagarto, cocodrilo, serpiente).<br>🐦 <b>Aves</b>: plumas, pico y alas.<br>🐻 <b>Mamíferos</b>: pelo, y son vivíparos.<br>🧠 Truco: <b>"Pepe Anda Rápido A Madrid"</b> (Peces, Anfibios, Reptiles, Aves, Mamíferos).' },
-      { t:'learn', e:'🐌', h:'¿Y los invertebrados?', x:'Los <b>invertebrados</b> <b>no tienen esqueleto de huesos</b> (no tienen columna vertebral).<br>Son muy distintos entre sí, pero todos son <b>ovíparos</b>.<br>¡Mañana los estudiamos!' },
+      { t:'learn', e:'🐌', h:'¿Y los invertebrados?', x:'Los <b>invertebrados</b> <b>no tienen esqueleto de huesos</b> (no tienen columna vertebral).<br>Son muy distintos entre sí, pero todos son <b>ovíparos</b>.<br>¡Los estudiamos en la siguiente parte!' },
 
       { t:'spot', q:'Toca en el ratón:', dibujo:'raton', pide:['cabeza','tronco','cola','extremidades'] },
       { t:'quiz', q:'¿Qué tienen todos los animales vertebrados?', o:['Un esqueleto de huesos con columna vertebral','Una concha','Seis patas'], a:0 },

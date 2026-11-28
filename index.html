@@ -79,7 +79,7 @@ h1,h2,h3{margin:.2em 0;line-height:1.15;font-weight:700}
 .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 18px}
 .latido{animation:latido 1.1s ease-in-out infinite}
 @keyframes latido{50%{transform:scale(1.05)}}
-/* camino de días */
+/* camino de partes */
 .titulo-tema{color:#fff;text-shadow:0 2px 0 #1c5f99,2px 0 0 #1c5f99,-2px 0 0 #1c5f99,0 -2px 0 #1c5f99,2px 2px 0 #1c5f99,-2px 2px 0 #1c5f99,2px -2px 0 #1c5f99,-2px -2px 0 #1c5f99,0 6px 0 rgba(0,0,0,.18);font-size:2rem}
 .fecha{display:inline-block;background:rgba(255,255,255,.9);border-radius:99px;padding:6px 14px;font-weight:600;margin:4px 0 8px}
 .camino{position:relative;padding:20px 0 10px;margin:6px 0 20px}
@@ -845,7 +845,7 @@ function album(volver){
   const p = P();
   app.innerHTML = hud(`<button class="back">⬅ Volver</button>`) + `
     <h1 class="titulo-tema">📒 Mi álbum de pegatinas</h1>
-    <div class="panel"><p class="lx" style="margin:0">Tienes <b>${p.peg.length} de ${PEGATINAS.length}</b> pegatinas.<br>Ganas un cofre cada <b>${PUNTOS_COFRE} puntos</b> y otro por cada <b>día terminado</b>.</p>
+    <div class="panel"><p class="lx" style="margin:0">Tienes <b>${p.peg.length} de ${PEGATINAS.length}</b> pegatinas.<br>Ganas un cofre cada <b>${PUNTOS_COFRE} puntos</b> y otro por cada <b>parte terminada</b>.</p>
     <p style="font-weight:600;margin-bottom:0">🔥 Tu mejor racha de aciertos seguidos: <b>${p.mejorRacha}</b></p></div>
     <div class="btnrow">${cofresPend()?`<button class="big y latido" data-cofre>🎁 ¡Abrir cofre! (${cofresPend()})</button>`:''}</div>
     <div class="album">${PEGATINAS.map(([e,n],i)=>p.peg.includes(i)?`<div class="pg"><div>${e}</div><small>${n}</small></div>`:`<div class="pg no"><div>❓</div><small>???</small></div>`).join('')}</div>`;
@@ -953,14 +953,14 @@ function inicio(){
     const estrellas = t.dias.reduce((n,_,k)=>n+((d[k]&&d[k].stars)||0),0);
     return `<button class="tcard" data-i="${i}"><div class="band" style="background:linear-gradient(135deg,${t.color},${t.color}cc)"><div class="em">${t.emoji}</div><div class="as">${esc(t.asignatura)}</div><div class="ti">${esc(t.titulo)}</div></div>
       <div class="body"><div class="bar"><i style="width:${hechos/t.dias.length*100}%"></i></div>
-      <div style="margin-top:8px;font-weight:600;display:flex;justify-content:space-between"><span>${hechos===t.dias.length?'🏆 ¡Camino recorrido!':'📅 '+hechos+' de '+t.dias.length+' días'}</span><span>⭐ ${estrellas}/${t.dias.length*3}</span></div>
+      <div style="margin-top:8px;font-weight:600;display:flex;justify-content:space-between"><span>${hechos===t.dias.length?'🏆 ¡Camino recorrido!':'📚 '+hechos+' de '+t.dias.length+' partes'}</span><span>⭐ ${estrellas}/${t.dias.length*3}</span></div>
       <div class="ex">📝 Examen: ${esc(t.examen||'')}</div>${cuenta}</div></button>`;
   }).join('');
   const frases = ['¿Qué examen estudiamos hoy?','¡Hoy vamos a aprender un montón!','¿Preparado para ganar puntos?','¡Juntos vamos a sacar un 10!'];
   app.innerHTML = hud(`<button class="avbtn" id="mipj" title="Mi personaje">${miPJ()}</button><div class="logo mini">MISIÓN <span>10</span></div><button class="pill" id="cambia">👤 ${esc(NOMBRE)} · cambiar</button>`) + `
     <div class="hero"><div class="av">${miPJ({bob:true})}</div><div style="flex:1"><h1>${saludo()}, ${esc(NOMBRE)}!</h1><div class="hero2"><div class="av-mini">${gotita('feliz')}</div><div class="bocadillo">Soy <b>Gotita</b>. ${pick(frases)}</div></div><button class="pill" id="editpj" style="margin-top:8px;display:inline-flex">✏️ Cambiar mi personaje</button> <button class="pill" id="ayuda" style="margin-top:8px;display:inline-flex">❓ Cómo se juega</button></div></div>
     ${nivelHTML()}
-    ${(() => { const r = recomendacion(); const px = proximosExamenes().slice(0,3); return `<div class="panel examenes-home"><h3 style="margin:0 0 8px">📅 Próximos exámenes</h3>${px.map(e=>examenHTML(e,false)).join('')}${r?`<button class="big g latido" id="hoytoca" style="width:100%;margin-top:8px">👉 Hoy toca: ${r.t.emoji} ${esc(r.t.asignatura)} · Día ${r.k+1}</button>`:''}<div style="text-align:center;margin-top:8px"><button class="pill" id="vercal" style="display:inline-flex">Ver todos los exámenes</button></div></div>`; })()}
+    ${(() => { const r = recomendacion(); const px = proximosExamenes().slice(0,3); return `<div class="panel examenes-home"><h3 style="margin:0 0 8px">📅 Próximos exámenes</h3>${px.map(e=>examenHTML(e,false)).join('')}${r?`<button class="big g latido" id="hoytoca" style="width:100%;margin-top:8px">👉 Te recomiendo: ${r.t.emoji} ${esc(r.t.asignatura)} · Parte ${r.k+1}</button>`:''}<div style="text-align:center;margin-top:8px"><button class="pill" id="vercal" style="display:inline-flex">Ver todos los exámenes</button></div></div>`; })()}
     <div class="acciones"><button class="big" id="rank">🏆 Ranking</button>${botonesPremios()}</div>
     <div class="tabs" style="margin-top:6px">${evas.map(n=>`<button class="tab ${n===evaVista?'on':''}" data-eva="${n}">${n<actual?'📦':'📘'} ${n}ª Evaluación${n<actual?' (repaso)':''}</button>`).join('')}</div>
     ${evaVista<actual?'<div class="panel" style="padding:10px 14px">📦 Estos temas son de una evaluación que ya terminó. Puedes jugarlos para repasar cuando quieras.</div>':''}
@@ -1007,7 +1007,7 @@ function recomendacion(){
     const t = TEMAS.find(x => x.id === e.tema); if (!t) continue;
     const s_ = st(t), pend = t.dias.filter((_,i)=>!(s_.dias[i]&&s_.dias[i].done)).length; if (!pend) continue;
     const k = (e.dia!==undefined && !(s_.dias[e.dia]&&s_.dias[e.dia].done)) ? e.dia : t.dias.findIndex((_,i)=>!(s_.dias[i]&&s_.dias[i].done));
-    const margen = e.dia!==undefined ? e.faltan - 1 : (e.semanal!==undefined ? 7 : e.faltan) - pend;
+    const margen = e.faltan;
     if (!mejor || margen < mejor.margen) mejor = {t, k, e, margen};
   }
   return mejor;
@@ -1037,27 +1037,27 @@ const mini = (ico, txt) => `<span class="g-mini">${ico} ${txt}</span>`;
 function guiaNinos(volver){
   guia('📖 ¿Cómo se juega?', '¡Hola! Soy <b>Gotita</b>. Te explico cómo jugar a <b>Misión 10</b> para aprender jugando y sacar un 10. 💪', [
     ['👤','1. Elige tu jugador','Toca tu nombre en "¿Quién juega hoy?". Si es la primera vez, pulsa <b>➕ Nuevo jugador</b>: escribe tu nombre o un apodo y <b>hazte tu personaje</b>. Puedes ser un niño, una niña, ¡o un gato, un dragón, un robot...!'],
-    ['📅','2. Mira qué examen toca','En tu pantalla verás <b>Próximos exámenes</b> y cuántos días faltan. El botón verde <b>👉 Hoy toca</b> te lleva justo a lo que tienes que estudiar hoy.'],
-    ['🗺️','3. El camino de cada tema','Cada tema tiene un camino de <b>5 días</b>. Lo mejor es hacer <b>un día cada tarde</b>. Pulsa el círculo que dice <b>¡EMPEZAR!</b>'],
+    ['📅','2. Mira qué examen toca','En tu pantalla verás <b>Próximos exámenes</b> y cuántos días faltan. El botón verde <b>👉 Te recomiendo</b> te lleva al examen que está más cerca.'],
+    ['🗺️','3. El camino de cada tema','Cada tema tiene un camino de <b>partes</b>. Puedes empezar por la que dice <b>¡EMPEZAR!</b> o elegir la que quieras, y repetirlas todas las veces que quieras.'],
     ['📚','4. Primero, aprende','Al empezar salen <b>tarjetas</b> con lo que tienes que saber. Léelas con calma. Si quieres, pulsa <b>🔊</b> y te las leo yo.'],
     ['🎮','5. Después, ¡a jugar!','Hay muchos juegos: '+mini('🅰️','elegir la respuesta')+mini('✅','verdadero o falso')+mini('🔗','unir parejas')+mini('🔢','ordenar')+mini('📦','meter en cajas')+mini('👆','tocar en el dibujo o el mapa')+mini('⌨️','escribir números')+mini('✍️','escribir palabras')+mini('🗣️','decirlo en voz alta')],
     ['🗣️','6. "Dilo en voz alta"','En estas preguntas tienes que <b>explicarlo con tus palabras</b> (¡mejor a tu mamá o tu papá!). Luego miras la respuesta y dices si lo sabías. <b>Sé sincero</b>: así el juego sabe qué tienes que repasar.'],
     ['⭐','7. Gana puntos','Cada acierto suma <b>10 puntos</b>. Si aciertas varias seguidas tienes una <b>racha 🔥</b> y los puntos valen el doble, el triple... ¡o x4!'],
     ['💡','8. Equivocarse está bien','Si fallas, te explico la respuesta y <b>esa pregunta vuelve a salir</b> más tarde y otro día. ¡Así es como el cerebro aprende! 🧠 Y cada vez que juegas, las preguntas cambian.'],
     ['🎁','9. Premios','Con los puntos <b>subes de nivel</b> (de Gotita a Océano... ¡y Leyenda!). Ganas <b>cofres sorpresa</b> con pegatinas para tu álbum. En la <b>🛍️ Tienda</b> compras gorras, mascotas, colores y fondos. Gastar puntos <b>no te baja de nivel</b>.'],
-    ['🏆','10. El ranking','Puedes ver cómo van tus amigos. Pero lo más importante no es ganar: es la <b>💪 Constancia</b>, ¡los días que estudias!'],
+    ['🏆','10. El ranking','Puedes ver cómo van tus amigos. Pero lo más importante no es ganar: es la <b>💪 Constancia</b>, ¡las partes que estudias!'],
     ['🧘','11. Descansa','Si llevas mucho rato, haz una pausa: bebe agua, muévete y descansa la vista. Tu cerebro guarda lo aprendido cuando descansas y duermes. 😴']
   ], volver, true);
 }
 function guiaMamas(volver){
   guia('👩 Guía para mamás', 'Todo lo que necesitáis saber sobre <b>Misión 10</b>, el juego para que los niños de 3º estudien los exámenes jugando.', [
-    ['🎯','¿Qué es Misión 10?','Un juego para estudiar los temas de cada examen en <b>5 días</b> (un ratito cada tarde). Cada día empieza con tarjetas para aprender y sigue con juegos y preguntas. Está pensado con criterios educativos: <b>recordar sin mirar</b>, <b>repetir lo que falla</b> en días distintos y <b>explicarlo con sus palabras</b>.'],
+    ['🎯','¿Qué es Misión 10?','Un juego para estudiar los temas de cada examen. Cada tema está dividido en <b>partes</b>; cada parte empieza con tarjetas para aprender y sigue con juegos y preguntas. Todas las partes están abiertas: se pueden hacer en el orden y al ritmo que queráis. Está pensado con criterios educativos: <b>recordar sin mirar</b>, <b>repetir lo que falla</b> en días distintos y <b>explicarlo con sus palabras</b>.'],
     ['📱','Cómo empezar','Abrid el enlace en el ordenador, la tablet o el móvil (mejor con <b>Chrome</b> o <b>Edge</b>). Pulsad <b>➕ Nuevo jugador</b> y que vuestro hijo o hija se haga su personaje.<br>⚠️ El progreso se guarda <b>en cada aparato</b>: si juega en dos aparatos distintos, tendrá dos progresos diferentes. Lo mejor es usar siempre el mismo.'],
-    ['📅','Calendario y "Hoy toca"','En la pantalla principal salen los <b>próximos exámenes</b>, con los días que faltan y <b>lo que hay que preparar</b> (tocad cada examen para verlo). El botón <b>👉 Hoy toca</b> elige solo el tema más urgente.'],
-    ['💡','Cómo ayudarles a estudiar','• <b>Poco y a menudo</b>: un día del juego (15-20 min) cada tarde es mejor que todo de golpe.<br>• Las preguntas <b>🗣️ "Dilo en voz alta"</b> son las que más ayudan: escuchadles y preguntadles "¿por qué?".<br>• <b>Elogiad el esfuerzo</b> ("has trabajado mucho") más que el resultado.<br>• Los <b>fallos son buenos</b>: el juego los repite para fijarlos.<br>• El día antes del examen, un <b>⚡ Repaso relámpago</b> y a <b>dormir bien</b>.<br>• En cada tema, "👩 Para mamá" muestra lo que entra en el examen y lo que ya han practicado.'],
+    ['📅','Calendario y "Hoy toca"','En la pantalla principal salen los <b>próximos exámenes</b>, con los días que faltan y <b>lo que hay que preparar</b> (tocad cada examen para verlo). El botón <b>👉 Te recomiendo</b> lleva al examen más cercano.'],
+    ['💡','Cómo ayudarles a estudiar','• <b>Poco y a menudo</b>: un ratito (15-20 min) varias tardes es mejor que todo de golpe.<br>• Las preguntas <b>🗣️ "Dilo en voz alta"</b> son las que más ayudan: escuchadles y preguntadles "¿por qué?".<br>• <b>Elogiad el esfuerzo</b> ("has trabajado mucho") más que el resultado.<br>• Los <b>fallos son buenos</b>: el juego los repite para fijarlos.<br>• El día antes del examen, un <b>⚡ Repaso relámpago</b> y a <b>dormir bien</b>.<br>• En cada tema, "👩 Para mamá" muestra lo que entra en el examen y lo que ya han practicado.'],
     ['📤','Zona de mamás: subir materia nueva','Está abajo del todo en "¿Quién juega?" y pide una <b>clave</b> (os la da Ana).<br>1️⃣ Elegid la <b>asignatura</b>.<br>2️⃣ Escribid el <b>tema</b> (por ejemplo: "Tema 3 · Las plantas").<br>3️⃣ Marcad la <b>evaluación</b> y la <b>fecha del examen</b>.<br>4️⃣ Copiad <b>lo que ha dicho la profe</b> que entra (muy útil).<br>5️⃣ Subid <b>fotos</b> del libro, del cuaderno o de la hoja de la profe. Que se lean bien y <b>sin caras de niños</b>.<br>6️⃣ Pulsad <b>Enviar materia</b>.<br>Ana lo convierte en un tema nuevo del juego. En la lista veréis "⏳ Pendiente" o "✅ Ya está en el juego".'],
     ['📘','Evaluaciones','Los temas se agrupan por evaluación. Cuando empieza una nueva, los temas anteriores pasan a <b>"📦 (repaso)"</b>: siguen ahí por si quieren repasar, pero ya no salen en el calendario. Los <b>puntos, niveles, personajes y premios se conservan</b>.'],
-    ['🏆','Ranking entre amigos','Cada niño aparece con su <b>apodo, su personaje y sus puntos</b>. También hay un ranking de <b>💪 Constancia</b> (días estudiados), para premiar el esfuerzo y no solo los aciertos. Si veis un nombre raro o alguien desconocido, avisad a Ana.'],
+    ['🏆','Ranking entre amigos','Cada niño aparece con su <b>apodo, su personaje y sus puntos</b>. También hay un ranking de <b>💪 Constancia</b> (partes hechas), para premiar el esfuerzo y no solo los aciertos. Si veis un nombre raro o alguien desconocido, avisad a Ana.'],
     ['🔒','Privacidad y seguridad','• Solo se pide un <b>nombre o apodo</b>, sin apellidos.<br>• No hay publicidad ni enlaces externos.<br>• En el ranking solo se comparte el apodo, el personaje y los puntos.<br>• Las fotos de la Zona de mamás solo las ve Ana para preparar los temas.'],
     ['🛠️','Si algo no funciona','• <b>No se oye la voz</b>: subid el volumen y usad Chrome o Edge.<br>• <b>No aparece lo nuevo</b>: recargad la página (en el ordenador, Ctrl + F5).<br>• <b>Se ha perdido el progreso</b>: pasa si se borran los datos del navegador o se cambia de aparato.<br>• Cualquier otra cosa: decídselo a Ana.']
   ], volver, false);
@@ -1198,7 +1198,7 @@ async function pintaRanking(cont, temaId, max){
   const val = f => temaId==='@dias' ? (f.dias||0) : temaId ? ((f.temas||{})[temaId]||0) : (f.puntos||0);
   const orden = filas.slice().sort((a,b)=>val(b)-val(a));
   const hoy = filas.filter(f=>jugoHoy(f.actualizado)).length;
-  cont.innerHTML = (orden.length ? orden.slice(0, max||200).map((f,i)=>filaHTML(f,i,val(f), temaId==='@dias'?'días estudiados':'puntos')).join('') : `<p style="text-align:center">Todavía no hay nadie. ¡Sé el primero!</p>`)
+  cont.innerHTML = (orden.length ? orden.slice(0, max||200).map((f,i)=>filaHTML(f,i,val(f), temaId==='@dias'?'partes hechas':'puntos')).join('') : `<p style="text-align:center">Todavía no hay nadie. ¡Sé el primero!</p>`)
     + `<p class="rknota">${online ? '🌍 Ranking con todos los amigos' : fallo ? '📴 Sin conexión: solo jugadores de este aparato' : '📱 Jugadores de este aparato'} · Hoy han jugado <b>${hoy}</b></p>`;
 }
 
@@ -1275,7 +1275,7 @@ function ranking(volver){
 function tema(t){
   calla();
   const s = st(t);
-  const desbloq = k => t.libre || k===0 || (s.dias[k-1] && s.dias[k-1].done);
+  const desbloq = k => true;
   const sigue = t.libre && t.diaActual!==undefined && !(s.dias[t.diaActual]&&s.dias[t.diaActual].done) ? t.diaActual : t.dias.findIndex((_,k)=>!(s.dias[k]&&s.dias[k].done));
   const todo = sigue === -1;
   const X = [0, 70, 0, -70, 0, 70, 0, -70];
@@ -1285,18 +1285,18 @@ function tema(t){
     const est = r.done ? '⭐'.repeat(r.stars||1) + '☆'.repeat(3-(r.stars||1)) : '';
     return `<button class="nodo ${cls}" data-k="${k}" style="transform:translateX(${X[k%8]}px)">
       ${k===sigue?'<span class="go">¡EMPEZAR!</span>':''}
-      <div class="c">${!ab?'🔒':d.emoji}</div><div class="t"><b>Día ${k+1}</b>${esc(d.titulo)}</div><div class="s">${est}${r.record?` <small style="font-size:.8rem;letter-spacing:0">🏅${fmt(r.record)}</small>`:''}</div></button>`;
+      <div class="c">${!ab?'🔒':d.emoji}</div><div class="t"><b>Parte ${k+1}</b>${esc(d.titulo)}</div><div class="s">${est}${r.record?` <small style="font-size:.8rem;letter-spacing:0">🏅${fmt(r.record)}</small>`:''}</div></button>`;
   }).join('');
   const nf = s.fallos.filter(id=>byId(t,id)).length;
   const lista = (t.contenidosExamen||[]).map(([txt,dia]) => {
     const ok = s.dias[dia-1] && s.dias[dia-1].done;
-    return `<li><span class="chk">${ok?'✅':'⬜'}</span>${esc(txt)} <small style="opacity:.6">(día ${dia})</small></li>`; }).join('');
+    return `<li><span class="chk">${ok?'✅':'⬜'}</span>${esc(txt)} <small style="opacity:.6">(parte ${dia})</small></li>`; }).join('');
   app.innerHTML = hud(`<button class="back">⬅ Inicio</button>`) + `
     <h1 class="titulo-tema">${t.emoji} ${esc(t.asignatura)}</h1>
     <h2 class="contorno">${esc(t.titulo)}</h2>
     <div class="fecha">📅 Examen: ${esc(t.examen||'')}</div>
-    ${todo ? `<div class="panel" style="text-align:center"><div style="font-size:2.6rem">🏆</div><b style="font-size:1.3rem">¡Has recorrido todo el camino!</b><br>Sigue practicando: cada vez que juegas un día o un repaso relámpago, las preguntas cambian.</div>` :
-      `<div class="hero" style="margin:8px 0 0"><div class="av" style="width:80px">${gotita('feliz')}</div><div class="bocadillo">${t.libre ? `Cada día es una semana del mini-test. Puedes abrir el que quieras.${t.diaActual!==undefined?` ¡Esta semana toca <b>${esc(t.dias[t.diaActual].titulo)}</b>!`:""}` : `Haz <b>un día cada día</b>. ¡En ${t.dias.length} días te sabrás todo el tema! 💪`}</div></div>`}
+    ${todo ? `<div class="panel" style="text-align:center"><div style="font-size:2.6rem">🏆</div><b style="font-size:1.3rem">¡Has recorrido todo el camino!</b><br>Sigue practicando: cada vez que juegas una parte o un repaso relámpago, las preguntas cambian.</div>` :
+      `<div class="hero" style="margin:8px 0 0"><div class="av" style="width:80px">${gotita('feliz')}</div><div class="bocadillo">${t.libre ? `Cada parte es una semana del mini-test. Puedes abrir la que quieras.${t.diaActual!==undefined?` ¡Esta semana toca <b>${esc(t.dias[t.diaActual].titulo)}</b>!`:""}` : `Elige la parte que quieras y ¡a jugar! Puedes repasar todas las veces que quieras. 💪`}</div></div>`}
     <div class="camino">${nodos}</div>
     <div class="acciones">
       <button class="big y" id="rel" ${s.dias[0]&&s.dias[0].done?'':'disabled'}>⚡ Repaso relámpago</button>
@@ -1304,8 +1304,8 @@ function tema(t){
       ${botonesPremios()}
     </div>
     <details class="parents"><summary>👩 Para mamá: lo que entra en el examen</summary><ul style="list-style:none;padding-left:4px">${lista}</ul>
-      <div class="consejos"><b>💡 Consejos para estudiar mejor</b><ul><li><b>Poco y a menudo:</b> un día del juego (15-20 min) cada tarde funciona mejor que todo el día antes del examen.</li><li><b>Que te lo explique:</b> las preguntas "Dilo en voz alta" son las que más ayudan a recordar. Escúchale y pregúntale "¿por qué?".</li><li><b>Elogia el esfuerzo:</b> "has trabajado mucho" ayuda más que "qué listo eres".</li><li><b>Los fallos son buenos:</b> el juego los repite al día siguiente; así se fijan en la memoria.</li><li><b>Dormir bien</b> la noche antes del examen ayuda más que repasar hasta tarde.</li></ul></div>
-      <p style="font-size:.9rem;opacity:.75">Los días se desbloquean al terminar el anterior. Los fallos se guardan y vuelven a salir al día siguiente. Las preguntas de "Dilo en voz alta" sirven para practicar definiciones: mejor si ${NOMBRE} te lo explica a ti.</p>
+      <div class="consejos"><b>💡 Consejos para estudiar mejor</b><ul><li><b>Poco y a menudo:</b> un ratito (15-20 min) varias tardes funciona mejor que todo de golpe antes del examen.</li><li><b>Que te lo explique:</b> las preguntas "Dilo en voz alta" son las que más ayudan a recordar. Escúchale y pregúntale "¿por qué?".</li><li><b>Elogia el esfuerzo:</b> "has trabajado mucho" ayuda más que "qué listo eres".</li><li><b>Los fallos son buenos:</b> el juego los vuelve a preguntar más adelante; así se fijan en la memoria.</li><li><b>Dormir bien</b> la noche antes del examen ayuda más que repasar hasta tarde.</li></ul></div>
+      <p style="font-size:.9rem;opacity:.75">Todas las partes están abiertas. Los fallos se guardan y vuelven a salir en las siguientes partidas. Las preguntas de "Dilo en voz alta" sirven para practicar definiciones: mejor si ${NOMBRE} te lo explica a ti.</p>
       <button class="big w" id="reset" style="font-size:.9rem;padding:8px 14px">Borrar progreso de este tema</button></details>`;
   app.querySelector('.back').onclick = inicio;
   conecta(() => tema(t));
@@ -1364,13 +1364,14 @@ function empiezaDia(t, k){
   const s = st(t), d = t.dias[k];
   let pasos = [];
   if (k > 0){
-    const prev = juegos(t).filter(p => p.dia < k);
-    const fallos = shuffle(s.fallos.map(id=>byId(t,id)).filter(p=>p && p.dia<k));
+    const hechas = t.dias.map((_,i)=>i).filter(i=>i<k && s.dias[i] && s.dias[i].done);
+    const prev = juegos(t).filter(p => hechas.includes(p.dia));
+    const fallos = shuffle(s.fallos.map(id=>byId(t,id)).filter(p=>p && hechas.includes(p.dia)));
     const calen = fallos.concat(shuffle(prev.filter(p=>!fallos.includes(p)))).slice(0,3);
     if (calen.length) pasos.push({t:'learn',e:'🔥',h:'Calentamiento',x:'Antes de empezar... ¿te acuerdas de lo que estudiaste? ¡3 preguntas de repaso!'}, ...calen);
-    pasos.push({t:'learn',e:d.emoji,h:'Día '+(k+1)+': '+d.titulo,x:'¡Muy bien! Ahora vamos con lo nuevo de hoy. Lee con atención cada tarjeta (puedes pulsar 🔊 para escucharla).'});
+    pasos.push({t:'learn',e:d.emoji,h:'Parte '+(k+1)+': '+d.titulo,x:'¡Muy bien! Ahora vamos con lo nuevo. Lee con atención cada tarjeta (puedes pulsar 🔊 para escucharla).'});
   } else {
-    pasos.push({t:'learn',e:d.emoji,h:'Día 1: '+d.titulo,x:'¡Empezamos! Primero leerás unas tarjetas y después jugaremos.<br>⭐ Cada acierto suma puntos.<br>🔥 ¡Si aciertas varias seguidas, los puntos se multiplican!'});
+    pasos.push({t:'learn',e:d.emoji,h:'Parte 1: '+d.titulo,x:'¡Empezamos! Primero leerás unas tarjetas y después jugaremos.<br>⭐ Cada acierto suma puntos.<br>🔥 ¡Si aciertas varias seguidas, los puntos se multiplican!'});
   }
   const extra = autoPreguntas(t, [k], 4);
   const bloques = mezclaBloques(d.pasos.concat(extra));
@@ -1379,7 +1380,7 @@ function empiezaDia(t, k){
     const otros = shuffle(juegos(t).filter(p => p.dia < k).concat(autoPreguntas(t, t.dias.map((_,i)=>i).filter(i=>i<k), 6))).slice(0, d.repasoFinal);
     pasos.push({t:'learn',e:'🏆',h:'¡Gran repaso final!',x:'Ahora, preguntas de <b>todo el tema</b>, como en el examen. ¡Demuestra todo lo que sabes!'}, ...otros);
   }
-  sesion(t, pasos, {dia:k, titulo:'Día '+(k+1)});
+  sesion(t, pasos, {dia:k, titulo:'Parte '+(k+1)});
 }
 
 // ---------- motor de la sesión ----------
@@ -1417,7 +1418,7 @@ function sesion(t, pasos, opt){
       cola[i] = p;
     }
     app.innerHTML = hud(`<button class="back">✖</button><div class="prog"><i style="width:${Math.max(3,i/cola.length*100)}%"></i></div>`, `<div class="pill combo" id="combo" style="display:none"></div>`) + `<div id="zona"></div>`;
-    app.querySelector('.back').onclick = () => { if (confirm('¿Salir? Los puntos ganados se guardan, pero el día no contará como terminado.')) tema(t); };
+    app.querySelector('.back').onclick = () => { if (confirm('¿Salir? Los puntos ganados se guardan, pero esta parte no contará como terminada.')) tema(t); };
     pintaHud();
     const card = h(`<div class="card ${p.t==='learn'?'learn':''}"></div>`); app.querySelector('#zona').appendChild(card);
     (TIPOS[p.t] || TIPOS.learn)(card, p, t, resultado);
@@ -1486,7 +1487,7 @@ function sesion(t, pasos, opt){
       ${(() => { const hoy = new Date().toDateString(); const p = P(); if (p.hoyFecha !== hoy){ p.hoyFecha = hoy; p.hoySesiones = 0; } p.hoySesiones++; save();
         return p.hoySesiones >= 3 ? '<div class="pausa">🧘 <b>¡Llevas un buen rato estudiando!</b> Haz una pausa de 5 minutos: bebe agua y muévete. Tu cerebro guarda mejor lo aprendido cuando descansa.</div>' : ''; })()}
       <p class="lx" style="font-size:1.05rem">🔁 Cada vez que juegas, las preguntas cambian. ¡Puedes seguir practicando todo lo que quieras!</p>
-      <div class="btnrow" style="justify-content:center">${cofresPend()?`<button class="big y latido" data-cofre>🎁 ¡Abrir cofre! (${cofresPend()})</button>`:''}${k!==undefined && !ultimo?`<button class="big g" id="sig">➡️ Seguir con el Día ${k+2}</button>`:''}${k!==undefined?`<button class="big l" id="otra">🔁 Otra vez con preguntas nuevas</button>`:`<button class="big l" id="otra">⚡ Otro repaso</button>`}<button class="big w" id="vol">Volver al camino</button></div></div>`;
+      <div class="btnrow" style="justify-content:center">${cofresPend()?`<button class="big y latido" data-cofre>🎁 ¡Abrir cofre! (${cofresPend()})</button>`:''}${k!==undefined && !ultimo?`<button class="big g" id="sig">➡️ Seguir con la Parte ${k+2}</button>`:''}${k!==undefined?`<button class="big l" id="otra">🔁 Otra vez con preguntas nuevas</button>`:`<button class="big l" id="otra">⚡ Otro repaso</button>`}<button class="big w" id="vol">Volver al camino</button></div></div>`;
     app.querySelector('#vol').onclick = () => tema(t);
     const sg = app.querySelector('#sig'); if (sg) sg.onclick = () => empiezaDia(t, k+1);
     app.querySelector('#otra').onclick = () => k !== undefined ? empiezaDia(t, k) : relampago(t);

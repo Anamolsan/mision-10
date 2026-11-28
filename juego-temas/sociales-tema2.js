@@ -1,6 +1,6 @@
 // =============================================================
 //  SOCIALES · TEMA 2 · NECESITAMOS EL AGUA PARA VIVIR
-//  3º de Primaria · Plan de 5 días
+//  3º de Primaria · Por partes
 // =============================================================
 TEMAS.push({
   id: 'sociales-t2',
