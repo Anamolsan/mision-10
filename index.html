@@ -159,6 +159,9 @@ details.parents li{margin:6px 0}
 .rhit{fill:none;stroke:transparent;stroke-width:26;stroke-linecap:round;cursor:pointer;pointer-events:stroke}
 .shake{animation:shake .35s}
 @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.chispa{position:fixed;z-index:25;pointer-events:none;transform:translate(-50%,-50%);animation:chispa 1s cubic-bezier(.1,.8,.3,1) forwards}
+@keyframes chispa{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(200deg)}}
+.efx{font-size:1.6rem;letter-spacing:2px}
 .flota{position:fixed;z-index:20;font-size:2rem;font-weight:700;color:#ff9f1c;text-shadow:0 2px 0 #fff,0 0 8px #fff;pointer-events:none;animation:flota 1.3s ease-out forwards}
 @keyframes flota{0%{transform:translate(-50%,0) scale(.6);opacity:0}20%{transform:translate(-50%,-20px) scale(1.2);opacity:1}100%{transform:translate(-50%,-120px) scale(1);opacity:0}}
 /* final */
@@ -197,6 +200,62 @@ details.parents li{margin:6px 0}
 .item.puesto{border-color:var(--ok);background:#e9fbf0}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-weight:600;margin-top:8px}
 .legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+/* jugadores y ranking */
+.jugadores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:16px}
+.jug{position:relative;background:#fff;border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.13);text-align:center;transition:transform .12s}
+.jug:hover{transform:translateY(-3px)}
+.jbtn,.jug.nuevo{background:none;width:100%;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:24px}
+.jug.nuevo{background:rgba(255,255,255,.55);border:3px dashed #fff;box-shadow:none}
+.jav{width:78px;height:96px}
+.jug b{font-size:1.25rem;word-break:break-word}
+.jug small{font-size:.85rem;opacity:.75}
+.jug .cuando{font-size:.75rem;opacity:.6}
+.borra{display:none;position:absolute;top:-8px;right:-8px;width:34px;height:34px;border-radius:50%;background:var(--mal);color:#fff;font-weight:700;box-shadow:0 3px 0 #a83232}
+.editando .borra{display:block}
+.editando .jug:not(.nuevo){animation:wob 1.2s ease-in-out infinite}
+.rk{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;margin-bottom:6px;background:#f6faff}
+.rk.top{background:linear-gradient(90deg,#fff7d6,#fff)}
+.rk.yo{outline:3px solid var(--ok);background:#e9fbf0}
+.rk .pos{width:42px;text-align:center;font-size:1.5rem;font-weight:700;flex:none}
+.rk .mini-av{width:40px;flex:none}
+.rk .nm{flex:1;min-width:0;display:flex;flex-direction:column}
+.rk .nm b{font-size:1.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .nm small{font-size:.8rem;opacity:.7}
+.rk .pt{text-align:right;font-weight:700;font-size:1.3rem;color:var(--azul2);flex:none}
+.rk .pt small{display:block;font-size:.7rem;opacity:.6;font-weight:500}
+.rknota{text-align:center;font-size:.9rem;opacity:.75;margin:10px 0 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.tab{background:rgba(255,255,255,.7);border-radius:99px;padding:8px 16px;font-weight:600;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.tab.on{background:var(--azul);color:#fff;box-shadow:0 3px 0 var(--azul2)}
+.campo{font:inherit;font-size:1.4rem;padding:12px 16px;border-radius:16px;border:3px solid #cfe0ec;width:100%;max-width:340px;text-align:center;outline:none}
+.campo:focus{border-color:var(--azul)}
+.colores{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.col{width:48px;height:48px;border-radius:50%;border:4px solid;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.col.sel{outline:4px solid var(--txt);outline-offset:3px}
+@media (max-width:560px){
+  #app{padding:10px 10px 130px}
+  .hud{gap:6px;flex-wrap:wrap}
+  .hud .pill{padding:6px 10px;font-size:.9rem}
+  .avbtn,.avbtn svg{width:46px}
+  .hero{gap:10px}
+  .bocadillo{font-size:1rem}
+  .card{padding:16px;border-radius:22px}
+  .acciones{grid-template-columns:1fr 1fr}
+  .acciones .big{font-size:1rem;padding:12px 10px}
+  .jugadores{grid-template-columns:repeat(2,1fr);gap:10px}
+  .jav{width:64px;height:80px}
+  .rk .pos{width:30px;font-size:1.2rem}
+  .rk .mini-av{width:32px}
+  .rk .pt{font-size:1.05rem}
+  .nodo{width:170px}
+  .nodo .c{width:80px;height:80px;font-size:2.2rem}
+  .tf .opt{padding:16px;font-size:1.2rem}
+  .opt{font-size:1.05rem;padding:12px}
+  .chipnow{font-size:1.35rem}
+  .tienda{grid-template-columns:repeat(2,1fr)}
+  .marcador div{min-width:0;flex:1}
+  .stars{font-size:3rem}
+}
 @media (max-width:560px){.match{grid-template-columns:1fr}.hero h1{font-size:1.8rem}.hero .av{width:84px}.q{font-size:1.25rem}.lx{font-size:1.15rem}.titulo-tema{font-size:1.6rem}}
 </style>
 </head>
@@ -211,17 +270,53 @@ details.parents li{margin:6px 0}
      y añade aquí una línea igual que estas. -->
 <script src="juego-temas/sociales-tema2.js"></script>
 <script src="juego-temas/naturales-tema2.js"></script>
+<!-- Conexión del ranking online (Supabase) -->
+<script src="juego-config.js"></script>
 
 <script>
 (function(){
 'use strict';
-const NOMBRE = 'Álvaro';
-const SAVE = 'estudia-alvaro-v1';
 const app = document.getElementById('app');
 
-// ---------- guardado ----------
-let S; try { S = JSON.parse(localStorage.getItem(SAVE)) || {}; } catch(e){ S = {}; }
-function save(){ try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch(e){} }
+// ---------- jugadores (perfiles) ----------
+const PKEY = 'estudia-perfiles';
+const nuevoId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+let PF; try { PF = JSON.parse(localStorage.getItem(PKEY)); } catch(e){ PF = null; }
+if (!PF){
+  PF = {lista:[], actual:null};
+  const viejo = localStorage.getItem('estudia-alvaro-v1'); // partida de la versión anterior
+  if (viejo){ const id = nuevoId(); PF.lista.push({id, nombre:'Álvaro'}); localStorage.setItem('estudia-p-'+id, viejo); }
+}
+const guardaPF = () => { try { localStorage.setItem(PKEY, JSON.stringify(PF)); } catch(e){} };
+guardaPF();
+let S = {}, NOMBRE = '';
+function leePerfil(id){ try { return JSON.parse(localStorage.getItem('estudia-p-'+id)) || {}; } catch(e){ return {}; } }
+function cargaPerfil(id){ PF.actual = id; guardaPF(); NOMBRE = PF.lista.find(x=>x.id===id).nombre; S = leePerfil(id); }
+function save(){ if (!PF.actual) return; S._ultima = Date.now(); try { localStorage.setItem('estudia-p-'+PF.actual, JSON.stringify(S)); } catch(e){} programaSync(); }
+function puntosDe(datos, temaId){ // puntos ganados de un perfil cualquiera
+  return TEMAS.filter(t=>!temaId||t.id===temaId).reduce((n,t)=>{ const s=datos[t.id]||{}; return n+(s.puntos||0)+(s.gotas||0)*10; },0);
+}
+function estrellasDe(datos){ return TEMAS.reduce((n,t)=>{ const d=(datos[t.id]||{}).dias||{}; return n+Object.values(d).reduce((a,x)=>a+(x.stars||0),0); },0); }
+
+// ---------- ranking online (Supabase) ----------
+const RC = window.RANKING || {};
+const ONLINE = !!(RC.url && RC.key);
+const cab = () => ({apikey:RC.key, Authorization:'Bearer '+RC.key, 'Content-Type':'application/json'});
+let syncT;
+function programaSync(){ if (!ONLINE || !PF.actual) return; clearTimeout(syncT); syncT = setTimeout(sync, 2000); }
+async function sync(){
+  if (!ONLINE || !PF.actual) return;
+  const p = S._premios || {};
+  const fila = {id:PF.actual, nombre:NOMBRE, puntos:puntosDe(S), estrellas:estrellasDe(S), color:p.color||'azul', acc:p.acc||'nada', mascota:p.mascota||'nada',
+    temas:Object.fromEntries(TEMAS.map(t=>[t.id, puntosDe(S,t.id)])), actualizado:new Date().toISOString()};
+  try { await fetch(RC.url.replace(/\/$/,'')+'/rest/v1/jugadores', {method:'POST', headers:{...cab(), Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(fila)}); } catch(e){}
+}
+async function leeRanking(){
+  const r = await fetch(RC.url.replace(/\/$/,'')+'/rest/v1/jugadores?select=*&order=puntos.desc&limit=200', {headers:cab()});
+  if (!r.ok) throw new Error('ranking');
+  return r.json();
+}
+
 function st(t){
   S[t.id] = S[t.id] || {dias:{}, fallos:[], puntos:0};
   const s = S[t.id];
@@ -232,7 +327,7 @@ function P(){
   S._premios = S._premios || {};
   const p = S._premios;
   p.peg = p.peg || []; p.abiertos = p.abiertos||0; p.racha = p.racha||0; p.mejorRacha = p.mejorRacha||0;
-  p.gastados = p.gastados||0; p.compras = p.compras || ['c-azul','a-nada','f-mar']; p.color = p.color||'azul'; p.acc = p.acc||'nada'; p.fondo = p.fondo||'mar';
+  p.gastados = p.gastados||0; p.compras = p.compras || ['c-azul','a-nada','f-mar']; ['m-nada','e-estrellas'].forEach(x=>{ if(!p.compras.includes(x)) p.compras.push(x); }); p.mascota = p.mascota||'nada'; p.efecto = p.efecto||'estrellas'; p.color = p.color||'azul'; p.acc = p.acc||'nada'; p.fondo = p.fondo||'mar';
   return p;
 }
 const totalPuntos = () => TEMAS.reduce((s,t)=>s+(st(t).puntos||0),0);
@@ -276,13 +371,22 @@ function confeti(n=50){
     s.style.left=Math.random()*100+'vw'; s.style.animationDuration=(2+Math.random()*2)+'s'; s.style.animationDelay=Math.random()*.6+'s';
     document.body.appendChild(s); setTimeout(()=>s.remove(),4800); }
 }
+function explota(el){
+  const e = (typeof EFECTOS!=='undefined' && EFECTOS.find(x=>x[0]===P().efecto)) || ['','',['⭐','✨']];
+  const r = el ? el.getBoundingClientRect() : {left:innerWidth/2-50,width:100,top:innerHeight/2-50,height:100};
+  const cx = r.left+r.width/2, cy = r.top+Math.min(r.height,200)/2;
+  for (let i=0;i<14;i++){ const d=document.createElement('div'); d.className='chispa'; d.textContent=pick(e[2]);
+    const ang=Math.random()*Math.PI*2, dist=80+Math.random()*160;
+    d.style.left=cx+'px'; d.style.top=cy+'px'; d.style.setProperty('--dx',Math.cos(ang)*dist+'px'); d.style.setProperty('--dy',Math.sin(ang)*dist-60+'px');
+    d.style.fontSize=(20+Math.random()*20)+'px'; document.body.appendChild(d); setTimeout(()=>d.remove(),1100); }
+}
 function flota(txt, el){
   const r = el ? el.getBoundingClientRect() : {left:innerWidth/2,width:0,top:innerHeight/2};
   const d = h(`<div class="flota">${txt}</div>`); d.style.left=(r.left+r.width/2)+'px'; d.style.top=(r.top)+'px';
   document.body.appendChild(d); setTimeout(()=>d.remove(),1400);
 }
 function toast(html){ const d=h(`<div class="toast">${html}</div>`); document.body.appendChild(d); setTimeout(()=>d.remove(),2800); }
-const BIEN = ['¡Genial!','¡Muy bien, '+NOMBRE+'!','¡Eres un crack!','¡Correcto!','¡Fenomenal!','¡Así se hace!','¡Bravo!','¡Toma ya!','¡Increíble!'];
+const BIEN = () => ['¡Genial!','¡Muy bien, '+NOMBRE+'!','¡Eres un crack!','¡Correcto!','¡Fenomenal!','¡Así se hace!','¡Bravo!','¡Toma ya!','¡Increíble!'];
 const MAL  = ['¡Casi!','No pasa nada, ¡así se aprende!','¡Uy! Mira bien:','¡Ánimo! Fíjate:'];
 
 // ---------- Gotita (mascota personalizable) ----------
@@ -294,7 +398,19 @@ const COLORES = [
 const ACCES = [ // id, nombre, emoji, x, y, tamaño, precio
   ['nada','Nada','',0,0,0,0], ['gorra','Gorra','🧢',50,18,46,150], ['lazo','Lazo','🎀',72,30,34,150], ['flor','Flor','🌸',70,28,34,150],
   ['gafas','Gafas de sol','🕶️',50,84,46,250], ['cascos','Cascos','🎧',50,40,62,300], ['sombrero','Sombrero','🎩',50,14,48,350],
-  ['birrete','Birrete','🎓',50,16,48,400], ['corona','Corona','👑',50,16,46,600], ['pirata','Pirata','🏴‍☠️',50,16,40,500]
+  ['birrete','Birrete','🎓',50,16,48,400], ['corona','Corona','👑',50,16,46,600], ['pirata','Pirata','🏴‍☠️',50,16,40,500],
+  ['pamela','Pamela','👒',50,18,50,350], ['casco','Casco','⛑️',50,20,46,350], ['bufanda','Bufanda','🧣',50,103,30,250],
+  ['trebol','Trébol','🍀',72,30,32,200], ['estrella','Estrella','🌟',50,10,42,700], ['halo','Aureola','😇',50,-2,0,800]
+];
+const MASCOTAS = [ // id, nombre, emoji, precio
+  ['nada','Ninguna','',0], ['pollito','Pollito','🐥',250], ['gato','Gatito','🐱',350], ['perro','Perrito','🐶',350],
+  ['tortuga','Tortuga','🐢',400], ['pulpo','Pulpito','🐙',450], ['loro','Loro','🦜',500], ['panda','Panda','🐼',600],
+  ['zorro','Zorro','🦊',600], ['dino','Dino','🦕',800], ['dragon','Dragón','🐲',1000], ['unicornio','Unicornio','🦄',1200]
+];
+const EFECTOS = [ // id, nombre, partículas al acertar, precio
+  ['estrellas','Estrellas',['⭐','✨'],0], ['corazones','Corazones',['❤️','💖','💛'],250], ['burbujas','Burbujas',['💧','🔵','○'],250],
+  ['futbol','Fútbol',['⚽','🥅','🏆'],350], ['dinos','Dinosaurios',['🦖','🦕','🌋'],400], ['dulces','Chuches',['🍬','🍭','🍩'],400],
+  ['espacio','Cohetes',['🚀','🌙','🛸'],500], ['fuegos','Fuegos artificiales',['🎆','🎇','💥'],600], ['dinero','Lluvia de oro',['💰','💎','🤑'],900]
 ];
 const FONDOS = [ // id, nombre, partículas, precio
   ['mar','Mar',['○','◦','💧','○'],0], ['selva','Selva',['🍃','🌿','🦋','🌼'],300], ['nieve','Nieve',['❄️','❄','✦','⛄'],300],
@@ -304,6 +420,7 @@ function gotita(mood, opts){
   const p = P(), o = opts||{};
   const c = COLORES.find(x=>x[0]===(o.color||p.color)) || COLORES[0];
   const a = ACCES.find(x=>x[0]===(o.acc||p.acc)) || ACCES[0];
+  const m = MASCOTAS.find(x=>x[0]===(o.mascota||(o.color?'nada':p.mascota))) || MASCOTAS[0];
   const boca = mood==='wow' ? `<ellipse cx="50" cy="98" rx="8" ry="9" fill="#1d3346"/>` : mood==='triste' ? `<path d="M38 100 Q50 92 62 100" stroke="#1d3346" stroke-width="4" fill="none" stroke-linecap="round"/>` : `<path d="M38 94 Q50 106 62 94" stroke="#1d3346" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   const ojos = mood==='feliz2' ? `<path d="M31 80 Q38 72 45 80 M55 80 Q62 72 69 80" stroke="#1d3346" stroke-width="4" fill="none" stroke-linecap="round"/>` : `<circle cx="38" cy="80" r="6.5" fill="#1d3346"/><circle cx="62" cy="80" r="6.5" fill="#1d3346"/><circle cx="40" cy="78" r="2.2" fill="#fff"/><circle cx="64" cy="78" r="2.2" fill="#fff"/>`;
   return `<svg class="gota ${o.bob?'bob':''}" viewBox="0 -10 100 132" xmlns="http://www.w3.org/2000/svg">
@@ -313,7 +430,9 @@ function gotita(mood, opts){
     <ellipse cx="32" cy="60" rx="7" ry="13" fill="#fff" opacity=".55"/>
     ${ojos}${boca}
     <circle cx="27" cy="92" r="5" fill="#ff9db0" opacity=".75"/><circle cx="73" cy="92" r="5" fill="#ff9db0" opacity=".75"/>
-    ${a[2]?`<text x="${a[3]}" y="${a[4]}" font-size="${a[5]}" text-anchor="middle" dominant-baseline="middle">${a[2]}</text>`:''}
+    ${a[0]==='halo'?`<ellipse cx="50" cy="-2" rx="22" ry="6" fill="none" stroke="#ffd23f" stroke-width="5"/>`:''}
+    ${a[2]&&a[5]?`<text x="${a[3]}" y="${a[4]}" font-size="${a[5]}" text-anchor="middle" dominant-baseline="middle">${a[2]}</text>`:''}
+    ${m[2]?`<text x="96" y="104" font-size="34" text-anchor="middle" dominant-baseline="middle">${m[2]}</text>`:''}
   </svg>`;
 }
 
@@ -397,17 +516,21 @@ function tienda(volver){
     return `<div class="item ${puesto?'puesto':''}">${preview}<b>${nombre}</b>${btn}</div>`;
   };
   const colores = COLORES.map(c => item('c-'+c[0], c[1], c[4], `<div class="pv">${gotita('feliz',{color:c[0]})}</div>`, p.color===c[0])).join('');
-  const acces = ACCES.map(a => item('a-'+a[0], a[1], a[6], `<div class="pv">${gotita('feliz',{acc:a[0]})}</div>`, p.acc===a[0])).join('');
+  const acces = ACCES.map(a => item('a-'+a[0], a[1], a[6], `<div class="pv">${gotita('feliz',{acc:a[0],mascota:'nada'})}</div>`, p.acc===a[0])).join('');
+  const mascotas = MASCOTAS.map(m => item('m-'+m[0], m[1], m[3], `<div class="pv" style="font-size:3rem">${m[2]||'🚫'}</div>`, p.mascota===m[0])).join('');
+  const efectos = EFECTOS.map(e => item('e-'+e[0], e[1], e[3], `<div class="pv efx">${e[2].join('')}</div>`, p.efecto===e[0])).join('');
   const fondos = FONDOS.map(f => item('f-'+f[0], f[1], f[3], `<div class="pv"><div class="fondo" data-f="${f[0]}"></div></div>`, p.fondo===f[0])).join('');
   app.innerHTML = hud(`<button class="back">⬅ Volver</button>`) + `
     <div class="hero"><div class="av">${gotita('feliz2',{bob:true})}</div><div><h1>Tienda de Gotita</h1><div class="bocadillo">¡Gasta tus puntos para ponerme guapa! 😄</div></div></div>
     <div class="panel"><h3>🎨 Colores</h3><div class="tienda">${colores}</div></div>
     <div class="panel"><h3>🎩 Complementos</h3><div class="tienda">${acces}</div></div>
+    <div class="panel"><h3>🐾 Mascotas</h3><p style="margin:0 0 8px;opacity:.7">Te acompañan a todas partes</p><div class="tienda">${mascotas}</div></div>
+    <div class="panel"><h3>💥 Efectos al acertar</h3><p style="margin:0 0 8px;opacity:.7">Salen volando cada vez que aciertas</p><div class="tienda">${efectos}</div></div>
     <div class="panel"><h3>🌄 Fondos</h3><div class="tienda">${fondos}</div></div>
     <p class="contorno" style="text-align:center;font-weight:600">Gastar puntos no te baja de nivel. ¡Tranquilo!</p>`;
   app.querySelectorAll('.fondo').forEach(d => { d.style.background = fondoGrad(d.dataset.f); });
   app.querySelector('.back').onclick = volver;
-  const poner = id => { const [tipo, ...r] = id.split('-'); const v = r.join('-'); if (tipo==='c') p.color=v; if (tipo==='a') p.acc=v; if (tipo==='f'){ p.fondo=v; aplicaFondo(); } save(); tienda(volver); };
+  const poner = id => { const [tipo, ...r] = id.split('-'); const v = r.join('-'); if (tipo==='c') p.color=v; if (tipo==='a') p.acc=v; if (tipo==='m') p.mascota=v; if (tipo==='e'){ p.efecto=v; setTimeout(()=>explota(null),100); } if (tipo==='f'){ p.fondo=v; aplicaFondo(); } save(); tienda(volver); };
   app.querySelectorAll('[data-poner]').forEach(b => b.onclick = () => poner(b.dataset.poner));
   app.querySelectorAll('[data-comprar]').forEach(b => b.onclick = () => {
     const precio = +b.dataset.precio; if (saldo() < precio) return;
@@ -462,13 +585,123 @@ function inicio(){
       <div class="ex">📝 Examen: ${esc(t.examen||'')}</div></div></button>`;
   }).join('');
   const frases = ['¿Qué examen estudiamos hoy?','¡Hoy vamos a aprender un montón!','¿Preparado para ganar puntos?','¡Juntos vamos a sacar un 10!'];
-  app.innerHTML = hud(`<button class="avbtn" data-tienda title="Tienda">${gotita('feliz')}</button>`) + `
+  app.innerHTML = hud(`<button class="avbtn" data-tienda title="Tienda">${gotita('feliz')}</button><button class="pill" id="cambia">👤 ${esc(NOMBRE)} · cambiar</button>`) + `
     <div class="hero"><div class="av">${gotita('feliz',{bob:true})}</div><div><h1>${saludo()}, ${NOMBRE}!</h1><div class="bocadillo">Soy <b>Gotita</b>. ${pick(frases)}</div></div></div>
     ${nivelHTML()}
-    <div class="acciones">${botonesPremios()}</div>
+    <div class="acciones"><button class="big" id="rank">🏆 Ranking</button>${botonesPremios()}</div>
     <div class="grid">${cards}<div class="tcard soon">📚 Aquí aparecerán<br>más exámenes</div></div>`;
   app.querySelectorAll('.tcard[data-i]').forEach(b => b.onclick = () => tema(TEMAS[b.dataset.i]));
+  app.querySelector('#cambia').onclick = quienJuega;
+  app.querySelector('#rank').onclick = () => ranking(inicio);
   conecta(inicio);
+  sync();
+}
+
+// ---------- ¿quién juega? ----------
+function hace(ms){
+  if (!ms) return 'todavía no ha jugado';
+  const m = Math.round((Date.now() - new Date(ms).getTime())/60000);
+  if (m < 2) return 'jugando ahora 🟢';
+  if (m < 60) return 'jugó hace '+m+' min';
+  const hr = Math.round(m/60); if (hr < 24) return 'jugó hace '+hr+' h';
+  const d = Math.round(hr/24); return d === 1 ? 'jugó ayer' : 'jugó hace '+d+' días';
+}
+const jugoHoy = ms => ms && new Date(ms).toDateString() === new Date().toDateString();
+function filasLocales(){
+  return PF.lista.map(j => { const d = leePerfil(j.id), p = d._premios || {};
+    return {id:j.id, nombre:j.nombre, puntos:puntosDe(d), estrellas:estrellasDe(d), color:p.color||'azul', acc:p.acc||'nada', mascota:p.mascota||'nada',
+      temas:Object.fromEntries(TEMAS.map(t=>[t.id, puntosDe(d,t.id)])), actualizado:d._ultima||null}; });
+}
+async function filasRanking(){
+  const locales = filasLocales();
+  if (!ONLINE) return {filas:locales, online:false};
+  try {
+    const web = await leeRanking();
+    const ids = new Set(web.map(f=>f.id));
+    // los jugadores de este aparato que aún no se han subido también aparecen
+    return {filas: web.concat(locales.filter(f=>!ids.has(f.id))), online:true};
+  } catch(e){ return {filas:locales, online:false, fallo:true}; }
+}
+function filaHTML(f, pos, valor){
+  const med = ['🥇','🥈','🥉'][pos] || (pos+1)+'º';
+  const yo = f.id === PF.actual;
+  const lv = nivel(f.puntos||0).n;
+  return `<div class="rk ${yo?'yo':''} ${pos<3?'top':''}"><div class="pos">${med}</div><div class="mini-av">${gotita(pos===0?'feliz2':'feliz',{color:f.color,acc:f.acc,mascota:f.mascota||'nada'})}</div>
+    <div class="nm"><b>${esc(f.nombre)}${yo?' <small>(tú)</small>':''}</b><small>${lv[2]} ${lv[1]} · ⭐ ${f.estrellas||0} estrellas · ${hace(f.actualizado)}</small></div>
+    <div class="pt">${fmt(valor||0)}<small>puntos</small></div></div>`;
+}
+async function pintaRanking(cont, temaId, max){
+  cont.innerHTML = `<p style="text-align:center">⏳ Cargando...</p>`;
+  const {filas, online, fallo} = await filasRanking();
+  const val = f => temaId ? ((f.temas||{})[temaId]||0) : (f.puntos||0);
+  const orden = filas.slice().sort((a,b)=>val(b)-val(a));
+  const hoy = filas.filter(f=>jugoHoy(f.actualizado)).length;
+  cont.innerHTML = (orden.length ? orden.slice(0, max||200).map((f,i)=>filaHTML(f,i,val(f))).join('') : `<p style="text-align:center">Todavía no hay nadie. ¡Sé el primero!</p>`)
+    + `<p class="rknota">${online ? '🌍 Ranking con todos los amigos' : fallo ? '📴 Sin conexión: solo jugadores de este aparato' : '📱 Jugadores de este aparato'} · Hoy han jugado <b>${hoy}</b></p>`;
+}
+
+function quienJuega(){
+  calla(); PF.actual && (S = leePerfil(PF.actual));
+  document.body.dataset.fondo = 'mar';
+  const filas = filasLocales();
+  const cards = filas.map(f => { const lv = nivel(f.puntos).n;
+    return `<div class="jug" data-id="${f.id}"><button class="jbtn" data-id="${f.id}"><div class="jav">${gotita('feliz',{color:f.color,acc:f.acc,mascota:f.mascota||'nada',bob:true})}</div>
+      <b>${esc(f.nombre)}</b><small>${lv[2]} ${lv[1]} · ⭐ ${fmt(f.puntos)}</small><small class="cuando">${hace(f.actualizado)}</small></button>
+      <button class="borra" data-borra="${f.id}" title="Borrar jugador">✖</button></div>`; }).join('');
+  app.innerHTML = `
+    <div class="hero" style="justify-content:center;text-align:left"><div class="av">${gotita('feliz2',{bob:true,color:'azul',acc:'nada'})}</div><div><h1>¿Quién juega hoy?</h1><div class="bocadillo">¡Toca tu nombre para empezar!</div></div></div>
+    <div class="jugadores">${cards}<button class="jug nuevo" id="nuevo"><div class="jav" style="font-size:3.4rem;display:grid;place-items:center">➕</div><b>Nuevo jugador</b><small>¡Únete al juego!</small></button></div>
+    ${filas.length ? `<div style="text-align:right;margin:-6px 0 12px"><button class="pill" id="editar" style="display:inline-flex">✏️ Borrar jugadores</button></div>` : ''}
+    <div class="panel"><h2 style="text-align:center;margin-bottom:10px">🏆 Así van todos</h2><div id="rkbox"></div>
+      <div style="text-align:center;margin-top:8px"><button class="big w" id="vertodo">Ver ranking completo</button></div></div>`;
+  app.querySelectorAll('.jbtn').forEach(b => b.onclick = () => { cargaPerfil(b.dataset.id); aplicaFondo(); speak('¡Hola, '+NOMBRE+'!'); inicio(); });
+  app.querySelector('#nuevo').onclick = nuevoJugador;
+  const ed = app.querySelector('#editar'); if (ed) ed.onclick = () => app.querySelector('.jugadores').classList.toggle('editando');
+  app.querySelectorAll('[data-borra]').forEach(b => b.onclick = () => {
+    const j = PF.lista.find(x=>x.id===b.dataset.borra);
+    if (!confirm('¿Borrar a '+j.nombre+' y todos sus puntos de este aparato?')) return;
+    PF.lista = PF.lista.filter(x=>x.id!==j.id); if (PF.actual===j.id) PF.actual=null; localStorage.removeItem('estudia-p-'+j.id); guardaPF(); quienJuega();
+  });
+  app.querySelector('#vertodo').onclick = () => ranking(quienJuega);
+  pintaRanking(app.querySelector('#rkbox'), null, 5);
+}
+function nuevoJugador(){
+  let color = 'azul';
+  const libres = COLORES.slice(0,6);
+  app.innerHTML = `<div class="hud"><button class="back">⬅ Volver</button></div>
+    <div class="card" style="text-align:center"><div class="av" id="pre" style="width:120px;margin:0 auto">${gotita('feliz2',{color,acc:'nada',bob:true})}</div>
+    <h2>¡Nuevo jugador!</h2>
+    <p class="lx" style="margin:6px 0">¿Cómo te llamas?</p>
+    <input id="nom" maxlength="15" autocomplete="off" placeholder="Tu nombre o apodo" class="campo">
+    <p class="lx" style="margin:14px 0 6px">Elige el color de tu Gotita:</p>
+    <div class="colores">${libres.map(c=>`<button class="col ${c[0]===color?'sel':''}" data-c="${c[0]}" style="background:${c[2]};border-color:${c[3]}"></button>`).join('')}</div>
+    <p style="font-size:.9rem;opacity:.7">👩 Para los padres: usad solo el nombre o un apodo, sin apellidos.</p>
+    <button class="big g" id="crear" style="font-size:1.3rem;margin-top:6px">¡A jugar! ➜</button></div>`;
+  const nom = app.querySelector('#nom'); nom.focus();
+  app.querySelector('.back').onclick = quienJuega;
+  app.querySelectorAll('.col').forEach(b => b.onclick = () => { color = b.dataset.c; app.querySelectorAll('.col').forEach(x=>x.classList.toggle('sel', x===b)); app.querySelector('#pre').innerHTML = gotita('feliz2',{color,acc:'nada',bob:true}); });
+  const crear = () => {
+    const n = nom.value.trim().replace(/\s+/g,' ');
+    if (!n){ nom.classList.add('shake'); setTimeout(()=>nom.classList.remove('shake'),400); nom.focus(); return; }
+    if (PF.lista.some(j=>j.nombre.toLowerCase()===n.toLowerCase())){ alert('Ya hay un jugador que se llama '+n+'. Elige otro nombre.'); return; }
+    const id = nuevoId(); PF.lista.push({id, nombre:n}); cargaPerfil(id);
+    const p = P(); p.color = color; if (!p.compras.includes('c-'+color)) p.compras.push('c-'+color);
+    save(); sync(); aplicaFondo(); confeti(40); fanfarria(); speak('¡Bienvenido, '+n+'!'); inicio();
+  };
+  app.querySelector('#crear').onclick = crear;
+  nom.onkeydown = e => { if (e.key==='Enter') crear(); };
+}
+function ranking(volver){
+  calla();
+  const tabs = [['','Todos']].concat(TEMAS.map(t=>[t.id, t.emoji+' '+t.asignatura.replace('Ciencias ','')]));
+  app.innerHTML = (PF.actual ? hud(`<button class="back">⬅ Volver</button>`) : `<div class="hud"><button class="back">⬅ Volver</button></div>`) + `
+    <h1 class="titulo-tema">🏆 Ranking</h1>
+    <div class="tabs">${tabs.map(([id,n],i)=>`<button class="tab ${i===0?'on':''}" data-t="${id}">${esc(n)}</button>`).join('')}</div>
+    <div class="panel" id="rkbox"></div>`;
+  app.querySelector('.back').onclick = volver;
+  const box = app.querySelector('#rkbox');
+  app.querySelectorAll('.tab').forEach(b => b.onclick = () => { app.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b)); pintaRanking(box, b.dataset.t||null); });
+  pintaRanking(box, null);
 }
 
 function tema(t){
@@ -586,6 +819,7 @@ function sesion(t, pasos, opt){
     }
     s.puntos = (s.puntos||0) + gana; ganados += gana;
     if (gana) flota('+'+gana+' ⭐', card.querySelector('.q') || card);
+    if (ok) explota(card);
     if (cofresGanados() > cofresAntes) setTimeout(()=>{ toast('🎁 ¡Has ganado un <b>cofre sorpresa</b>!<br>Lo abrirás al terminar.'); confeti(15); }, 1500);
     const nv = nivel().n;
     if (nv !== nivelAntes) setTimeout(()=>{ toast(`⬆️ ¡SUBES DE NIVEL!<br>Ahora eres <b>${nv[1]}</b> ${nv[2]}`); confeti(40); fanfarria(); speak('¡Subes de nivel! Ahora eres '+nv[1]); }, 2700);
@@ -595,7 +829,7 @@ function sesion(t, pasos, opt){
     if (ok){ card.classList.remove('bien'); void card.offsetWidth; card.classList.add('bien'); }
     if (p.t === 'say'){ i++; return setTimeout(pinta, 500); }
     const why = p.why || extra || '';
-    const fb = h(`<div class="fb ${ok?'ok':'bad'}"><div class="av">${gotita(ok?(pr.racha>=3?'wow':'feliz2'):'triste')}</div><div><b>${ok?'✅ '+pick(BIEN):'💡 '+pick(MAL)}</b>${why?'<br>'+why:''}${!ok&&!yaVista?'<br><small>Esta pregunta volverá a salir al final.</small>':''}</div></div>`);
+    const fb = h(`<div class="fb ${ok?'ok':'bad'}"><div class="av">${gotita(ok?(pr.racha>=3?'wow':'feliz2'):'triste')}</div><div><b>${ok?'✅ '+pick(BIEN()):'💡 '+pick(MAL)}</b>${why?'<br>'+why:''}${!ok&&!yaVista?'<br><small>Esta pregunta volverá a salir al final.</small>':''}</div></div>`);
     card.appendChild(fb);
     const nb = h(`<div class="nextbar"><button class="big g">Siguiente ➜</button></div>`);
     nb.querySelector('button').onclick = () => { calla(); i++; pinta(); };
@@ -780,7 +1014,7 @@ const TIPOS = {
   }
 };
 
-inicio();
+quienJuega();
 })();
 </script>
 </body>
