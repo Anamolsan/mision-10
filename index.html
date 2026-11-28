@@ -937,7 +937,8 @@ function inicio(){
   const proxF = t => { const fs_ = t.fechas || (t.fecha?[t.fecha]:[]); return fs_.find(f => faltan(f) >= 0) || fs_[fs_.length-1] || null; };
   const orden = TEMAS.map((t,i)=>[t,i]).sort((a,b)=>{ const fa=faltan(proxF(a[0])), fb=faltan(proxF(b[0])); const va = fa===null||fa<0 ? 999 : fa, vb = fb===null||fb<0 ? 999 : fb; return va-vb; });
   const evas = [...new Set(TEMAS.map(t => t.evaluacion || 1))].sort();
-  if (!evas.includes(evaVista)) evaVista = evas[evas.length-1];
+  const actual = window.EVALUACION_ACTUAL || evas[evas.length-1];
+  if (!evas.includes(evaVista)) evaVista = evas.includes(actual) ? actual : evas[evas.length-1];
   const cards = orden.filter(([t]) => (t.evaluacion||1) === evaVista).map(([t,i]) => {
     const fd = faltan(proxF(t));
     const cuenta = fd===null ? '' : fd<0 ? '<div class="cuenta-atras pasado">✅ Examen hecho</div>' : fd===0 ? '<div class="cuenta-atras hoy">🔥 ¡El examen es HOY!</div>' : fd===1 ? '<div class="cuenta-atras hoy">⏰ ¡El examen es MAÑANA!</div>' : '<div class="cuenta-atras">⏰ Faltan <b>'+fd+'</b> días</div>';
@@ -954,7 +955,8 @@ function inicio(){
     ${nivelHTML()}
     ${(() => { const r = recomendacion(); const px = proximosExamenes().slice(0,3); return `<div class="panel examenes-home"><h3 style="margin:0 0 8px">📅 Próximos exámenes</h3>${px.map(e=>examenHTML(e,false)).join('')}${r?`<button class="big g latido" id="hoytoca" style="width:100%;margin-top:8px">👉 Hoy toca: ${r.t.emoji} ${esc(r.t.asignatura)} · Día ${r.k+1}</button>`:''}<div style="text-align:center;margin-top:8px"><button class="pill" id="vercal" style="display:inline-flex">Ver todos los exámenes</button></div></div>`; })()}
     <div class="acciones"><button class="big" id="rank">🏆 Ranking</button>${botonesPremios()}</div>
-    <div class="tabs" style="margin-top:6px">${evas.map(n=>`<button class="tab ${n===evaVista?'on':''}" data-eva="${n}">📘 ${n}ª Evaluación</button>`).join('')}</div>
+    <div class="tabs" style="margin-top:6px">${evas.map(n=>`<button class="tab ${n===evaVista?'on':''}" data-eva="${n}">${n<actual?'📦':'📘'} ${n}ª Evaluación${n<actual?' (repaso)':''}</button>`).join('')}</div>
+    ${evaVista<actual?'<div class="panel" style="padding:10px 14px">📦 Estos temas son de una evaluación que ya terminó. Puedes jugarlos para repasar cuando quieras.</div>':''}
     <div class="grid">${cards}<div class="tcard soon">📚 Los temas nuevos<br>aparecerán aquí</div></div>`;
   app.querySelectorAll('.tcard[data-i]').forEach(b => b.onclick = () => tema(TEMAS[b.dataset.i]));
   app.querySelector('#cambia').onclick = quienJuega;

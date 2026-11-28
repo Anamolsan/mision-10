@@ -2,6 +2,9 @@
 //  CALENDARIO DE EXÁMENES (3º de Primaria)
 //  tema: el id del tema del juego que sirve para estudiarlo
 // =============================================================
+// Evaluación que se está estudiando ahora. Las anteriores quedan como "repaso".
+window.EVALUACION_ACTUAL = 1;
+
 window.CALENDARIO = [
   { fecha:'2026-12-03', asig:'Lengua', emoji:'📖', tema:'lengua-t2',
     prepara:['Separar las sílabas de una palabra','Encontrar la sílaba tónica','Monosílabas, bisílabas, trisílabas y polisílabas','Sonido G suave (ga, go, gu, gue, gui, güe, güi) y sonido J','Palabras colectivas'] },
