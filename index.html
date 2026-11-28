@@ -205,6 +205,93 @@ details.parents li{margin:6px 0}
 .logo small{display:block;font-size:1.05rem;color:#1c5f99;text-shadow:none;margin-top:8px;letter-spacing:.08em}
 .logo.mini{font-size:1.4rem;text-align:left;margin:0}
 .logo.mini small{display:none}
+/* números, escritura, figuras */
+.fig{display:flex;justify-content:center;margin:0 0 14px}
+.fig svg{max-width:100%;height:auto}
+.cuenta{font-family:'Courier New',monospace;font-weight:700;font-size:2.4rem;line-height:1.15;text-align:right;display:inline-block;background:#f6faff;border-radius:18px;padding:12px 22px;border:3px solid #d6e6f2}
+.cuenta .ln{border-top:4px solid var(--txt);margin-top:4px}
+.grande-txt{font-size:2.2rem;font-weight:700;text-align:center;background:#f6faff;border-radius:18px;padding:12px 18px;border:3px solid #d6e6f2}
+.display{margin:0 auto 12px;max-width:260px;text-align:center;font-size:2.6rem;font-weight:700;background:#fff7d6;border:4px solid var(--sol);border-radius:20px;padding:6px 10px;min-height:72px}
+.display.vacio span{opacity:.35}
+.bien-d{background:#dcf7e7!important;border-color:var(--ok)!important}
+.mal-d{background:#fde3e1!important;border-color:var(--mal)!important}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:0 auto}
+.tecla{font-size:1.8rem;font-weight:700;padding:12px 0;border-radius:16px;background:#f6faff;border:3px solid #d6e6f2;box-shadow:0 4px 0 #d6e6f2}
+.tecla:active{transform:translateY(3px);box-shadow:0 1px 0 #d6e6f2}
+.tecla.ok-t{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 4px 0 var(--ok2)}
+.tecla.borra-t{background:#ffe9e6;border-color:#f5c2bd}
+.opts.grandes{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.opts.grandes .opt{text-align:center;font-size:2rem;padding:16px 8px}
+.campo.escribe{font-size:1.8rem;max-width:420px}
+.hero2{display:flex;align-items:center;gap:8px;margin-top:6px}
+.av-mini{width:46px;flex:none}
+.pj-editor{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start}
+.pj-prev{position:sticky;top:10px;text-align:center}
+.pj-prev #prev{width:200px;margin:0 auto}
+.pj-opts .panel{margin-bottom:12px;padding:12px 14px}
+.pj-opts h3{margin:0 0 8px;font-size:1.1rem}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.dot{width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.dot.sel,.chipb.sel,.ideabtn.sel{outline:4px solid var(--azul);outline-offset:2px}
+.chipb{padding:8px 14px;border-radius:99px;background:#f6faff;border:3px solid #d6e6f2;font-weight:600}
+.ideabtn{width:76px;background:#f6faff;border-radius:16px;padding:4px;border:3px solid #d6e6f2}
+@media (max-width:640px){.pj-editor{grid-template-columns:1fr}.pj-prev{position:static}.pj-prev #prev{width:150px}}
+.cuenta-atras{margin-top:8px;background:#e8f3fc;border-radius:12px;padding:6px 10px;font-weight:600;font-size:.95rem}
+.cuenta-atras.hoy{background:linear-gradient(90deg,#ff7a18,#ffb800);color:#fff;animation:latido 1.2s infinite}
+.cuenta-atras.pasado{background:#e9fbf0}
+/* tienda bonita */
+.escaparate{position:relative;height:230px;max-width:460px;margin:0 auto;border-radius:28px;background:radial-gradient(ellipse at 50% 30%,#fff8d8 0%,#ffe08a 35%,#7b4fd8 100%);box-shadow:0 8px 0 rgba(0,0,0,.15),inset 0 0 40px rgba(0,0,0,.2);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;gap:10px}
+.escaparate .foco{position:absolute;inset:0;background:conic-gradient(from 180deg at 50% 0%,transparent 160deg,rgba(255,255,255,.35) 175deg,transparent 190deg);animation:foco 6s ease-in-out infinite alternate}
+@keyframes foco{to{transform:rotate(8deg)}}
+.esc-pj{width:150px;position:relative;z-index:1;margin-bottom:22px}
+.esc-gota{width:92px;position:relative;z-index:1;margin-bottom:24px}
+.peana{position:absolute;bottom:0;left:15%;right:15%;height:34px;border-radius:50% 50% 0 0;background:linear-gradient(180deg,#ffd23f,#c77a00)}
+.tienda-tabs .tab{font-size:.95rem}
+.item{position:relative;background:#fff;border-radius:20px;border:3px solid #d6e6f2;box-shadow:0 5px 0 rgba(0,0,0,.08);padding:22px 8px 10px;transition:transform .12s}
+.item:hover{transform:translateY(-3px)}
+.item .pv{width:96px;height:100px;cursor:pointer}
+.item .pv svg{width:84px}
+.item .rz{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px;color:#fff;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.r-gratis .rz{background:#8aa1b4}.r-comun .rz{background:#5fae6a}.r-raro .rz{background:#2f8fd8}.r-epico .rz{background:#8b4fe0}.r-legend .rz{background:linear-gradient(90deg,#ff9f1c,#ffd23f,#ff9f1c);background-size:200%;animation:brillo 2s linear infinite;color:#5a3d00}
+.r-raro{border-color:#a9d2f5;background:linear-gradient(180deg,#eef7ff,#fff)}
+.r-epico{border-color:#cdb3f5;background:linear-gradient(180deg,#f4edff,#fff)}
+.r-legend{border-color:#ffd23f;background:linear-gradient(180deg,#fff6d1,#fff);box-shadow:0 5px 0 #e0b200,0 0 18px rgba(255,200,0,.45)}
+@keyframes brillo{to{background-position:200% 0}}
+.item.puesto{border-color:var(--ok);background:linear-gradient(180deg,#e2fbe9,#fff)}
+.burbuja-m{width:84px;height:84px;margin:6px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d8ecfb);display:grid;place-items:center;font-size:3rem;animation:bob 2s ease-in-out infinite;box-shadow:inset 0 -4px 0 rgba(0,0,0,.06)}
+.orbita{position:relative;width:84px;height:84px;margin:6px auto 0;animation:gira 5s linear infinite}
+.orbita span{position:absolute;left:50%;top:50%;font-size:1.7rem;transform:rotate(calc(var(--i)*360deg/var(--n))) translate(28px) rotate(calc(var(--i)*-360deg/var(--n)));margin:-.6em 0 0 -.5em}
+@keyframes gira{to{transform:rotate(360deg)}}
+.item .fondo{width:92px;height:84px;margin:6px auto 0;border-radius:16px;position:relative;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.1)}
+.item .fondo span{position:absolute;bottom:-20px;font-size:1.2rem;animation:sube 4s linear infinite}
+@media (max-width:560px){.escaparate{height:200px}.esc-pj{width:120px}.esc-gota{width:74px}}
+/* exámenes */
+.exam{background:#fff;border-radius:18px;margin-bottom:8px;border:3px solid #d6e6f2;overflow:hidden}
+.exam.pronto{border-color:#ffd23f}
+.exam.urg{border-color:#ff7a18;box-shadow:0 0 0 3px rgba(255,122,24,.2)}
+.exam summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none}
+.exam summary::-webkit-details-marker{display:none}
+.ex-em{font-size:1.8rem}
+.ex-tx{flex:1;display:flex;flex-direction:column;min-width:0}
+.ex-tx b{font-size:1.1rem}
+.ex-tx small{opacity:.7;font-size:.85rem}
+.ex-cd{font-weight:700;background:#e8f3fc;border-radius:99px;padding:4px 10px;white-space:nowrap;font-size:.9rem}
+.exam.pronto .ex-cd{background:#fff3c4}
+.exam.urg .ex-cd{background:linear-gradient(90deg,#ff7a18,#ffb800);color:#fff}
+.ex-body{padding:0 14px 12px}
+.ex-body ul{margin:6px 0 10px;padding-left:20px}
+.ex-body li{margin:3px 0}
+.prev-dos{display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.prev-dos #prev{width:170px;margin:0}
+.prev-dos #prevg{width:80px}
+@media (max-width:640px){.prev-dos #prev{width:130px}.prev-dos #prevg{width:64px}}
+.figs{flex-wrap:wrap;gap:10px}
+.figs svg{max-width:220px}
+.cuadro{display:inline-block;width:46px;height:46px;border-radius:12px;border:3px solid rgba(0,0,0,.15);vertical-align:middle}
+.pausa{background:#eef7ff;border:3px dashed #9fcbec;border-radius:18px;padding:12px 14px;margin:10px 0;font-size:1.05rem;line-height:1.45}
+.consejos{background:#fff7d6;border-radius:14px;padding:10px 14px;margin:10px 0;font-size:.95rem}
+.consejos ul{margin:6px 0 0;padding-left:18px}
+.consejos li{margin:4px 0}
 /* jugadores y ranking */
 .jugadores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:16px}
 .jug{position:relative;background:#fff;border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.13);text-align:center;transition:transform .12s}
@@ -216,7 +303,8 @@ details.parents li{margin:6px 0}
 .jug small{font-size:.85rem;opacity:.75}
 .jug .cuando{font-size:.75rem;opacity:.6}
 .borra{display:none;position:absolute;top:-8px;right:-8px;width:34px;height:34px;border-radius:50%;background:var(--mal);color:#fff;font-weight:700;box-shadow:0 3px 0 #a83232}
-.editando .borra{display:block}
+.editando .borra,.editando .edita{display:block}
+.edita{display:none;position:absolute;top:-8px;left:-8px;width:34px;height:34px;border-radius:50%;background:var(--azul);color:#fff;box-shadow:0 3px 0 var(--azul2)}
 .editando .jug:not(.nuevo){animation:wob 1.2s ease-in-out infinite}
 .rk{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;margin-bottom:6px;background:#f6faff}
 .rk.top{background:linear-gradient(90deg,#fff7d6,#fff)}
@@ -235,8 +323,8 @@ details.parents li{margin:6px 0}
 .campo{font:inherit;font-size:1.4rem;padding:12px 16px;border-radius:16px;border:3px solid #cfe0ec;width:100%;max-width:340px;text-align:center;outline:none}
 .campo:focus{border-color:var(--azul)}
 .colores{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.col{width:48px;height:48px;border-radius:50%;border:4px solid;box-shadow:0 3px 0 rgba(0,0,0,.15)}
-.col.sel{outline:4px solid var(--txt);outline-offset:3px}
+.coldot{width:48px;height:48px;border-radius:50%;border:4px solid;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.coldot.sel{outline:4px solid var(--txt);outline-offset:3px}
 @media (max-width:560px){
   #app{padding:10px 10px 130px}
   .hud{gap:6px;flex-wrap:wrap}
@@ -263,7 +351,7 @@ details.parents li{margin:6px 0}
   .marcador div{min-width:0;flex:1}
   .stars{font-size:3rem}
 }
-@media (max-width:560px){.match{grid-template-columns:1fr}.hero h1{font-size:1.8rem}.hero .av{width:84px}.q{font-size:1.25rem}.lx{font-size:1.15rem}.titulo-tema{font-size:1.6rem}}
+@media (max-width:560px){.match{grid-template-columns:1fr 1.3fr;gap:6px}.match .opt{font-size:.92rem;padding:9px 8px}.hero h1{font-size:1.8rem}.hero .av{width:84px}.q{font-size:1.25rem}.lx{font-size:1.15rem}.titulo-tema{font-size:1.6rem}}
 </style>
 </head>
 <body data-fondo="mar">
@@ -275,8 +363,12 @@ details.parents li{margin:6px 0}
 <!-- ======== EXÁMENES ========
      Para añadir uno nuevo: crea su archivo en la carpeta juego-temas
      y añade aquí una línea igual que estas. -->
+<script src="juego-temas/calendario.js"></script>
 <script src="juego-temas/sociales-tema2.js"></script>
 <script src="juego-temas/naturales-tema2.js"></script>
+<script src="juego-temas/lengua-tema2.js"></script>
+<script src="juego-temas/mates-tema2.js"></script>
+<script src="juego-temas/ingles-tema2.js"></script>
 <!-- Conexión del ranking online (Supabase) -->
 <script src="juego-config.js"></script>
 
@@ -303,6 +395,7 @@ function save(){ if (!PF.actual) return; S._ultima = Date.now(); try { localStor
 function puntosDe(datos, temaId){ // puntos ganados de un perfil cualquiera
   return TEMAS.filter(t=>!temaId||t.id===temaId).reduce((n,t)=>{ const s=datos[t.id]||{}; return n+(s.puntos||0)+(s.gotas||0)*10; },0);
 }
+function diasDe(datos){ return TEMAS.reduce((n,t)=>{ const d=(datos[t.id]||{}).dias||{}; return n+Object.values(d).filter(x=>x.done).length; },0); }
 function estrellasDe(datos){ return TEMAS.reduce((n,t)=>{ const d=(datos[t.id]||{}).dias||{}; return n+Object.values(d).reduce((a,x)=>a+(x.stars||0),0); },0); }
 
 // ---------- ranking online (Supabase) ----------
@@ -314,7 +407,7 @@ function programaSync(){ if (!ONLINE || !PF.actual) return; clearTimeout(syncT);
 async function sync(){
   if (!ONLINE || !PF.actual) return;
   const p = S._premios || {};
-  const fila = {id:PF.actual, nombre:NOMBRE, puntos:puntosDe(S), estrellas:estrellasDe(S), color:p.color||'azul', acc:p.acc||'nada', mascota:p.mascota||'nada',
+  const fila = {id:PF.actual, nombre:NOMBRE, puntos:puntosDe(S), estrellas:estrellasDe(S), dias:diasDe(S), color:p.color||'azul', acc:p.acc||'nada', mascota:p.mascota||'nada', personaje:S._personaje||null,
     temas:Object.fromEntries(TEMAS.map(t=>[t.id, puntosDe(S,t.id)])), actualizado:new Date().toISOString()};
   try { await fetch(RC.url.replace(/\/$/,'')+'/rest/v1/jugadores', {method:'POST', headers:{...cab(), Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(fila)}); } catch(e){}
 }
@@ -334,7 +427,7 @@ function P(){
   S._premios = S._premios || {};
   const p = S._premios;
   p.peg = p.peg || []; p.abiertos = p.abiertos||0; p.racha = p.racha||0; p.mejorRacha = p.mejorRacha||0;
-  p.gastados = p.gastados||0; p.compras = p.compras || ['c-azul','a-nada','f-mar']; ['m-nada','e-estrellas'].forEach(x=>{ if(!p.compras.includes(x)) p.compras.push(x); }); p.mascota = p.mascota||'nada'; p.efecto = p.efecto||'estrellas'; p.color = p.color||'azul'; p.acc = p.acc||'nada'; p.fondo = p.fondo||'mar';
+  p.gastados = p.gastados||0; p.compras = p.compras || ['c-azul','a-nada','f-mar']; ['m-nada','e-estrellas'].forEach(x=>{ if(!p.compras.includes(x)) p.compras.push(x); }); p.mascota = p.mascota||'nada'; COLORES.filter(c=>!c[4]).forEach(c=>{ if(!p.compras.includes('c-'+c[0])) p.compras.push('c-'+c[0]); }); p.efecto = p.efecto||'estrellas'; p.color = p.color||'azul'; p.acc = p.acc||'nada'; p.fondo = p.fondo||'mar';
   return p;
 }
 const totalPuntos = () => TEMAS.reduce((s,t)=>s+(st(t).puntos||0),0);
@@ -359,6 +452,15 @@ function speak(txt){
   if(!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(strip(txt)); u.lang='es-ES'; u.rate=.92; if(voz) u.voice=voz;
+  speechSynthesis.speak(u);
+}
+let vozEn = null;
+function cargaVozEn(){ if(!('speechSynthesis' in window)) return; const v = speechSynthesis.getVoices(); vozEn = v.find(x=>/^en[-_]GB/i.test(x.lang)) || v.find(x=>/^en/i.test(x.lang)) || null; }
+if ('speechSynthesis' in window){ cargaVozEn(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', cargaVozEn); }
+function speakEn(txt){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt); u.lang='en-GB'; u.rate=.8; if(vozEn) u.voice=vozEn;
   speechSynthesis.speak(u);
 }
 const calla = () => { if (window.speechSynthesis) speechSynthesis.cancel(); };
@@ -393,13 +495,13 @@ function flota(txt, el){
   document.body.appendChild(d); setTimeout(()=>d.remove(),1400);
 }
 function toast(html){ const d=h(`<div class="toast">${html}</div>`); document.body.appendChild(d); setTimeout(()=>d.remove(),2800); }
-const BIEN = () => ['¡Genial!','¡Muy bien, '+NOMBRE+'!','¡Eres un crack!','¡Correcto!','¡Fenomenal!','¡Así se hace!','¡Bravo!','¡Toma ya!','¡Increíble!'];
-const MAL  = ['¡Casi!','No pasa nada, ¡así se aprende!','¡Uy! Mira bien:','¡Ánimo! Fíjate:'];
+const BIEN = () => ['¡Muy bien, '+NOMBRE+'!','¡Lo has pensado muy bien!','¡Se nota que has estudiado!','¡Correcto! Tu esfuerzo funciona','¡Has leído con atención!','¡Bravo! Tu cerebro está creciendo 🧠','¡Así se hace!','¡Genial, sigue así!'];
+const MAL  = ['¡Buen intento! Ahora ya lo sabes:','Equivocarse es parte de aprender. Mira:','¡Casi! Fíjate bien:','Los errores nos ayudan a aprender:','Todavía no... ¡pero lo vas a conseguir! Mira:'];
 
 // ---------- Gotita (mascota personalizable) ----------
 const COLORES = [
-  ['azul','Azul','#49b6ff','#1c5f99',0], ['verde','Verde','#5fd47a','#22813a',200], ['rosa','Rosa','#ff8fc7','#b83f7e',200],
-  ['naranja','Naranja','#ffab4a','#b5651d',300], ['morado','Morado','#a98bff','#5a3fb8',300], ['rojo','Rojo','#ff6b6b','#a83232',400],
+  ['azul','Azul','#49b6ff','#1c5f99',0], ['verde','Verde','#5fd47a','#22813a',0], ['rosa','Rosa','#ff8fc7','#b83f7e',0],
+  ['naranja','Naranja','#ffab4a','#b5651d',0], ['morado','Morado','#a98bff','#5a3fb8',0], ['rojo','Rojo','#ff6b6b','#a83232',0],
   ['dorado','Dorado','#ffd23f','#b38600',1000], ['arcoiris','Arcoíris','url(#arco)','#5a3fb8',1500]
 ];
 const ACCES = [ // id, nombre, emoji, x, y, tamaño, precio
@@ -443,6 +545,121 @@ function gotita(mood, opts){
   </svg>`;
 }
 
+// ---------- personaje de cada niño ----------
+const PIELES = ['#fbe0cc','#f3cdb0','#e3b08c','#c98c64','#9c6644','#6e4530'];
+const PELOS = [['negro','#24190f'],['castosc','#4a2c1a'],['castano','#7a4a2a'],['castclaro','#a8774a'],['rubio','#e2bf6a'],['pelirrojo','#c4562b'],['azul','#3a6fd8'],['rosa','#ff7eb6']];
+const PEINADOS = [['corto','Corto'],['flequillo','Flequillo'],['pincho','Pincho'],['rizado','Rizado'],['largo','Largo'],['ondulado','Ondulado'],['coleta','Coleta'],['moño','Moño']];
+const OJOS = [['marron','#5a3a22'],['negro','#1d1d1d'],['verde','#3c8a4a'],['azul','#3a78c9'],['miel','#b07a2a']];
+const CAMISETAS = [['espana','España','#f7f3e8','#7a1f2b'],['roja','Roja','#d62828','#ffd23f'],['azul','Azul','#2f6fd8','#ffffff'],['verde','Verde','#2fb36d','#ffffff'],['negra','Negra','#2b2b2b','#ffd23f'],['morada','Morada','#7b4fd8','#ffffff'],['rosa','Rosa','#ff7eb6','#ffffff'],['amarilla','Amarilla','#ffd23f','#1d3346']];
+const IDEAS = [
+  {piel:1, pelo:'ondulado', colorPelo:'castclaro', ojos:'marron', camiseta:'espana', dorsal:7},
+  {piel:1, pelo:'flequillo', colorPelo:'castosc', ojos:'marron', camiseta:'espana', dorsal:15},
+  {piel:1, pelo:'largo', colorPelo:'castosc', ojos:'marron', camiseta:'espana', dorsal:21},
+  {piel:1, pelo:'corto', colorPelo:'castosc', ojos:'marron', camiseta:'espana', dorsal:26}
+];
+const PJ_DEF = {piel:1, pelo:'corto', colorPelo:'castosc', ojos:'marron', camiseta:'espana', dorsal:10};
+function personaje(cfg, opts){
+  const c = Object.assign({}, PJ_DEF, cfg||{}), o = opts||{};
+  const piel = PIELES[c.piel] || PIELES[1];
+  const pelo = (PELOS.find(x=>x[0]===c.colorPelo)||PELOS[1])[1];
+  const ojo = (OJOS.find(x=>x[0]===c.ojos)||OJOS[0])[1];
+  const cam = CAMISETAS.find(x=>x[0]===c.camiseta) || CAMISETAS[0];
+  const a = ACCES.find(x=>x[0]===(o.acc||'nada')) || ACCES[0];
+  const m = MASCOTAS.find(x=>x[0]===(o.mascota||'nada')) || MASCOTAS[0];
+  const fill = `fill="${pelo}"`;
+  const atras = {
+    largo:`<path d="M22,42 Q18,96 28,102 L72,102 Q82,96 78,42Z" ${fill}/>`,
+    ondulado:`<path d="M22,42 C12,58 26,68 17,82 C12,94 24,104 32,102 L68,102 C76,104 88,94 83,82 C74,68 88,58 78,42Z" ${fill}/>`,
+    coleta:`<circle cx="80" cy="34" r="11" ${fill}/><path d="M84,40 C96,52 92,72 84,80 C88,64 86,52 78,44Z" ${fill}/>`,
+    'moño':`<circle cx="50" cy="13" r="12" ${fill}/>`,
+    rizado:`${[[24,40],[22,56],[78,40],[78,56],[30,26],[70,26]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" ${fill}/>`).join('')}`
+  }[c.pelo] || '';
+  const delante = {
+    corto:`<path d="M24,46 C20,16 80,16 76,46 C70,32 60,29 50,31 C40,29 30,32 24,46Z" ${fill}/>`,
+    flequillo:`<path d="M24,48 C20,14 80,14 76,48 L71,38 L65,44 L59,35 L51,43 L44,35 L37,43 L31,37Z" ${fill}/>`,
+    pincho:`<path d="M24,46 L20,26 L32,31 L33,13 L44,26 L50,8 L56,26 L67,13 L68,31 L80,26 L76,46 C66,34 34,34 24,46Z" ${fill}/>`,
+    rizado:`${[[30,30],[40,22],[50,20],[60,22],[70,30],[26,40],[74,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" ${fill}/>`).join('')}`,
+    largo:`<path d="M23,50 C18,14 82,14 77,50 C73,34 58,27 45,30 C35,33 27,40 23,50Z" ${fill}/>`,
+    ondulado:`<path d="M23,50 C18,14 82,14 77,50 C73,34 58,27 45,30 C35,33 27,40 23,50Z" ${fill}/>`,
+    coleta:`<path d="M24,48 C20,16 80,16 76,48 C70,32 58,28 48,30 C38,31 29,38 24,48Z" ${fill}/>`,
+    'moño':`<path d="M24,48 C20,18 80,18 76,48 C70,33 58,29 50,29 C42,29 30,33 24,48Z" ${fill}/>`
+  }[c.pelo] || '';
+  const pos = {gafas:[50,50,36], bufanda:[50,84,28], cascos:[50,44,60]}[a[0]];
+  const ax = pos ? pos[0] : a[3], ay = pos ? pos[1] : Math.max(a[4], 12), as = pos ? pos[2] : a[5];
+  const num = c.camiseta ? String(c.dorsal ?? '').slice(0,2) : '';
+  return `<svg class="gota ${o.bob?'bob':''}" viewBox="0 -10 100 132" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12,122 C12,96 24,84 40,80 L60,80 C76,84 88,96 88,122Z" fill="${cam[2]}" stroke="${cam[3]}" stroke-width="2.5"/>
+    <path d="M40,80 L50,92 L60,80" fill="none" stroke="${cam[3]}" stroke-width="4" stroke-linejoin="round"/>
+    ${c.camiseta==='espana'?`<path d="M41,82 L50,93 L59,82" fill="none" stroke="#d4a72c" stroke-width="1.5"/>`:''}
+    <text x="50" y="114" font-size="17" font-weight="700" text-anchor="middle" fill="${cam[3]}" font-family="Fredoka,Trebuchet MS,sans-serif">${esc(num)}</text>
+    ${atras}
+    <rect x="44" y="64" width="12" height="18" rx="5" fill="${piel}"/>
+    <circle cx="24" cy="50" r="6" fill="${piel}"/><circle cx="76" cy="50" r="6" fill="${piel}"/>
+    <circle cx="50" cy="46" r="27" fill="${piel}"/>
+    <ellipse cx="40" cy="49" rx="4.2" ry="5" fill="${ojo}"/><ellipse cx="60" cy="49" rx="4.2" ry="5" fill="${ojo}"/>
+    <circle cx="41.4" cy="47.4" r="1.6" fill="#fff"/><circle cx="61.4" cy="47.4" r="1.6" fill="#fff"/>
+    <path d="M35,40 Q40,37 45,40 M55,40 Q60,37 65,40" stroke="${pelo}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M41,60 Q50,68 59,60" stroke="#8a3b2b" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="33" cy="57" r="4" fill="#ff9db0" opacity=".55"/><circle cx="67" cy="57" r="4" fill="#ff9db0" opacity=".55"/>
+    ${delante}
+    ${a[0]==='halo'?`<ellipse cx="50" cy="6" rx="20" ry="5" fill="none" stroke="#ffd23f" stroke-width="5"/>`:''}
+    ${a[2]&&as?`<text x="${ax}" y="${ay}" font-size="${as}" text-anchor="middle" dominant-baseline="middle">${a[2]}</text>`:''}
+    ${m[2]?`<text x="96" y="104" font-size="30" text-anchor="middle" dominant-baseline="middle">${m[2]}</text>`:''}
+  </svg>`;
+}
+// el personaje del jugador que está jugando (con sus complementos de la tienda)
+function miPJ(opts){ const p = P(); return personaje(S._personaje, Object.assign({acc:p.acc, mascota:p.mascota}, opts||{})); }
+// personaje de una fila del ranking o de otro jugador
+function pjDe(f, opts){ return f.personaje ? personaje(f.personaje, Object.assign({acc:f.acc, mascota:f.mascota}, opts||{})) : gotita('feliz', Object.assign({color:f.color, acc:f.acc, mascota:f.mascota||'nada'}, opts||{})); }
+
+function editaPersonaje({nuevo, alTerminar, volver}){
+  let cfg = Object.assign({}, PJ_DEF, nuevo ? {} : (S._personaje||{}));
+  let nombre = '';
+  let gotaColor = nuevo ? 'azul' : P().color;
+  const coloresMios = () => COLORES.filter(c => !c[4] || (!nuevo && P().compras.includes('c-'+c[0])));
+  const sw = (lista, clave, render) => `<div class="sw" data-k="${clave}">${lista.map(render).join('')}</div>`;
+  app.innerHTML = `<div class="hud"><button class="back">⬅ Volver</button></div>
+    <h1 class="titulo-tema" style="text-align:center">${nuevo?'¡Crea tu personaje!':'Mi personaje'}</h1>
+    <div class="pj-editor">
+      <div class="pj-prev panel"><div class="prev-dos"><div id="prev"></div><div id="prevg"></div></div>
+        <input id="nom" maxlength="15" autocomplete="off" placeholder="Tu nombre o apodo" class="campo" style="margin-top:8px" value="${nuevo?'':esc(NOMBRE)}"><p style="font-size:.85rem;opacity:.7;margin:6px 0 0">👩 Solo el nombre o un apodo, sin apellidos.</p>
+        <button class="big g" id="listo" style="font-size:1.3rem;margin-top:12px;width:100%">${nuevo?'¡A jugar! ➜':'¡Listo! ✓'}</button></div>
+      <div class="pj-opts">
+        <div class="panel"><h3>⚡ Ideas rápidas</h3><div class="sw ideas">${IDEAS.map((x,i)=>`<button class="ideabtn" data-i="${i}">${personaje(x)}</button>`).join('')}</div></div>
+        <div class="panel"><h3>💧 Color de tu Gotita</h3><div class="sw" id="gcol">${coloresMios().map(c=>`<button class="dot" data-g="${c[0]}" style="background:${c[2]==='url(#arco)'?'linear-gradient(#ff6b6b,#ffd23f,#5fd47a,#49b6ff,#a98bff)':c[2]};border-color:${c[3]}"></button>`).join('')}</div><p style="margin:8px 0 0;font-size:.85rem;opacity:.7">✨ El dorado y el arcoíris están en la tienda.</p></div>
+        <div class="panel"><h3>🎨 Piel</h3>${sw(PIELES,'piel',(c,i)=>`<button class="dot" data-v="${i}" style="background:${c}"></button>`)}</div>
+        <div class="panel"><h3>💇 Peinado</h3>${sw(PEINADOS,'pelo',([id,n])=>`<button class="chipb" data-v="${id}">${n}</button>`)}</div>
+        <div class="panel"><h3>🖍️ Color de pelo</h3>${sw(PELOS,'colorPelo',([id,c])=>`<button class="dot" data-v="${id}" style="background:${c}"></button>`)}</div>
+        <div class="panel"><h3>👀 Ojos</h3>${sw(OJOS,'ojos',([id,c])=>`<button class="dot" data-v="${id}" style="background:${c}"></button>`)}</div>
+        <div class="panel"><h3>👕 Camiseta</h3>${sw(CAMISETAS,'camiseta',([id,n,f,b])=>`<button class="chipb" data-v="${id}" style="background:${f};color:${b};border-color:${b}">${n}</button>`)}
+          <p style="margin:10px 0 4px;font-weight:600">Dorsal:</p><input id="dorsal" type="number" min="0" max="99" class="campo" style="max-width:120px;font-size:1.3rem;padding:8px"></div>
+      </div>
+    </div>`;
+  const pinta = () => {
+    app.querySelector('#prev').innerHTML = personaje(cfg, {bob:true, acc:nuevo?'nada':P().acc, mascota:nuevo?'nada':P().mascota});
+    app.querySelectorAll('.sw[data-k]').forEach(s => s.querySelectorAll('button').forEach(b => b.classList.toggle('sel', String(cfg[s.dataset.k])===b.dataset.v)));
+    app.querySelector('#prevg').innerHTML = gotita('feliz2', {color:gotaColor, acc:'nada', mascota:'nada', bob:true});
+    app.querySelectorAll('#gcol .dot').forEach(b => b.classList.toggle('sel', b.dataset.g===gotaColor));
+  };
+  app.querySelectorAll('.sw[data-k]').forEach(s => s.querySelectorAll('button').forEach(b => b.onclick = () => { const k=s.dataset.k; cfg[k] = k==='piel' ? +b.dataset.v : b.dataset.v; tono([900]); pinta(); }));
+  app.querySelectorAll('#gcol .dot').forEach(b => b.onclick = () => { gotaColor = b.dataset.g; tono([900,1200]); pinta(); });
+  app.querySelectorAll('.ideabtn').forEach(b => b.onclick = () => { cfg = Object.assign({}, IDEAS[+b.dataset.i]); app.querySelector('#dorsal').value = cfg.dorsal; tono([700,900]); pinta(); });
+  const dor = app.querySelector('#dorsal'); dor.value = cfg.dorsal; dor.oninput = () => { cfg.dorsal = String(dor.value).replace(/\D/g,'').slice(0,2); pinta(); };
+  app.querySelector('.back').onclick = volver;
+  app.querySelector('#listo').onclick = () => {
+    const inp = app.querySelector('#nom'); nombre = inp.value.trim().replace(/\s+/g,' ');
+    if (!nombre){ inp.classList.add('shake'); setTimeout(()=>inp.classList.remove('shake'),400); inp.focus(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+    if (PF.lista.some(j=>j.nombre.toLowerCase()===nombre.toLowerCase() && (nuevo || j.id!==PF.actual))){ alert('Ya hay un jugador que se llama '+nombre+'. Elige otro nombre.'); return; }
+    alTerminar(cfg, nombre, gotaColor);
+  };
+  pinta();
+}
+
+function editaJugador(id, volver){
+  cargaPerfil(id); aplicaFondo();
+  editaPersonaje({nuevo:false, volver, alTerminar:(cfg, n, gc) => { S._personaje = cfg; if (gc) P().color = gc; const j = PF.lista.find(x=>x.id===id); j.nombre = n; NOMBRE = n; guardaPF(); save(); sync(); confeti(30); fanfarria(); volver(); }});
+}
+
 // ---------- fondo animado ----------
 function aplicaFondo(){
   const p = P(); document.body.dataset.fondo = p.fondo;
@@ -469,7 +686,7 @@ function hud(izq, extra){
 function conecta(volver){
   app.querySelectorAll('[data-cofre]').forEach(b=>b.onclick=()=>abrirCofre(volver));
   app.querySelectorAll('[data-album]').forEach(b=>b.onclick=()=>album(volver));
-  app.querySelectorAll('[data-tienda]').forEach(b=>b.onclick=()=>tienda(volver));
+  app.querySelectorAll('[data-tienda]').forEach(b=>b.onclick=()=>tienda(() => { aplicaFondo(); volver(); }));
 }
 function botonesPremios(){
   const n = cofresPend(), p = P();
@@ -513,35 +730,52 @@ function album(volver){
   app.querySelector('.back').onclick = volver;
   conecta(volver);
 }
+let tabTienda = 'a';
+function rareza(precio){ return precio===0 ? ['gratis','Gratis'] : precio<=200 ? ['comun','Común'] : precio<=400 ? ['raro','Raro'] : precio<=700 ? ['epico','Épico'] : ['legend','Legendario']; }
 function tienda(volver){
   const p = P();
+  let prueba = {}; // lo que se está probando sin comprar
+  const escaparate = () => {
+    const o = Object.assign({acc:p.acc, mascota:p.mascota, color:p.color}, prueba);
+    return `<div class="escaparate"><div class="foco"></div><div class="esc-pj">${personaje(S._personaje,{acc:o.acc, mascota:o.mascota, bob:true})}</div><div class="esc-gota">${gotita('feliz2',{color:o.color, acc:o.acc, mascota:'nada', bob:true})}</div><div class="peana"></div></div>`;
+  };
   const item = (id, nombre, precio, preview, puesto) => {
-    const tiene = p.compras.includes(id);
+    const tiene = p.compras.includes(id), [rz, rn] = rareza(precio);
     const btn = puesto ? `<button class="big g" disabled style="opacity:1">✓ Puesto</button>`
       : tiene ? `<button class="big w" data-poner="${id}">Ponérmelo</button>`
       : `<button class="big ${saldo()>=precio?'y':'w'}" data-comprar="${id}" data-precio="${precio}" ${saldo()>=precio?'':'disabled'}>⭐ ${fmt(precio)}</button>`;
-    return `<div class="item ${puesto?'puesto':''}">${preview}<b>${nombre}</b>${btn}</div>`;
+    return `<div class="item r-${rz} ${puesto?'puesto':''}" data-prueba="${id}"><span class="rz">${tiene&&precio?'✔ Tuyo':rn}</span>${preview}<b>${nombre}</b>${btn}</div>`;
   };
-  const colores = COLORES.map(c => item('c-'+c[0], c[1], c[4], `<div class="pv">${gotita('feliz',{color:c[0]})}</div>`, p.color===c[0])).join('');
-  const acces = ACCES.map(a => item('a-'+a[0], a[1], a[6], `<div class="pv">${gotita('feliz',{acc:a[0],mascota:'nada'})}</div>`, p.acc===a[0])).join('');
-  const mascotas = MASCOTAS.map(m => item('m-'+m[0], m[1], m[3], `<div class="pv" style="font-size:3rem">${m[2]||'🚫'}</div>`, p.mascota===m[0])).join('');
-  const efectos = EFECTOS.map(e => item('e-'+e[0], e[1], e[3], `<div class="pv efx">${e[2].join('')}</div>`, p.efecto===e[0])).join('');
-  const fondos = FONDOS.map(f => item('f-'+f[0], f[1], f[3], `<div class="pv"><div class="fondo" data-f="${f[0]}"></div></div>`, p.fondo===f[0])).join('');
+  const pvPJ = acc => `<div class="pv">${personaje(S._personaje,{acc, mascota:'nada'})}</div>`;
+  const secciones = {
+    a:['🎩 Complementos','Para ti y para Gotita', ACCES.map(x => item('a-'+x[0], x[1], x[6], pvPJ(x[0]), p.acc===x[0])).join('')],
+    m:['🐾 Mascotas','Te acompañan a todas partes', MASCOTAS.map(x => item('m-'+x[0], x[1], x[3], `<div class="pv"><div class="burbuja-m">${x[2]||'🚫'}</div></div>`, p.mascota===x[0])).join('')],
+    c:['🎨 Colores de Gotita','Cambia el color de tu gota', COLORES.map(x => item('c-'+x[0], x[1], x[4], `<div class="pv">${gotita('feliz',{color:x[0],acc:'nada',mascota:'nada'})}</div>`, p.color===x[0])).join('')],
+    e:['💥 Efectos','Salen volando cuando aciertas', EFECTOS.map(x => item('e-'+x[0], x[1], x[3], `<div class="pv"><div class="orbita">${x[2].map((c,i)=>`<span style="--i:${i};--n:${x[2].length}">${c}</span>`).join('')}</div></div>`, p.efecto===x[0])).join('')],
+    f:['🌄 Fondos','Cambia el fondo de todo el juego', FONDOS.map(x => item('f-'+x[0], x[1], x[3], `<div class="pv"><div class="fondo" style="background:${fondoGrad(x[0])}">${x[2].slice(0,3).map((c,i)=>`<span style="left:${12+i*30}%;animation-delay:${-i*.7}s">${c}</span>`).join('')}</div></div>`, p.fondo===x[0])).join('')]
+  };
+  const sec = secciones[tabTienda];
   app.innerHTML = hud(`<button class="back">⬅ Volver</button>`) + `
-    <div class="hero"><div class="av">${gotita('feliz2',{bob:true})}</div><div><h1>Tienda de Gotita</h1><div class="bocadillo">¡Gasta tus puntos para ponerme guapa! 😄</div></div></div>
-    <div class="panel"><h3>🎨 Colores</h3><div class="tienda">${colores}</div></div>
-    <div class="panel"><h3>🎩 Complementos</h3><div class="tienda">${acces}</div></div>
-    <div class="panel"><h3>🐾 Mascotas</h3><p style="margin:0 0 8px;opacity:.7">Te acompañan a todas partes</p><div class="tienda">${mascotas}</div></div>
-    <div class="panel"><h3>💥 Efectos al acertar</h3><p style="margin:0 0 8px;opacity:.7">Salen volando cada vez que aciertas</p><div class="tienda">${efectos}</div></div>
-    <div class="panel"><h3>🌄 Fondos</h3><div class="tienda">${fondos}</div></div>
+    <h1 class="titulo-tema" style="text-align:center">🛍️ Tienda de Gotita</h1>
+    <div id="esc">${escaparate()}</div>
+    <p class="contorno" style="text-align:center;font-weight:600;margin:6px 0 10px">👆 Toca un dibujo para probártelo gratis</p>
+    <div class="tabs tienda-tabs">${Object.entries(secciones).map(([k,v])=>`<button class="tab ${k===tabTienda?'on':''}" data-tab="${k}">${v[0]}</button>`).join('')}</div>
+    <div class="panel"><p style="margin:0 0 14px;opacity:.7">${sec[1]}</p><div class="tienda">${sec[2]}</div></div>
     <p class="contorno" style="text-align:center;font-weight:600">Gastar puntos no te baja de nivel. ¡Tranquilo!</p>`;
-  app.querySelectorAll('.fondo').forEach(d => { d.style.background = fondoGrad(d.dataset.f); });
   app.querySelector('.back').onclick = volver;
-  const poner = id => { const [tipo, ...r] = id.split('-'); const v = r.join('-'); if (tipo==='c') p.color=v; if (tipo==='a') p.acc=v; if (tipo==='m') p.mascota=v; if (tipo==='e'){ p.efecto=v; setTimeout(()=>explota(null),100); } if (tipo==='f'){ p.fondo=v; aplicaFondo(); } save(); tienda(volver); };
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tabTienda = b.dataset.tab; aplicaFondo(); tienda(volver); });
+  app.querySelectorAll('[data-prueba] .pv').forEach(pv => pv.onclick = () => {
+    const [tipo, ...r] = pv.parentElement.dataset.prueba.split('-'); const v = r.join('-');
+    if (tipo==='a') prueba.acc = v; if (tipo==='m') prueba.mascota = v; if (tipo==='c') prueba.color = v;
+    if (tipo==='e'){ const pe = p.efecto; p.efecto = v; explota(app.querySelector('#esc')); p.efecto = pe; }
+    if (tipo==='f'){ document.body.dataset.fondo = v; }
+    app.querySelector('#esc').innerHTML = escaparate(); tono([880,1100]);
+  });
+  const poner = id => { const [tipo, ...r] = id.split('-'); const v = r.join('-'); if (tipo==='c') p.color=v; if (tipo==='a') p.acc=v; if (tipo==='m') p.mascota=v; if (tipo==='e'){ p.efecto=v; setTimeout(()=>explota(null),100); } if (tipo==='f'){ p.fondo=v; } save(); sync(); aplicaFondo(); tienda(volver); };
   app.querySelectorAll('[data-poner]').forEach(b => b.onclick = () => poner(b.dataset.poner));
   app.querySelectorAll('[data-comprar]').forEach(b => b.onclick = () => {
     const precio = +b.dataset.precio; if (saldo() < precio) return;
-    p.gastados += precio; p.compras.push(b.dataset.comprar); confeti(30); fanfarria(); speak('¡Comprado!'); poner(b.dataset.comprar);
+    p.gastados += precio; p.compras.push(b.dataset.comprar); confeti(40); fanfarria(); speak('¡Comprado!'); poner(b.dataset.comprar);
   });
 }
 const FG = {mar:['#9fdcff','#f3fbff'],selva:['#9be59b','#f4fde9'],nieve:['#cfe6ff','#ffffff'],atardecer:['#ff9f7a','#fff1d6'],caramelo:['#ffb3d9','#fff2f8'],espacio:['#1b1446','#6a4fc4']};
@@ -552,7 +786,7 @@ const VCOL = {atl:'#f39a1e', med:'#e05fb7', can:'#5bbf3a', ara:'#2f8fd8'};
 const VNOM = {atl:'Atlántica', med:'Mediterránea', can:'Cantábrica', ara:'Ríos de Aragón'};
 const px = ([lon,lat]) => [((lon+9.7)*60).toFixed(1), ((44.1-lat)*78).toFixed(1)];
 const pts = arr => arr.map(p => px(p).join(',')).join(' ');
-function mapaSVG(t, modo){
+function mapaSVG(t, modo, conAra){
   const m = t.mapa, quiz = modo==='quiz';
   let s = `<svg viewBox="0 0 850 650" xmlns="http://www.w3.org/2000/svg"><rect width="850" height="650" fill="#a9dcff"/>`;
   s += `<polygon points="${pts(m.francia)}" fill="#e9e4d8" stroke="#b8ad95" stroke-width="2"/>`;
@@ -565,7 +799,7 @@ function mapaSVG(t, modo){
   if (modo==='ara') s += `<text class="lbl" x="${px([-0.95,41.05])[0]}" y="${px([-0.95,41.05])[1]}" style="fill:#8a6500">ARAGÓN</text>`;
   m.rios.forEach(r => {
     const resalta = !quiz && (modo==='all' || r.v===modo || (modo==='ara' && r.id==='ebro'));
-    if (r.v==='ara' && modo!=='ara' && modo!=='all') return;
+    if (r.v==='ara' && modo!=='ara' && modo!=='all' && !(quiz && conAra)) return;
     const col = quiz ? '#2f8fd8' : (resalta ? VCOL[r.v] : '#8fbfe0');
     s += `<polyline id="rv-${r.id}" class="river" points="${pts(r.p)}" stroke="${col}" stroke-width="${resalta?7:(r.v==='ara'?3:4)}"/>`;
     if (quiz) s += `<polyline class="rhit" data-r="${r.id}" points="${pts(r.p)}"/>`;
@@ -583,25 +817,78 @@ function saludo(){
 }
 function inicio(){
   calla(); aplicaFondo();
-  const cards = TEMAS.map((t,i) => {
+  const faltan = f => f ? Math.ceil((new Date(f+'T09:00:00') - new Date())/864e5) : null;
+  const proxF = t => { const fs_ = t.fechas || (t.fecha?[t.fecha]:[]); return fs_.find(f => faltan(f) >= 0) || fs_[fs_.length-1] || null; };
+  const orden = TEMAS.map((t,i)=>[t,i]).sort((a,b)=>{ const fa=faltan(proxF(a[0])), fb=faltan(proxF(b[0])); const va = fa===null||fa<0 ? 999 : fa, vb = fb===null||fb<0 ? 999 : fb; return va-vb; });
+  const cards = orden.map(([t,i]) => {
+    const fd = faltan(proxF(t));
+    const cuenta = fd===null ? '' : fd<0 ? '<div class="cuenta-atras pasado">✅ Examen hecho</div>' : fd===0 ? '<div class="cuenta-atras hoy">🔥 ¡El examen es HOY!</div>' : fd===1 ? '<div class="cuenta-atras hoy">⏰ ¡El examen es MAÑANA!</div>' : '<div class="cuenta-atras">⏰ Faltan <b>'+fd+'</b> días</div>';
     const d = st(t).dias, hechos = t.dias.filter((_,k)=>d[k]&&d[k].done).length;
     const estrellas = t.dias.reduce((n,_,k)=>n+((d[k]&&d[k].stars)||0),0);
     return `<button class="tcard" data-i="${i}"><div class="band" style="background:linear-gradient(135deg,${t.color},${t.color}cc)"><div class="em">${t.emoji}</div><div class="as">${esc(t.asignatura)}</div><div class="ti">${esc(t.titulo)}</div></div>
       <div class="body"><div class="bar"><i style="width:${hechos/t.dias.length*100}%"></i></div>
       <div style="margin-top:8px;font-weight:600;display:flex;justify-content:space-between"><span>${hechos===t.dias.length?'🏆 ¡Completado!':'📅 '+hechos+' de '+t.dias.length+' días'}</span><span>⭐ ${estrellas}/${t.dias.length*3}</span></div>
-      <div class="ex">📝 Examen: ${esc(t.examen||'')}</div></div></button>`;
+      <div class="ex">📝 Examen: ${esc(t.examen||'')}</div>${cuenta}</div></button>`;
   }).join('');
   const frases = ['¿Qué examen estudiamos hoy?','¡Hoy vamos a aprender un montón!','¿Preparado para ganar puntos?','¡Juntos vamos a sacar un 10!'];
-  app.innerHTML = hud(`<button class="avbtn" data-tienda title="Tienda">${gotita('feliz')}</button><div class="logo mini">MISIÓN <span>10</span></div><button class="pill" id="cambia">👤 ${esc(NOMBRE)} · cambiar</button>`) + `
-    <div class="hero"><div class="av">${gotita('feliz',{bob:true})}</div><div><h1>${saludo()}, ${NOMBRE}!</h1><div class="bocadillo">Soy <b>Gotita</b>. ${pick(frases)}</div></div></div>
+  app.innerHTML = hud(`<button class="avbtn" id="mipj" title="Mi personaje">${miPJ()}</button><div class="logo mini">MISIÓN <span>10</span></div><button class="pill" id="cambia">👤 ${esc(NOMBRE)} · cambiar</button>`) + `
+    <div class="hero"><div class="av">${miPJ({bob:true})}</div><div style="flex:1"><h1>${saludo()}, ${esc(NOMBRE)}!</h1><div class="hero2"><div class="av-mini">${gotita('feliz')}</div><div class="bocadillo">Soy <b>Gotita</b>. ${pick(frases)}</div></div><button class="pill" id="editpj" style="margin-top:8px;display:inline-flex">✏️ Cambiar mi personaje</button></div></div>
     ${nivelHTML()}
+    ${(() => { const r = recomendacion(); const px = proximosExamenes().slice(0,3); return `<div class="panel examenes-home"><h3 style="margin:0 0 8px">📅 Próximos exámenes</h3>${px.map(e=>examenHTML(e,false)).join('')}${r?`<button class="big g latido" id="hoytoca" style="width:100%;margin-top:8px">👉 Hoy toca: ${r.t.emoji} ${esc(r.t.asignatura)} · Día ${r.k+1}</button>`:''}<div style="text-align:center;margin-top:8px"><button class="pill" id="vercal" style="display:inline-flex">Ver todos los exámenes</button></div></div>`; })()}
     <div class="acciones"><button class="big" id="rank">🏆 Ranking</button>${botonesPremios()}</div>
     <div class="grid">${cards}<div class="tcard soon">📚 Aquí aparecerán<br>más exámenes</div></div>`;
   app.querySelectorAll('.tcard[data-i]').forEach(b => b.onclick = () => tema(TEMAS[b.dataset.i]));
   app.querySelector('#cambia').onclick = quienJuega;
+  const edita = () => editaJugador(PF.actual, inicio);
+  app.querySelector('#mipj').onclick = edita; app.querySelector('#editpj').onclick = edita;
   app.querySelector('#rank').onclick = () => ranking(inicio);
+  app.querySelector('#vercal').onclick = () => calendario(inicio);
+  const ht = app.querySelector('#hoytoca'); if (ht) ht.onclick = () => { const r = recomendacion(); empiezaDia(r.t, r.k); };
+  conectaExamenes();
   conecta(inicio);
   sync();
+}
+
+// ---------- calendario de exámenes ----------
+const DIAS_SEM = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function proximosExamenes(){
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  return (window.CALENDARIO||[]).map(e => {
+    let f;
+    if (e.semanal !== undefined){ f = new Date(hoy); const d = (e.semanal - f.getDay() + 7) % 7; f.setDate(f.getDate() + d); }
+    else f = new Date(e.fecha+'T00:00:00');
+    return Object.assign({}, e, {f, faltan: Math.round((f - hoy)/864e5)});
+  }).filter(e => e.faltan >= 0).sort((a,b) => a.faltan - b.faltan);
+}
+const cuando = n => n===0 ? '¡HOY!' : n===1 ? '¡Mañana!' : 'en '+n+' días';
+function examenHTML(e, abierto){
+  const t = TEMAS.find(x => x.id === e.tema);
+  const urg = e.faltan <= 1 ? 'urg' : e.faltan <= 3 ? 'pronto' : '';
+  return `<details class="exam ${urg}" ${abierto?'open':''}><summary><span class="ex-em">${e.emoji}</span><span class="ex-tx"><b>${esc(e.asig)}</b><small>${DIAS_SEM[e.f.getDay()]} ${e.f.getDate()} de ${MESES[e.f.getMonth()]}${e.nota?' · '+esc(e.nota):''}</small></span><span class="ex-cd">${cuando(e.faltan)}</span></summary>
+    <div class="ex-body"><b>📝 Lo que hay que preparar:</b><ul>${e.prepara.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    ${t ? `<button class="big g" data-ir="${t.id}" style="font-size:1rem;padding:10px 16px">${t.emoji} ¡A estudiar!</button>` : `<p style="opacity:.7;margin:0">🔜 Pronto estará en el juego.</p>`}</div></details>`;
+}
+function conectaExamenes(){ app.querySelectorAll('[data-ir]').forEach(b => b.onclick = e => { e.preventDefault(); const t = TEMAS.find(x=>x.id===b.dataset.ir); if (t) tema(t); }); }
+function recomendacion(){
+  // elige el examen con menos margen: días que faltan − días del juego que quedan por hacer
+  let mejor = null;
+  for (const e of proximosExamenes()){
+    const t = TEMAS.find(x => x.id === e.tema); if (!t) continue;
+    const s_ = st(t), pend = t.dias.filter((_,i)=>!(s_.dias[i]&&s_.dias[i].done)).length; if (!pend) continue;
+    const k = t.dias.findIndex((_,i)=>!(s_.dias[i]&&s_.dias[i].done));
+    const margen = (e.semanal!==undefined ? 7 : e.faltan) - pend;
+    if (!mejor || margen < mejor.margen) mejor = {t, k, e, margen};
+  }
+  return mejor;
+}
+function calendario(volver){
+  app.innerHTML = hud(`<button class="back">⬅ Volver</button>`) + `
+    <h1 class="titulo-tema">📅 Mis exámenes</h1>
+    <p class="contorno" style="font-weight:600;margin-top:0">Toca cada examen para ver lo que hay que preparar.</p>
+    ${proximosExamenes().map((e,i)=>examenHTML(e, i<2)).join('')}`;
+  app.querySelector('.back').onclick = volver;
+  conectaExamenes();
 }
 
 // ---------- ¿quién juega? ----------
@@ -616,7 +903,7 @@ function hace(ms){
 const jugoHoy = ms => ms && new Date(ms).toDateString() === new Date().toDateString();
 function filasLocales(){
   return PF.lista.map(j => { const d = leePerfil(j.id), p = d._premios || {};
-    return {id:j.id, nombre:j.nombre, puntos:puntosDe(d), estrellas:estrellasDe(d), color:p.color||'azul', acc:p.acc||'nada', mascota:p.mascota||'nada',
+    return {id:j.id, nombre:j.nombre, puntos:puntosDe(d), estrellas:estrellasDe(d), dias:diasDe(d), color:p.color||'azul', acc:p.acc||'nada', mascota:p.mascota||'nada', personaje:d._personaje||null,
       temas:Object.fromEntries(TEMAS.map(t=>[t.id, puntosDe(d,t.id)])), actualizado:d._ultima||null}; });
 }
 async function filasRanking(){
@@ -629,21 +916,21 @@ async function filasRanking(){
     return {filas: web.concat(locales.filter(f=>!ids.has(f.id))), online:true};
   } catch(e){ return {filas:locales, online:false, fallo:true}; }
 }
-function filaHTML(f, pos, valor){
+function filaHTML(f, pos, valor, unidad){
   const med = ['🥇','🥈','🥉'][pos] || (pos+1)+'º';
   const yo = f.id === PF.actual;
   const lv = nivel(f.puntos||0).n;
-  return `<div class="rk ${yo?'yo':''} ${pos<3?'top':''}"><div class="pos">${med}</div><div class="mini-av">${gotita(pos===0?'feliz2':'feliz',{color:f.color,acc:f.acc,mascota:f.mascota||'nada'})}</div>
+  return `<div class="rk ${yo?'yo':''} ${pos<3?'top':''}"><div class="pos">${med}</div><div class="mini-av">${pjDe(f)}</div>
     <div class="nm"><b>${esc(f.nombre)}${yo?' <small>(tú)</small>':''}</b><small>${lv[2]} ${lv[1]} · ⭐ ${f.estrellas||0} estrellas · ${hace(f.actualizado)}</small></div>
-    <div class="pt">${fmt(valor||0)}<small>puntos</small></div></div>`;
+    <div class="pt">${fmt(valor||0)}<small>${unidad||'puntos'}</small></div></div>`;
 }
 async function pintaRanking(cont, temaId, max){
   cont.innerHTML = `<p style="text-align:center">⏳ Cargando...</p>`;
   const {filas, online, fallo} = await filasRanking();
-  const val = f => temaId ? ((f.temas||{})[temaId]||0) : (f.puntos||0);
+  const val = f => temaId==='@dias' ? (f.dias||0) : temaId ? ((f.temas||{})[temaId]||0) : (f.puntos||0);
   const orden = filas.slice().sort((a,b)=>val(b)-val(a));
   const hoy = filas.filter(f=>jugoHoy(f.actualizado)).length;
-  cont.innerHTML = (orden.length ? orden.slice(0, max||200).map((f,i)=>filaHTML(f,i,val(f))).join('') : `<p style="text-align:center">Todavía no hay nadie. ¡Sé el primero!</p>`)
+  cont.innerHTML = (orden.length ? orden.slice(0, max||200).map((f,i)=>filaHTML(f,i,val(f), temaId==='@dias'?'días estudiados':'puntos')).join('') : `<p style="text-align:center">Todavía no hay nadie. ¡Sé el primero!</p>`)
     + `<p class="rknota">${online ? '🌍 Ranking con todos los amigos' : fallo ? '📴 Sin conexión: solo jugadores de este aparato' : '📱 Jugadores de este aparato'} · Hoy han jugado <b>${hoy}</b></p>`;
 }
 
@@ -652,19 +939,20 @@ function quienJuega(){
   document.body.dataset.fondo = 'mar';
   const filas = filasLocales();
   const cards = filas.map(f => { const lv = nivel(f.puntos).n;
-    return `<div class="jug" data-id="${f.id}"><button class="jbtn" data-id="${f.id}"><div class="jav">${gotita('feliz',{color:f.color,acc:f.acc,mascota:f.mascota||'nada',bob:true})}</div>
+    return `<div class="jug" data-id="${f.id}"><button class="jbtn" data-id="${f.id}"><div class="jav">${pjDe(f,{bob:true})}</div>
       <b>${esc(f.nombre)}</b><small>${lv[2]} ${lv[1]} · ⭐ ${fmt(f.puntos)}</small><small class="cuando">${hace(f.actualizado)}</small></button>
-      <button class="borra" data-borra="${f.id}" title="Borrar jugador">✖</button></div>`; }).join('');
+      <button class="borra" data-borra="${f.id}" title="Borrar jugador">✖</button><button class="edita" data-edita="${f.id}" title="Editar jugador">✏️</button></div>`; }).join('');
   app.innerHTML = `
     <div class="logo">MISIÓN <span>10</span><small>⭐ ¡A POR EL 10! ⭐</small></div>
     <div class="hero" style="justify-content:center;text-align:left"><div class="av">${gotita('feliz2',{bob:true,color:'azul',acc:'nada'})}</div><div><h1>¿Quién juega hoy?</h1><div class="bocadillo">¡Toca tu nombre para empezar!</div></div></div>
     <div class="jugadores">${cards}<button class="jug nuevo" id="nuevo"><div class="jav" style="font-size:3.4rem;display:grid;place-items:center">➕</div><b>Nuevo jugador</b><small>¡Únete al juego!</small></button></div>
-    ${filas.length ? `<div style="text-align:right;margin:-6px 0 12px"><button class="pill" id="editar" style="display:inline-flex">✏️ Borrar jugadores</button></div>` : ''}
+    ${filas.length ? `<div style="text-align:right;margin:-6px 0 12px"><button class="pill" id="editar" style="display:inline-flex">✏️ Editar o borrar jugadores</button></div>` : ''}
     <div class="panel"><h2 style="text-align:center;margin-bottom:10px">🏆 Así van todos</h2><div id="rkbox"></div>
       <div style="text-align:center;margin-top:8px"><button class="big w" id="vertodo">Ver ranking completo</button></div></div>`;
   app.querySelectorAll('.jbtn').forEach(b => b.onclick = () => { cargaPerfil(b.dataset.id); aplicaFondo(); speak('¡Hola, '+NOMBRE+'!'); inicio(); });
-  app.querySelector('#nuevo').onclick = nuevoJugador;
+  app.querySelector('#nuevo').onclick = () => editaPersonaje({nuevo:true, volver:quienJuega, alTerminar:(cfg,n,gc) => { const id = nuevoId(); PF.lista.push({id, nombre:n}); cargaPerfil(id); S._personaje = cfg; P().color = gc||'azul'; save(); sync(); aplicaFondo(); confeti(50); fanfarria(); speak('¡Bienvenido, '+n+'!'); inicio(); }});
   const ed = app.querySelector('#editar'); if (ed) ed.onclick = () => app.querySelector('.jugadores').classList.toggle('editando');
+  app.querySelectorAll('[data-edita]').forEach(b => b.onclick = () => editaJugador(b.dataset.edita, quienJuega));
   app.querySelectorAll('[data-borra]').forEach(b => b.onclick = () => {
     const j = PF.lista.find(x=>x.id===b.dataset.borra);
     if (!confirm('¿Borrar a '+j.nombre+' y todos sus puntos de este aparato?')) return;
@@ -682,12 +970,12 @@ function nuevoJugador(){
     <p class="lx" style="margin:6px 0">¿Cómo te llamas?</p>
     <input id="nom" maxlength="15" autocomplete="off" placeholder="Tu nombre o apodo" class="campo">
     <p class="lx" style="margin:14px 0 6px">Elige el color de tu Gotita:</p>
-    <div class="colores">${libres.map(c=>`<button class="col ${c[0]===color?'sel':''}" data-c="${c[0]}" style="background:${c[2]};border-color:${c[3]}"></button>`).join('')}</div>
+    <div class="colores">${libres.map(c=>`<button class="coldot ${c[0]===color?'sel':''}" data-c="${c[0]}" style="background:${c[2]};border-color:${c[3]}"></button>`).join('')}</div>
     <p style="font-size:.9rem;opacity:.7">👩 Para los padres: usad solo el nombre o un apodo, sin apellidos.</p>
     <button class="big g" id="crear" style="font-size:1.3rem;margin-top:6px">¡A jugar! ➜</button></div>`;
   const nom = app.querySelector('#nom'); nom.focus();
   app.querySelector('.back').onclick = quienJuega;
-  app.querySelectorAll('.col').forEach(b => b.onclick = () => { color = b.dataset.c; app.querySelectorAll('.col').forEach(x=>x.classList.toggle('sel', x===b)); app.querySelector('#pre').innerHTML = gotita('feliz2',{color,acc:'nada',bob:true}); });
+  app.querySelectorAll(".coldot").forEach(b => b.onclick = () => { color = b.dataset.c; app.querySelectorAll(".coldot").forEach(x=>x.classList.toggle('sel', x===b)); app.querySelector('#pre').innerHTML = gotita('feliz2',{color,acc:'nada',bob:true}); });
   const crear = () => {
     const n = nom.value.trim().replace(/\s+/g,' ');
     if (!n){ nom.classList.add('shake'); setTimeout(()=>nom.classList.remove('shake'),400); nom.focus(); return; }
@@ -701,7 +989,7 @@ function nuevoJugador(){
 }
 function ranking(volver){
   calla();
-  const tabs = [['','Todos']].concat(TEMAS.map(t=>[t.id, t.emoji+' '+t.asignatura.replace('Ciencias ','')]));
+  const tabs = [['','⭐ Puntos'],['@dias','💪 Constancia']].concat(TEMAS.map(t=>[t.id, t.emoji+' '+t.asignatura.replace('Ciencias ','')]));
   app.innerHTML = (PF.actual ? hud(`<button class="back">⬅ Volver</button>`) : `<div class="hud"><button class="back">⬅ Volver</button></div>`) + `
     <h1 class="titulo-tema">🏆 Ranking</h1>
     <div class="tabs">${tabs.map(([id,n],i)=>`<button class="tab ${i===0?'on':''}" data-t="${id}">${esc(n)}</button>`).join('')}</div>
@@ -744,6 +1032,7 @@ function tema(t){
       ${botonesPremios()}
     </div>
     <details class="parents"><summary>👩 Para mamá: lo que entra en el examen</summary><ul style="list-style:none;padding-left:4px">${lista}</ul>
+      <div class="consejos"><b>💡 Consejos para estudiar mejor</b><ul><li><b>Poco y a menudo:</b> un día del juego (15-20 min) cada tarde funciona mejor que todo el día antes del examen.</li><li><b>Que te lo explique:</b> las preguntas "Dilo en voz alta" son las que más ayudan a recordar. Escúchale y pregúntale "¿por qué?".</li><li><b>Elogia el esfuerzo:</b> "has trabajado mucho" ayuda más que "qué listo eres".</li><li><b>Los fallos son buenos:</b> el juego los repite al día siguiente; así se fijan en la memoria.</li><li><b>Dormir bien</b> la noche antes del examen ayuda más que repasar hasta tarde.</li></ul></div>
       <p style="font-size:.9rem;opacity:.75">Los días se desbloquean al terminar el anterior. Los fallos se guardan y vuelven a salir al día siguiente. Las preguntas de "Dilo en voz alta" sirven para practicar definiciones: mejor si ${NOMBRE} te lo explica a ti.</p>
       <button class="big w" id="reset" style="font-size:.9rem;padding:8px 14px">Borrar progreso de este tema</button></details>`;
   app.querySelector('.back').onclick = inicio;
@@ -798,7 +1087,12 @@ function sesion(t, pasos, opt){
   }
   function pinta(){
     if (i >= cola.length) return fin();
-    const p = cola[i];
+    let p = cola[i];
+    if (p.t === 'gen'){ // pregunta que se inventa cada vez (números al azar)
+      const g = t.gen && t.gen[p.g];
+      p = Object.assign(g ? g() : {t:'learn', h:'?'}, {id:p.id, dia:p.dia});
+      cola[i] = p;
+    }
     app.innerHTML = hud(`<button class="back">✖</button><div class="prog"><i style="width:${Math.max(3,i/cola.length*100)}%"></i></div>`, `<div class="pill combo" id="combo" style="display:none"></div>`) + `<div id="zona"></div>`;
     app.querySelector('.back').onclick = () => { if (confirm('¿Salir? Los puntos ganados se guardan, pero el día no contará como terminado.')) tema(t); };
     pintaHud();
@@ -866,6 +1160,8 @@ function sesion(t, pasos, opt){
       ${record?'<div class="record">🏅 ¡NUEVO RÉCORD!</div>':''}
       <div class="marcador"><div>Puntos ganados<b id="cuenta">0</b></div><div>Aciertos a la primera<b>${Math.round(media*100)}%</b></div><div>Mejor racha<b>🔥 ${mejorSesion}</b></div></div>
       <p class="lx" style="font-size:1.1rem">Incluye <b>+${bonus}</b> de premio por terminar. ${est===3?'¡Increíble, '+NOMBRE+'!':est===2?'¡Muy bien! Mañana repasaremos lo que falló.':'¡Buen trabajo! Repetirlo te dará más estrellas.'}</p>
+      ${(() => { const hoy = new Date().toDateString(); const p = P(); if (p.hoyFecha !== hoy){ p.hoyFecha = hoy; p.hoySesiones = 0; } p.hoySesiones++; save();
+        return p.hoySesiones >= 3 ? '<div class="pausa">😴 <b>¡Por hoy ya has trabajado un montón!</b><br>Tu cerebro guarda lo aprendido mientras descansas, juegas y duermes. ¡Mañana más!</div>' : '<div class="pausa">🧘 <b>Pausa de 5 minutos:</b> bebe agua, estírate y mira por la ventana. ¡Descansar también es aprender!</div>'; })()}
       ${ultimo?'<p class="lx">🏆 ¡Estás listo para el examen! Haz un repaso relámpago cada día.</p>': k!==undefined ? '<p class="lx">🌙 Mañana te espera el <b>Día '+(k+2)+'</b>.</p>' : ''}
       <div class="btnrow" style="justify-content:center">${cofresPend()?`<button class="big y latido" data-cofre>🎁 ¡Abrir cofre! (${cofresPend()})</button>`:''}<button class="big g" id="vol">Volver al camino</button></div></div>`;
     app.querySelector('#vol').onclick = () => tema(t);
@@ -883,9 +1179,65 @@ const LETRAS = 'ABCDEF';
 const nota = e => e===0 ? 1 : e<=2 ? .5 : 0;
 const msgErr = (e, extra) => e ? 'Has tenido '+e+' fallo'+(e>1?'s':'')+'.'+(extra?' '+extra:'') : '';
 
+// dibujo o audio en inglés que acompaña a una pregunta
+function extras(card, p){
+  if (p.fig) card.appendChild(h(`<div class="fig">${p.fig}</div>`));
+  if (p.dicta){
+    const b = h(`<div style="text-align:center;margin:-4px 0 14px"><button class="big l oye">🔊 Escuchar la palabra</button></div>`);
+    b.querySelector('button').onclick = () => speak(p.dicta);
+    card.appendChild(b); setTimeout(() => speak(p.dicta), 350);
+  }
+  if (p.en){
+    const b = h(`<div style="text-align:center;margin:-4px 0 14px"><button class="big l oye">🔊 Escuchar en inglés</button></div>`);
+    b.querySelector('button').onclick = () => speakEn(p.en);
+    card.appendChild(b); setTimeout(() => speakEn(p.en), 350);
+  }
+}
+const normaliza = s => String(s).toLowerCase().replace(/[’`´]/g,"'").replace(/[.!?¡¿,;:]+/g,'').replace(/\s+/g,' ').trim();
+
 const TIPOS = {
+  num(card, p, t, done){
+    card.appendChild(cabecera(p.q));
+    extras(card, p);
+    const disp = h(`<div class="display"><span>?</span></div>`); card.appendChild(disp);
+    const pad = h(`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="tecla" data-n="${n}">${n}</button>`).join('')}<button class="tecla borra-t" data-n="b">⌫</button><button class="tecla" data-n="0">0</button><button class="tecla ok-t" data-n="ok">✓</button></div>`);
+    card.appendChild(pad);
+    let v = '', hecho = false;
+    const pinta = () => { disp.querySelector('span').textContent = v || '?'; disp.classList.toggle('vacio', !v); };
+    const comprueba = () => {
+      if (hecho || !v) { if(!v){ disp.classList.add('shake'); setTimeout(()=>disp.classList.remove('shake'),400); } return; }
+      hecho = true; document.removeEventListener('keydown', tecla);
+      const ok = +v === +p.a;
+      disp.classList.add(ok ? 'bien-d' : 'mal-d'); pad.querySelectorAll('button').forEach(b=>b.disabled=true);
+      done(p, ok?1:0, card, ok ? '' : 'La respuesta es <b>'+p.a+'</b>.');
+    };
+    const pulsa = n => { if (hecho) return; if (n==='b') v = v.slice(0,-1); else if (n==='ok') return comprueba(); else if (v.length < 6) v = (v==='0'?'':v) + n; pinta(); };
+    pad.querySelectorAll('.tecla').forEach(b => b.onclick = () => pulsa(b.dataset.n));
+    const tecla = e => { if (!document.body.contains(pad)) return document.removeEventListener('keydown', tecla);
+      if (/^[0-9]$/.test(e.key)) pulsa(e.key); else if (e.key==='Backspace') pulsa('b'); else if (e.key==='Enter') pulsa('ok'); };
+    document.addEventListener('keydown', tecla);
+  },
+
+  txt(card, p, t, done){
+    card.appendChild(cabecera(p.q));
+    extras(card, p);
+    const f = h(`<div style="text-align:center"><input class="campo escribe" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí"><div style="margin-top:12px"><button class="big g">Comprobar ✓</button></div></div>`);
+    card.appendChild(f);
+    const inp = f.querySelector('input'), btn = f.querySelector('button'); setTimeout(()=>inp.focus(), 100);
+    const buenas = [].concat(p.a);
+    const comprueba = () => {
+      if (!inp.value.trim()){ inp.classList.add('shake'); setTimeout(()=>inp.classList.remove('shake'),400); return; }
+      const ok = buenas.some(a => normaliza(a) === normaliza(inp.value));
+      inp.disabled = btn.disabled = true; inp.classList.add(ok?'bien-d':'mal-d');
+      done(p, ok?1:0, card, ok ? '' : 'Se escribe: <b>'+esc(buenas[0])+'</b>');
+    };
+    btn.onclick = comprueba; inp.onkeydown = e => { if (e.key==='Enter') comprueba(); };
+  },
+
   learn(card, p, t, done){
     card.innerHTML = `<div class="emc">${p.e||'💡'}</div><h2>${p.h||''}</h2><div class="lx">${p.x||''}</div>`;
+    if (p.fig) card.appendChild(h(`<div class="fig figs">${p.fig}</div>`));
+    if (p.en){ const b = h(`<div style="text-align:center;margin:4px 0"><button class="big l">🇬🇧 Escuchar en inglés</button></div>`); b.querySelector('button').onclick = () => speakEn(p.en); card.appendChild(b); }
     if (p.dibujo){ const w=h(`<div class="svgwrap"></div>`); w.innerHTML=t.dibujos[p.dibujo].svg; const svg=w.querySelector('svg');
       Object.values(t.dibujos[p.dibujo].puntos).forEach(pt=>{ svg.insertAdjacentHTML('beforeend', `<circle cx="${pt.x}" cy="${pt.y}" r="6" fill="#d9534f" stroke="#fff" stroke-width="2"/><text class="lbl" x="${pt.x+9}" y="${pt.y-8}">${pt.n}</text>`); });
       card.appendChild(w); }
@@ -899,19 +1251,22 @@ const TIPOS = {
 
   quiz(card, p, t, done){
     card.appendChild(cabecera(p.q));
-    const box = h(`<div class="opts"></div>`); card.appendChild(box);
+    extras(card, p);
+    const big = p.o.every(o => String(o).length <= 4);
+    const box = h(`<div class="opts ${big?'grandes':''}"></div>`); card.appendChild(box);
     shuffle(p.o.map((o,k)=>[o,k])).forEach(([o,k],n) => {
-      const b = h(`<button class="opt"><span class="letra">${LETRAS[n]}</span>${esc(o)}</button>`); b.dataset.k=k; box.appendChild(b);
+      const b = h(`<button class="opt">${big?'':`<span class="letra">${LETRAS[n]}</span>`}${p.html?o:esc(o)}</button>`); b.dataset.k=k; box.appendChild(b);
       b.onclick = () => {
         box.querySelectorAll('.opt').forEach(x => { x.disabled=true; if(+x.dataset.k===p.a) x.classList.add('ok'); else if(x!==b) x.classList.add('dim'); });
         if (k!==p.a) b.classList.add('bad','shake');
-        done(p, k===p.a?1:0, card, k===p.a ? '' : 'La respuesta es: <b>'+esc(p.o[p.a])+'</b>.');
+        done(p, k===p.a?1:0, card, k===p.a ? '' : 'La respuesta es: <b>'+(p.html?p.o[p.a]:esc(p.o[p.a]))+'</b>.');
       };
     });
   },
 
   tf(card, p, t, done){
     card.appendChild(cabecera('¿Verdadero o falso? '+p.q));
+    extras(card, p);
     const box = h(`<div class="tf"><button class="opt" data-v="1">✅ Verdadero</button><button class="opt" data-v="0">❌ Falso</button></div>`); card.appendChild(box);
     box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       const v = b.dataset.v==='1', ok = v===p.a;
@@ -1005,7 +1360,7 @@ const TIPOS = {
     const rio = id => t.mapa.rios.find(r=>r.id===id);
     const q = cabecera(''); card.appendChild(q);
     const setQ = () => { const txt = p.q+' <b style="color:#d97b00">'+rio(pide[n]).n.toUpperCase()+'</b>'; q.querySelector('span').innerHTML = txt; speak(strip(txt)); q.querySelector('.spk').onclick=()=>speak(strip(txt)); };
-    const w = h(`<div class="svgwrap"></div>`); w.innerHTML = mapaSVG(t,'quiz'); card.appendChild(w);
+    const w = h(`<div class="svgwrap"></div>`); w.innerHTML = mapaSVG(t,'quiz', p.ara); card.appendChild(w);
     const svg = w.querySelector('svg');
     const hecho = new Set();
     svg.querySelectorAll('.rhit').forEach(hit => hit.addEventListener('click', () => {

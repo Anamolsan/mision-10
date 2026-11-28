@@ -8,7 +8,8 @@ TEMAS.push({
   titulo: 'Tema 2 · El agua',
   emoji: '💧',
   color: '#2f8fd8',
-  examen: '3ºB: jueves 3 de diciembre · 3ºA: viernes 4 de diciembre',
+  examen: '3ºA: viernes 4 dic · 3ºB: jueves 3 dic',
+  fecha: '2026-12-04',
 
   // Lo que la profesora ha dicho que entra (se ve en la pantalla del tema)
   contenidosExamen: [
@@ -256,6 +257,9 @@ TEMAS.push({
       { t:'tf', q:'El río Tajo desemboca en el mar Mediterráneo.', a:false, why:'El Tajo es de la vertiente atlántica: desemboca en el océano Atlántico (en Lisboa, Portugal).' },
       { t:'quiz', q:'¿Cuál de estos es un río de Aragón?', o:['El Gállego','El Nalón','El Guadalquivir'], a:0, why:'El Gállego, el Cinca y el Jalón son ríos de Aragón, afluentes del Ebro.' },
       { t:'map', q:'Toca en el mapa el río:', pide:['nalon','navia','ebro'] },
+      { t:'map', q:'Ríos de Aragón. Toca el río:', pide:['ebro','gallego','cinca','jalon'], ara:true },
+      { t:'quiz', q:'¿De qué río son afluentes el Gállego, el Cinca y el Jalón?', o:['Del Ebro','Del Tajo','Del Duero'], a:0 },
+      { t:'map', q:'🏆 ¡Reto de los 10 ríos! Toca el río:', pide:['mino','duero','tajo','guadiana','guadalquivir','ebro','jucar','segura','nalon','navia'] },
       { t:'quiz', q:'¿Por qué los ríos de la vertiente cantábrica son cortos?', o:['Porque las montañas están muy cerca del mar','Porque llueve muy poco','Porque son afluentes'], a:0 },
       { t:'say', q:'Di los ríos de la vertiente atlántica (Mi Duende Tiene Gafas Grandes).', a:'Miño, Duero, Tajo, Guadiana y Guadalquivir.' },
       { t:'say', q:'Di un río de Aragón.', a:'El Ebro (pasa por Zaragoza). También el Gállego, el Cinca y el Jalón.' }

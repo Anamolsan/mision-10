@@ -8,19 +8,15 @@ TEMAS.push({
   titulo: 'Tema 2 · Los animales',
   emoji: '🐞',
   color: '#3aa34a',
-  examen: 'Fecha por confirmar',
+  examen: 'jueves 10 de diciembre',
+  fecha: '2026-12-10',
 
   contenidosExamen: [
-    ['Funciones vitales: nutrición, relación y reproducción', 1],
-    ['Herbívoros, carnívoros y omnívoros', 1],
-    ['Respiración: pulmones y branquias', 1],
-    ['Ovíparos y vivíparos', 1],
-    ['Vertebrados: columna vertebral y partes del cuerpo', 2],
-    ['Los 5 grupos de vertebrados', 2],
-    ['Invertebrados: esponjas, medusas, gusanos, moluscos, artrópodos y equinodermos', 3],
-    ['Moluscos: cómo son y sus grupos', 4],
-    ['Insectos: partes del cuerpo, grupos y metamorfosis', 5],
-    ['Artrópodos', 5]
+    ['Las funciones vitales de los animales', 1],
+    ['Definición de animales vertebrados e invertebrados', 2],
+    ['Los seis grupos de invertebrados y sus características', 3],
+    ['Los moluscos: características y grupos', 4],
+    ['Los insectos: características y grupos', 5]
   ],
 
   dibujos: {
@@ -137,9 +133,9 @@ TEMAS.push({
     emoji: '🐚',
     pasos: [
       { t:'learn', e:'🐚', h:'Los invertebrados', x:'Hay muchos grupos de invertebrados, muy distintos entre sí.<br>Solo tienen dos cosas en común:<br>❌🦴 <b>No tienen esqueleto de huesos</b><br>🥚 Son <b>ovíparos</b>.' },
-      { t:'learn', e:'🧽', h:'Esponjas y medusas', x:'🧽 <b>Esponjas</b>: cuerpo <b>irregular</b>, <b>no se mueven</b>, están <b>fijas</b> en el fondo del mar.<br>🎐 <b>Medusas</b>: forma de <b>paraguas</b>; sus <b>tentáculos</b> pueden causar <b>picaduras</b>.' },
-      { t:'learn', e:'🐛', h:'Gusanos y moluscos', x:'🐛 <b>Gusanos</b>: cuerpo <b>alargado</b> y <b>sin patas</b>. Hay varios tipos.<br>🐌 <b>Moluscos</b>: cuerpo <b>blando</b>, casi siempre protegido por una <b>concha</b>.' },
-      { t:'learn', e:'🐞', h:'Artrópodos y equinodermos', x:'🐞 <b>Artrópodos</b>: tienen un <b>caparazón duro</b>. Son muy variados. El grupo más abundante son los <b>insectos</b>.<br>⭐ <b>Equinodermos</b>: esqueleto de <b>placas duras bajo la piel</b> y suelen tener <b>espinas</b> (estrella de mar, erizo).' },
+      { t:'learn', e:'🧽', h:'Esponjas y medusas', x:'🧽 <b>Esponjas</b>: son <b>acuáticas</b>, tienen forma de <b>saco</b> (cuerpo irregular), <b>no se mueven</b>: viven <b>pegadas a las rocas</b> del fondo del mar.<br>🎐 <b>Medusas</b>: son <b>acuáticas</b>, su cuerpo es <b>gelatinoso</b> con forma de <b>paraguas</b> y tienen <b>tentáculos con aguijones venenosos</b> que pican.' },
+      { t:'learn', e:'🐛', h:'Gusanos y moluscos', x:'🐛 <b>Gusanos</b>: los hay <b>acuáticos y terrestres</b>. Son <b>alargados</b> y <b>no tienen patas</b>.<br>🐌 <b>Moluscos</b>: la mayoría son <b>acuáticos</b>. Su cuerpo es <b>blando</b> y muchos están protegidos por <b>una o dos conchas</b>.' },
+      { t:'learn', e:'🐞', h:'Artrópodos y equinodermos', x:'🐞 <b>Artrópodos</b>: la mayoría son <b>terrestres</b>. Tienen una <b>cubierta dura articulada</b> (caparazón) y <b>patas articuladas</b>; algunos tienen <b>alas y antenas</b>. El grupo más abundante son los <b>insectos</b>.<br>⭐ <b>Equinodermos</b>: son <b>acuáticos</b>, muchos tienen <b>espinas</b> y tienen <b>placas duras bajo la piel</b> formando un esqueleto (estrella de mar, erizo).' },
       { t:'learn', e:'🧠', h:'Truco para recordarlos', x:'Los 6 grupos de invertebrados:<br><b>E</b>sponjas · <b>M</b>edusas · <b>G</b>usanos · <b>M</b>oluscos · <b>A</b>rtrópodos · <b>E</b>quinodermos<br>🧠 <b>"Esa Mona Gorda Mira A Elena"</b>' },
 
       { t:'match', q:'Une cada invertebrado con cómo es.', pares:[
@@ -157,6 +153,9 @@ TEMAS.push({
       { t:'quiz', q:'¿Cuál es el grupo de artrópodos más abundante?', o:['Los insectos','Las arañas','Los cangrejos'], a:0 },
       { t:'tf', q:'Las esponjas nadan por el mar.', a:false, why:'Las esponjas no se mueven: están fijas sobre el fondo del mar.' },
       { t:'tf', q:'Los gusanos no tienen patas.', a:true },
+      { t:'quiz', q:'¿Qué invertebrados tienen tentáculos con aguijones venenosos?', o:['Las medusas','Las esponjas','Los gusanos'], a:0 },
+      { t:'sort', q:'¿Acuáticos o la mayoría terrestres?', cajas:['🌊 Acuáticos','🌱 La mayoría terrestres'], items:[['Esponjas',0],['Medusas',0],['Equinodermos',0],['Artrópodos',1]] },
+      { t:'say', q:'¿Qué es un animal vertebrado? ¿Y uno invertebrado?', a:'Vertebrado: tiene un esqueleto interno de huesos con columna vertebral. Invertebrado: no tiene esqueleto formado por huesos.' },
       { t:'say', q:'Di los 6 grupos de invertebrados (Esa Mona Gorda Mira A Elena).', a:'Esponjas, medusas, gusanos, moluscos, artrópodos y equinodermos.' },
       { t:'say', q:'Haz una frase con: equinodermos – placas – espinas.', a:'Por ejemplo: Los equinodermos tienen un esqueleto de placas duras bajo la piel y suelen tener espinas.' },
       { t:'say', q:'Haz una frase con: esponjas – irregular – fijas.', a:'Por ejemplo: Las esponjas tienen un cuerpo irregular y están fijas sobre el fondo del mar.' }
