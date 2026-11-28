@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Estudia jugando</title>
+<title>Misión 10 · ¡A por el 10!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -200,6 +200,11 @@ details.parents li{margin:6px 0}
 .item.puesto{border-color:var(--ok);background:#e9fbf0}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-weight:600;margin-top:8px}
 .legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.logo{text-align:center;margin:6px 0 4px;font-weight:700;font-size:3.4rem;line-height:1;color:#fff;letter-spacing:.02em;text-shadow:0 3px 0 #1c5f99,3px 0 0 #1c5f99,-3px 0 0 #1c5f99,0 -3px 0 #1c5f99,3px 3px 0 #1c5f99,-3px 3px 0 #1c5f99,3px -3px 0 #1c5f99,-3px -3px 0 #1c5f99,0 8px 0 rgba(0,0,0,.2)}
+.logo span{display:inline-block;color:#ffd23f;transform:rotate(-8deg);font-size:1.25em;animation:latido 1.4s ease-in-out infinite}
+.logo small{display:block;font-size:1.05rem;color:#1c5f99;text-shadow:none;margin-top:8px;letter-spacing:.08em}
+.logo.mini{font-size:1.4rem;text-align:left;margin:0}
+.logo.mini small{display:none}
 /* jugadores y ranking */
 .jugadores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:16px}
 .jug{position:relative;background:#fff;border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.13);text-align:center;transition:transform .12s}
@@ -236,6 +241,8 @@ details.parents li{margin:6px 0}
   #app{padding:10px 10px 130px}
   .hud{gap:6px;flex-wrap:wrap}
   .hud .pill{padding:6px 10px;font-size:.9rem}
+  .logo.mini{display:none}
+  .logo{font-size:2.6rem}
   .avbtn,.avbtn svg{width:46px}
   .hero{gap:10px}
   .bocadillo{font-size:1rem}
@@ -585,7 +592,7 @@ function inicio(){
       <div class="ex">📝 Examen: ${esc(t.examen||'')}</div></div></button>`;
   }).join('');
   const frases = ['¿Qué examen estudiamos hoy?','¡Hoy vamos a aprender un montón!','¿Preparado para ganar puntos?','¡Juntos vamos a sacar un 10!'];
-  app.innerHTML = hud(`<button class="avbtn" data-tienda title="Tienda">${gotita('feliz')}</button><button class="pill" id="cambia">👤 ${esc(NOMBRE)} · cambiar</button>`) + `
+  app.innerHTML = hud(`<button class="avbtn" data-tienda title="Tienda">${gotita('feliz')}</button><div class="logo mini">MISIÓN <span>10</span></div><button class="pill" id="cambia">👤 ${esc(NOMBRE)} · cambiar</button>`) + `
     <div class="hero"><div class="av">${gotita('feliz',{bob:true})}</div><div><h1>${saludo()}, ${NOMBRE}!</h1><div class="bocadillo">Soy <b>Gotita</b>. ${pick(frases)}</div></div></div>
     ${nivelHTML()}
     <div class="acciones"><button class="big" id="rank">🏆 Ranking</button>${botonesPremios()}</div>
@@ -649,6 +656,7 @@ function quienJuega(){
       <b>${esc(f.nombre)}</b><small>${lv[2]} ${lv[1]} · ⭐ ${fmt(f.puntos)}</small><small class="cuando">${hace(f.actualizado)}</small></button>
       <button class="borra" data-borra="${f.id}" title="Borrar jugador">✖</button></div>`; }).join('');
   app.innerHTML = `
+    <div class="logo">MISIÓN <span>10</span><small>⭐ ¡A POR EL 10! ⭐</small></div>
     <div class="hero" style="justify-content:center;text-align:left"><div class="av">${gotita('feliz2',{bob:true,color:'azul',acc:'nada'})}</div><div><h1>¿Quién juega hoy?</h1><div class="bocadillo">¡Toca tu nombre para empezar!</div></div></div>
     <div class="jugadores">${cards}<button class="jug nuevo" id="nuevo"><div class="jav" style="font-size:3.4rem;display:grid;place-items:center">➕</div><b>Nuevo jugador</b><small>¡Únete al juego!</small></button></div>
     ${filas.length ? `<div style="text-align:right;margin:-6px 0 12px"><button class="pill" id="editar" style="display:inline-flex">✏️ Borrar jugadores</button></div>` : ''}
