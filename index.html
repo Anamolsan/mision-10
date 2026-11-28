@@ -258,7 +258,7 @@ details.parents li{margin:6px 0}
 .r-legend{border-color:#ffd23f;background:linear-gradient(180deg,#fff6d1,#fff);box-shadow:0 5px 0 #e0b200,0 0 18px rgba(255,200,0,.45)}
 @keyframes brillo{to{background-position:200% 0}}
 .item.puesto{border-color:var(--ok);background:linear-gradient(180deg,#e2fbe9,#fff)}
-.burbuja-m{width:84px;height:84px;margin:6px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d8ecfb);display:grid;place-items:center;font-size:3rem;animation:bob 2s ease-in-out infinite;box-shadow:inset 0 -4px 0 rgba(0,0,0,.06)}
+.burbuja-m{width:84px;height:84px;margin:6px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d8ecfb);display:grid;place-items:center;font-size:3rem;overflow:visible;animation:bob 2s ease-in-out infinite;box-shadow:inset 0 -4px 0 rgba(0,0,0,.06)}
 .orbita{position:relative;width:84px;height:84px;margin:6px auto 0;animation:gira 5s linear infinite}
 .orbita span{position:absolute;left:50%;top:50%;font-size:1.7rem;transform:rotate(calc(var(--i)*360deg/var(--n))) translate(28px) rotate(calc(var(--i)*-360deg/var(--n)));margin:-.6em 0 0 -.5em}
 @keyframes gira{to{transform:rotate(360deg)}}
@@ -307,6 +307,11 @@ textarea.campo{font:inherit;font-size:1.05rem;resize:vertical}
 .envio{background:#f6faff;border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .envio .est{font-size:.8rem;border-radius:99px;padding:2px 8px;background:#fff3c4;margin-left:4px}
 .envio .est.listo{background:#dcf7e7}
+.esp{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.espbtn{background:#f6faff;border:3px solid #d6e6f2;border-radius:16px;padding:4px 2px;display:flex;flex-direction:column;align-items:center}
+.espbtn svg{width:58px}
+.espbtn small{font-weight:600;font-size:.78rem}
+.espbtn.sel{outline:4px solid var(--azul);outline-offset:2px;background:#e2f1fd}
 /* jugadores y ranking */
 .jugadores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:16px}
 .jug{position:relative;background:#fff;border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.13);text-align:center;transition:transform .12s}
@@ -555,11 +560,51 @@ function gotita(mood, opts){
     <ellipse cx="32" cy="60" rx="7" ry="13" fill="#fff" opacity=".55"/>
     ${ojos}${boca}
     <circle cx="27" cy="92" r="5" fill="#ff9db0" opacity=".75"/><circle cx="73" cy="92" r="5" fill="#ff9db0" opacity=".75"/>
-    ${a[0]==='halo'?`<ellipse cx="50" cy="-2" rx="22" ry="6" fill="none" stroke="#ffd23f" stroke-width="5"/>`:''}
-    ${a[2]&&a[5]?`<text x="${a[3]}" y="${a[4]}" font-size="${a[5]}" text-anchor="middle" dominant-baseline="middle">${a[2]}</text>`:''}
-    ${m[2]?`<text x="96" y="104" font-size="34" text-anchor="middle" dominant-baseline="middle">${m[2]}</text>`:''}
+    ${dibAcc(a[0], {top:[50,8], topR:[70,24], eyes:[50,80], neck:[50,108]})}
+    ${dibMasc(m[0])}
   </svg>`;
 }
+
+
+// ---------- dibujos propios (complementos y mascotas) ----------
+const estrella5 = (r1, r2, cy) => { let p=[]; for(let i=0;i<10;i++){ const r=i%2?r2:r1, a=Math.PI/5*i-Math.PI/2; p.push((r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)); } return p.join(' '); };
+const ACC_DIB = {
+  gorra:['top','<path d="M-21,4 C-21,-20 21,-20 21,4Z" fill="#2f6fd8"/><path d="M14,2 Q34,2 36,8 Q24,10 12,7Z" fill="#1c4fa8"/><path d="M-21,4 L21,4" stroke="#1c4fa8" stroke-width="3"/><circle cx="0" cy="-15" r="3" fill="#1c4fa8"/><path d="M-9,-9 Q0,-14 9,-9" stroke="#fff" stroke-width="2" fill="none" opacity=".55"/>'],
+  lazo:['topR','<path d="M0,0 L-14,-9 L-14,9Z M0,0 L14,-9 L14,9Z" fill="#ff5fa2" stroke="#d63d80" stroke-width="1.5" stroke-linejoin="round"/><circle r="4.5" fill="#d63d80"/>'],
+  flor:['topR',[0,1,2,3,4].map(i=>'<circle cx="'+(7*Math.cos(i*1.2566)).toFixed(1)+'" cy="'+(7*Math.sin(i*1.2566)).toFixed(1)+'" r="5.2" fill="#ff9ecf"/>').join('')+'<circle r="4" fill="#ffd23f"/>'],
+  gafas:['eyes','<path d="M-20,-3 L-27,-7 M20,-3 L27,-7" stroke="#1d1d1d" stroke-width="2.5" stroke-linecap="round"/><rect x="-20" y="-6" width="16" height="12" rx="4" fill="#1d1d1d"/><rect x="4" y="-6" width="16" height="12" rx="4" fill="#1d1d1d"/><path d="M-4,-2 Q0,-5 4,-2" stroke="#1d1d1d" stroke-width="2.5" fill="none"/><path d="M-17,-3 L-12,-3 M7,-3 L12,-3" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/>'],
+  cascos:['top','<path d="M-27,26 C-31,-10 31,-10 27,26" stroke="#333" stroke-width="5" fill="none"/><rect x="-34" y="17" width="12" height="21" rx="5" fill="#e5534b"/><rect x="22" y="17" width="12" height="21" rx="5" fill="#e5534b"/>'],
+  sombrero:['top','<ellipse cx="0" cy="2" rx="24" ry="5" fill="#222"/><rect x="-14" y="-24" width="28" height="26" rx="3" fill="#2b2b2b"/><rect x="-14" y="-7" width="28" height="5" fill="#e5534b"/>'],
+  birrete:['top','<rect x="-13" y="-6" width="26" height="9" fill="#222"/><path d="M-27,-8 L0,-17 L27,-8 L0,1Z" fill="#2b2b2b"/><circle cx="0" cy="-8" r="2" fill="#ffd23f"/><path d="M0,-8 L19,-6 L19,8" stroke="#ffd23f" stroke-width="2" fill="none"/><circle cx="19" cy="10" r="3" fill="#ffd23f"/>'],
+  corona:['top','<path d="M-18,4 L-20,-14 L-10,-4 L0,-18 L10,-4 L20,-14 L18,4Z" fill="#ffd23f" stroke="#d39a00" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="-2" r="3" fill="#e5534b"/><circle cx="-11" cy="0" r="2.2" fill="#49b6ff"/><circle cx="11" cy="0" r="2.2" fill="#5fd47a"/>'],
+  pirata:['top','<path d="M-29,3 Q0,-32 29,3 Q0,-6 -29,3Z" fill="#222"/><circle cx="0" cy="-10" r="4.5" fill="#fff"/><path d="M-4,-4 L4,-2 M4,-4 L-4,-2" stroke="#fff" stroke-width="1.6"/><path d="M-26,1 Q0,-8 26,1" stroke="#ffd23f" stroke-width="2" fill="none"/>'],
+  pamela:['top','<ellipse cx="0" cy="2" rx="33" ry="7" fill="#e8c27a" stroke="#c99a4a" stroke-width="1.5"/><path d="M-16,2 C-16,-20 16,-20 16,2Z" fill="#e8c27a" stroke="#c99a4a" stroke-width="1.5"/><path d="M-16,-3 L16,-3" stroke="#ff5fa2" stroke-width="4"/><circle cx="12" cy="-4" r="4" fill="#ff9ecf"/>'],
+  casco:['top','<path d="M-22,4 C-22,-22 22,-22 22,4Z" fill="#ffc83d" stroke="#d39a00" stroke-width="2"/><rect x="-27" y="2" width="54" height="5" rx="2.5" fill="#d39a00"/><rect x="-3" y="-20" width="6" height="22" rx="3" fill="#ffe08a"/>'],
+  bufanda:['neck','<path d="M-20,-4 Q0,6 20,-4 L20,4 Q0,14 -20,4Z" fill="#e5534b"/><path d="M7,6 L12,26 L3,26 L1,8Z" fill="#e5534b"/><path d="M-12,-1 L-12,7 M-4,2 L-4,10 M4,2 L4,10 M12,-1 L12,7 M5,14 L10,14 M6,20 L11,20" stroke="#fff" stroke-width="2.2" opacity=".85"/>'],
+  trebol:['topR','<circle cx="-4" cy="-4" r="5" fill="#2fb36d"/><circle cx="4" cy="-4" r="5" fill="#2fb36d"/><circle cx="0" cy="3" r="5" fill="#2fb36d"/><path d="M0,4 Q2,10 6,13" stroke="#1f8150" stroke-width="2" fill="none"/>'],
+  estrella:['top','<polygon points="'+estrella5(15,6.5,-10)+'" fill="#ffd23f" stroke="#e0a800" stroke-width="2" stroke-linejoin="round"/>'],
+  halo:['top','<ellipse cx="0" cy="-10" rx="20" ry="5" fill="none" stroke="#ffd23f" stroke-width="5"/>']
+};
+const MASC_DIB = {
+  pollito:'<ellipse cx="0" cy="4" rx="13" ry="12" fill="#ffd23f"/><circle cx="2" cy="-8" r="9" fill="#ffd23f"/><circle cx="5" cy="-10" r="1.8" fill="#222"/><path d="M10,-8 L16,-6 L10,-4Z" fill="#ff9f1c"/><path d="M-6,3 Q-13,0 -10,9Z" fill="#f5b800"/><path d="M-4,15 L-4,19 M4,15 L4,19" stroke="#ff9f1c" stroke-width="2"/>',
+  gato:'<path d="M-13,-6 L-11,-18 L-3,-11Z M13,-6 L11,-18 L3,-11Z" fill="#f2b26b"/><circle r="13" fill="#f2b26b"/><circle cx="-5" cy="-2" r="2" fill="#222"/><circle cx="5" cy="-2" r="2" fill="#222"/><path d="M-1.6,3 L1.6,3 L0,5Z" fill="#ff7aa0"/><path d="M-6,4 L-15,2 M-6,6 L-15,7 M6,4 L15,2 M6,6 L15,7" stroke="#c98c4a" stroke-width="1"/>',
+  perro:'<circle r="13" fill="#c98c4a"/><ellipse cx="-12" cy="2" rx="5" ry="10" fill="#7a5230"/><ellipse cx="12" cy="2" rx="5" ry="10" fill="#7a5230"/><ellipse cx="0" cy="5" rx="7" ry="5" fill="#f2d3a8"/><circle cx="-5" cy="-3" r="2" fill="#222"/><circle cx="5" cy="-3" r="2" fill="#222"/><ellipse cx="0" cy="3" rx="2.6" ry="1.9" fill="#222"/>',
+  tortuga:'<ellipse cx="-2" cy="5" rx="15" ry="9" fill="#5fd47a"/><path d="M-15,5 C-15,-12 11,-12 11,5Z" fill="#1f8150"/><path d="M-9,-3 L-2,1 L5,-3 M-2,1 L-2,5" stroke="#5fd47a" stroke-width="1.5" fill="none"/><circle cx="14" cy="1" r="5.5" fill="#5fd47a"/><circle cx="15.5" cy="0" r="1.3" fill="#222"/>',
+  pulpo:'<path d="M-11,2 Q-15,14 -8,17 M-4,4 Q-6,16 -1,18 M4,4 Q6,16 1,18 M11,2 Q15,14 8,17" stroke="#a98bff" stroke-width="4.5" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="-4" rx="12" ry="11" fill="#a98bff"/><circle cx="-4" cy="-4" r="2" fill="#222"/><circle cx="4" cy="-4" r="2" fill="#222"/><circle cx="-8" cy="1" r="2" fill="#ff9db0" opacity=".7"/><circle cx="8" cy="1" r="2" fill="#ff9db0" opacity=".7"/>',
+  loro:'<ellipse cx="0" cy="4" rx="9" ry="12" fill="#2fb36d"/><circle cx="0" cy="-9" r="8" fill="#e5534b"/><path d="M6,-11 Q14,-8 8,-4Z" fill="#ffd23f"/><circle cx="2" cy="-11" r="1.8" fill="#222"/><path d="M-8,2 Q-15,10 -6,15Z" fill="#49b6ff"/><path d="M-2,15 L-4,22 M3,15 L5,22" stroke="#ffd23f" stroke-width="2"/>',
+  panda:'<circle cx="-10" cy="-10" r="5" fill="#222"/><circle cx="10" cy="-10" r="5" fill="#222"/><circle r="13" fill="#fff" stroke="#ccc"/><ellipse cx="-5" cy="-1" rx="3.6" ry="4.6" fill="#222"/><ellipse cx="5" cy="-1" rx="3.6" ry="4.6" fill="#222"/><circle cx="-5" cy="-1.5" r="1.2" fill="#fff"/><circle cx="5" cy="-1.5" r="1.2" fill="#fff"/><ellipse cx="0" cy="5" rx="2.2" ry="1.6" fill="#222"/>',
+  zorro:'<path d="M-13,-4 L-12,-18 L-3,-10Z M13,-4 L12,-18 L3,-10Z" fill="#e8742a"/><circle r="13" fill="#e8742a"/><path d="M-12,2 Q0,18 12,2 Q6,6 0,6 Q-6,6 -12,2Z" fill="#fff"/><circle cx="-5" cy="-3" r="2" fill="#222"/><circle cx="5" cy="-3" r="2" fill="#222"/><circle cx="0" cy="5" r="2" fill="#222"/>',
+  dino:'<path d="M-17,14 Q-19,-2 -6,0 L-2,-12 Q2,-19 9,-15 Q13,-10 6,-8 L4,2 Q15,4 12,14Z" fill="#5fd47a"/><path d="M-8,0 L-10,-6 L-4,-2Z M-3,-7 L-6,-12 L0,-10Z" fill="#2fb36d"/><circle cx="5" cy="-13" r="1.6" fill="#222"/><path d="M-12,14 L-12,19 M6,14 L6,19" stroke="#2fb36d" stroke-width="3.5" stroke-linecap="round"/>',
+  dragon:'<path d="M-6,2 L-21,-10 L-16,6Z M6,2 L21,-10 L16,6Z" fill="#2fb36d"/><circle r="11" fill="#5fd47a"/><path d="M-6,-9 L-9,-18 L-2,-10Z M6,-9 L9,-18 L2,-10Z" fill="#ffd23f"/><circle cx="-4" cy="-2" r="2" fill="#222"/><circle cx="4" cy="-2" r="2" fill="#222"/><ellipse cx="0" cy="5" rx="5.5" ry="3.2" fill="#a8eab6"/><circle cx="-2" cy="4.5" r=".9" fill="#1f8150"/><circle cx="2" cy="4.5" r=".9" fill="#1f8150"/>',
+  unicornio:'<path d="M-2,-11 L2,-26 L5,-10Z" fill="#ffd23f" stroke="#e0a800" stroke-width="1"/><path d="M5,-10 L9,-16 L10,-8Z" fill="#fff" stroke="#ddd"/><circle r="12" fill="#fff" stroke="#ddd"/><path d="M-12,-4 Q-17,8 -8,13 Q-12,0 -4,-10Z" fill="#ff8fc7"/><circle cx="3" cy="-2" r="2" fill="#222"/><ellipse cx="5" cy="6" rx="6" ry="4" fill="#ffd9ec"/>'
+};
+function dibAcc(id, an, esc_){
+  const d = ACC_DIB[id]; if (!d) return '';
+  const [x, y] = an[d[0]]; const k = (d[0]==='eyes' && esc_) ? esc_ : (an.k||1);
+  return '<g transform="translate('+x+','+y+') scale('+k+')">'+d[1]+'</g>';
+}
+const dibMasc = id => MASC_DIB[id] ? '<g transform="translate(93,103)">'+MASC_DIB[id]+'</g>' : '';
+const masSVG = id => '<svg viewBox="-24 -28 48 52" width="70" height="76">'+(MASC_DIB[id]||'<circle r="14" fill="none" stroke="#ccc" stroke-width="3"/><path d="M-10,10 L10,-10" stroke="#ccc" stroke-width="3"/>')+'</svg>';
 
 // ---------- personaje de cada niño ----------
 const PIELES = ['#fbe0cc','#f3cdb0','#e3b08c','#c98c64','#9c6644','#6e4530'];
@@ -574,53 +619,101 @@ const IDEAS = [
   {piel:1, pelo:'corto', colorPelo:'castosc', ojos:'marron', camiseta:'espana', dorsal:26}
 ];
 const PJ_DEF = {piel:1, pelo:'corto', colorPelo:'castosc', ojos:'marron', camiseta:'espana', dorsal:10};
+const ESPECIES = [
+  ['humano','Niño/a','🧒'],['gato','Gato','🐱'],['perro','Perro','🐶'],['oso','Oso','🐻'],['conejo','Conejo','🐰'],['zorro','Zorro','🦊'],['panda','Panda','🐼'],['rana','Rana','🐸'],
+  ['unicornio','Unicornio','🦄'],['dragon','Dragón','🐲'],['robot','Robot','🤖'],['alien','Extraterrestre','👽'],['monstruo','Monstruo','👾']
+];
+const PELAJES = ['#f2b26b','#e8742a','#c98c4a','#7a5230','#9e9e9e','#f5f5f5','#2b2b2b','#5fd47a','#2fb3a0','#49b6ff','#a98bff','#ff8fc7','#ffd23f','#ff6b6b','#b0bec5'];
+const PELAJE_DEF = {gato:'#f2b26b', perro:'#c98c4a', oso:'#7a5230', conejo:'#f5f5f5', zorro:'#e8742a', panda:'#f5f5f5', rana:'#5fd47a', unicornio:'#f5f5f5', dragon:'#5fd47a', robot:'#b0bec5', alien:'#8be37a', monstruo:'#a98bff'};
+// oscurece / aclara un color
+function tono_(hex, f){ const n = parseInt(hex.slice(1),16); let r=n>>16, g=(n>>8)&255, b=n&255;
+  const m = v => Math.max(0, Math.min(255, Math.round(f<0 ? v*(1+f) : v+(255-v)*f)));
+  return '#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join(''); }
+
 function personaje(cfg, opts){
   const c = Object.assign({}, PJ_DEF, cfg||{}), o = opts||{};
+  const esp = c.especie || 'humano';
   const piel = PIELES[c.piel] || PIELES[1];
   const pelo = (PELOS.find(x=>x[0]===c.colorPelo)||PELOS[1])[1];
   const ojo = (OJOS.find(x=>x[0]===c.ojos)||OJOS[0])[1];
   const cam = CAMISETAS.find(x=>x[0]===c.camiseta) || CAMISETAS[0];
   const a = ACCES.find(x=>x[0]===(o.acc||'nada')) || ACCES[0];
   const m = MASCOTAS.find(x=>x[0]===(o.mascota||'nada')) || MASCOTAS[0];
+  const fur = esp==='humano' ? piel : (c.pelaje || PELAJE_DEF[esp] || '#f2b26b');
+  const osc = tono_(fur, -.25), cla = tono_(fur, .55);
   const fill = `fill="${pelo}"`;
-  const atras = {
-    largo:`<path d="M22,42 Q18,96 28,102 L72,102 Q82,96 78,42Z" ${fill}/>`,
-    ondulado:`<path d="M22,42 C12,58 26,68 17,82 C12,94 24,104 32,102 L68,102 C76,104 88,94 83,82 C74,68 88,58 78,42Z" ${fill}/>`,
-    coleta:`<circle cx="80" cy="34" r="11" ${fill}/><path d="M84,40 C96,52 92,72 84,80 C88,64 86,52 78,44Z" ${fill}/>`,
-    'moño':`<circle cx="50" cy="13" r="12" ${fill}/>`,
-    rizado:`${[[24,40],[22,56],[78,40],[78,56],[30,26],[70,26]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" ${fill}/>`).join('')}`
-  }[c.pelo] || '';
-  const delante = {
-    corto:`<path d="M24,46 C20,16 80,16 76,46 C70,32 60,29 50,31 C40,29 30,32 24,46Z" ${fill}/>`,
-    flequillo:`<path d="M24,48 C20,14 80,14 76,48 L71,38 L65,44 L59,35 L51,43 L44,35 L37,43 L31,37Z" ${fill}/>`,
-    pincho:`<path d="M24,46 L20,26 L32,31 L33,13 L44,26 L50,8 L56,26 L67,13 L68,31 L80,26 L76,46 C66,34 34,34 24,46Z" ${fill}/>`,
-    rizado:`${[[30,30],[40,22],[50,20],[60,22],[70,30],[26,40],[74,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" ${fill}/>`).join('')}`,
-    largo:`<path d="M23,50 C18,14 82,14 77,50 C73,34 58,27 45,30 C35,33 27,40 23,50Z" ${fill}/>`,
-    ondulado:`<path d="M23,50 C18,14 82,14 77,50 C73,34 58,27 45,30 C35,33 27,40 23,50Z" ${fill}/>`,
-    coleta:`<path d="M24,48 C20,16 80,16 76,48 C70,32 58,28 48,30 C38,31 29,38 24,48Z" ${fill}/>`,
-    'moño':`<path d="M24,48 C20,18 80,18 76,48 C70,33 58,29 50,29 C42,29 30,33 24,48Z" ${fill}/>`
-  }[c.pelo] || '';
+  const ojosStd = (cx1=40, cx2=60, cy=49) => `<ellipse cx="${cx1}" cy="${cy}" rx="4.2" ry="5" fill="${ojo}"/><ellipse cx="${cx2}" cy="${cy}" rx="4.2" ry="5" fill="${ojo}"/><circle cx="${cx1+1.4}" cy="${cy-1.6}" r="1.6" fill="#fff"/><circle cx="${cx2+1.4}" cy="${cy-1.6}" r="1.6" fill="#fff"/>`;
+  const sonrisa = `<path d="M42,61 Q50,68 58,61" stroke="#5a2a1e" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  const mofletes = `<circle cx="33" cy="57" r="4" fill="#ff9db0" opacity=".55"/><circle cx="67" cy="57" r="4" fill="#ff9db0" opacity=".55"/>`;
+  let atras = '', cabeza = '';
+
+  if (esp === 'humano'){
+    const capa = `<path d="M21,50 C16,6 84,6 79,50 C73,35 62,30 50,31 C38,30 27,35 21,50Z" ${fill}/>`;
+    const largoF = `<path d="M20,54 C14,4 86,4 80,54 C76,36 60,28 46,30 C34,32 26,40 20,54Z" ${fill}/>`;
+    atras = {
+      largo:`<path d="M21,42 Q16,98 27,104 L73,104 Q84,98 79,42Z" ${fill}/>`,
+      ondulado:`<path d="M21,42 C10,58 25,68 16,82 C10,95 23,106 32,104 L68,104 C77,106 90,95 84,82 C75,68 90,58 79,42Z" ${fill}/>`,
+      coleta:`<circle cx="81" cy="32" r="11" ${fill}/><path d="M85,38 C98,52 93,74 84,82 C88,64 86,52 78,44Z" ${fill}/>`,
+      'moño':`<circle cx="50" cy="9" r="13" ${fill}/>`,
+      rizado:[[23,42],[21,58],[77,42],[79,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" ${fill}/>`).join('')
+    }[c.pelo] || '';
+    const delante = {
+      corto: capa,
+      flequillo:`<path d="M21,50 C16,4 84,4 79,50 L73,40 L66,46 L59,37 L51,45 L43,37 L36,45 L29,39Z" ${fill}/>`,
+      pincho: capa + `<path d="M24,40 L17,22 L31,27 L30,7 L43,20 L50,0 L57,20 L70,7 L69,27 L83,22 L76,40Z" ${fill}/>`,
+      rizado:[[30,26],[40,18],[50,15],[60,18],[70,26],[24,38],[76,38],[35,22],[65,22]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" ${fill}/>`).join(''),
+      largo: largoF, ondulado: largoF, coleta: largoF, 'moño': capa
+    }[c.pelo] || capa;
+    cabeza = `<circle cx="24" cy="50" r="6" fill="${piel}"/><circle cx="76" cy="50" r="6" fill="${piel}"/>
+      <circle cx="50" cy="46" r="27" fill="${piel}"/>${ojosStd()}
+      <path d="M35,40 Q40,37 45,40 M55,40 Q60,37 65,40" stroke="${pelo}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      ${sonrisa}${mofletes}${delante}`;
+  } else {
+    const hocico = (col=cla) => `<ellipse cx="50" cy="59" rx="13" ry="9" fill="${col}"/>`;
+    const nariz = (col='#3a2418') => `<ellipse cx="50" cy="55" rx="4.5" ry="3.2" fill="${col}"/>`;
+    const boca = `<path d="M44,60 Q47,64 50,60 Q53,64 56,60" stroke="#3a2418" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    const base = `<circle cx="50" cy="46" r="27" fill="${fur}"/>`;
+    const d = {
+      gato:`<path d="M25,36 L27,10 L45,24Z M75,36 L73,10 L55,24Z" fill="${fur}"/><path d="M29,30 L30,16 L40,25Z M71,30 L70,16 L60,25Z" fill="#ff9db0"/>${base}${ojosStd()}${nariz('#ff7aa0')}${boca}
+        <path d="M30,56 L16,53 M30,60 L16,62 M70,56 L84,53 M70,60 L84,62" stroke="${osc}" stroke-width="1.8"/>${mofletes}`,
+      perro:`${base}<ellipse cx="23" cy="50" rx="9" ry="19" fill="${osc}" transform="rotate(15 23 50)"/><ellipse cx="77" cy="50" rx="9" ry="19" fill="${osc}" transform="rotate(-15 77 50)"/>${hocico()}${ojosStd(40,60,46)}${nariz()}${boca}<ellipse cx="50" cy="68" rx="4" ry="5" fill="#ff7aa0"/>`,
+      oso:`<circle cx="28" cy="24" r="10" fill="${fur}"/><circle cx="72" cy="24" r="10" fill="${fur}"/><circle cx="28" cy="24" r="5" fill="${cla}"/><circle cx="72" cy="24" r="5" fill="${cla}"/>${base}${hocico()}${ojosStd(40,60,46)}${nariz()}${boca}`,
+      conejo:`<ellipse cx="38" cy="8" rx="8" ry="24" fill="${fur}"/><ellipse cx="62" cy="8" rx="8" ry="24" fill="${fur}"/><ellipse cx="38" cy="9" rx="4" ry="17" fill="#ff9db0"/><ellipse cx="62" cy="9" rx="4" ry="17" fill="#ff9db0"/>${base}${ojosStd()}${nariz('#ff7aa0')}<rect x="46" y="60" width="8" height="7" rx="1.5" fill="#fff" stroke="#ccc"/><line x1="50" y1="60" x2="50" y2="67" stroke="#ccc"/>${mofletes}`,
+      zorro:`<path d="M24,38 L24,8 L44,24Z M76,38 L76,8 L56,24Z" fill="${fur}"/><path d="M24,16 L24,8 L31,13Z M76,16 L76,8 L69,13Z" fill="#2b2b2b"/>${base}<path d="M23,50 Q50,90 77,50 Q64,62 50,62 Q36,62 23,50Z" fill="#fff"/>${ojosStd(40,60,45)}${nariz('#2b2b2b')}${boca}`,
+      panda:`<circle cx="28" cy="24" r="10" fill="#2b2b2b"/><circle cx="72" cy="24" r="10" fill="#2b2b2b"/><circle cx="50" cy="46" r="27" fill="#f5f5f5"/><ellipse cx="39" cy="48" rx="8" ry="10" fill="#2b2b2b" transform="rotate(-20 39 48)"/><ellipse cx="61" cy="48" rx="8" ry="10" fill="#2b2b2b" transform="rotate(20 61 48)"/>
+        <circle cx="40" cy="48" r="3.4" fill="#fff"/><circle cx="60" cy="48" r="3.4" fill="#fff"/>${nariz('#2b2b2b')}${boca}${mofletes}`,
+      rana:`<ellipse cx="50" cy="50" rx="31" ry="24" fill="${fur}"/><circle cx="35" cy="28" r="11" fill="${fur}"/><circle cx="65" cy="28" r="11" fill="${fur}"/><circle cx="35" cy="28" r="7" fill="#fff"/><circle cx="65" cy="28" r="7" fill="#fff"/><circle cx="36" cy="29" r="4" fill="${ojo}"/><circle cx="66" cy="29" r="4" fill="${ojo}"/>
+        <path d="M30,56 Q50,72 70,56" stroke="${osc}" stroke-width="3" fill="none" stroke-linecap="round"/>${mofletes}`,
+      unicornio:`<path d="M30,26 L32,10 L42,22Z M70,26 L68,10 L58,22Z" fill="${fur}"/>${base}<path d="M44,22 L50,-6 L56,22Z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.5"/><path d="M46,14 L54,12 M45,8 L55,6" stroke="#e0a800" stroke-width="1.5"/>
+        <path d="M30,24 C18,30 16,50 22,64 C24,50 28,40 36,32 C40,26 46,22 50,22 C44,18 36,20 30,24Z" fill="${pelo}"/><circle cx="62" cy="22" r="6" fill="${pelo}"/>${ojosStd()}<ellipse cx="50" cy="61" rx="11" ry="8" fill="${cla}"/><circle cx="46" cy="60" r="1.6" fill="${osc}"/><circle cx="54" cy="60" r="1.6" fill="${osc}"/>${mofletes}`,
+      dragon:`<path d="M30,26 L22,6 L40,22Z M70,26 L78,6 L60,22Z" fill="#ffd23f"/>${base}<path d="M40,20 L44,10 L48,19 L52,10 L56,19 L60,10 L62,22Z" fill="${osc}"/>${ojosStd(39,61,46)}<ellipse cx="50" cy="60" rx="14" ry="9" fill="${cla}"/><circle cx="45" cy="57" r="2" fill="${osc}"/><circle cx="55" cy="57" r="2" fill="${osc}"/>
+        <path d="M42,64 Q50,69 58,64" stroke="${osc}" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M44,64 L46,68 L48,64.5 M52,64.5 L54,68 L56,64" fill="#fff"/>`,
+      robot:`<line x1="50" y1="18" x2="50" y2="4" stroke="${osc}" stroke-width="3"/><circle cx="50" cy="4" r="5" fill="#ff6b6b"/><rect x="22" y="18" width="56" height="52" rx="12" fill="${fur}" stroke="${osc}" stroke-width="3"/><rect x="17" y="36" width="6" height="16" rx="2" fill="${osc}"/><rect x="77" y="36" width="6" height="16" rx="2" fill="${osc}"/>
+        <rect x="30" y="30" width="40" height="20" rx="6" fill="#1d3346"/><rect x="35" y="35" width="10" height="10" rx="3" fill="#7ef0a0"/><rect x="55" y="35" width="10" height="10" rx="3" fill="#7ef0a0"/>
+        <rect x="36" y="56" width="28" height="8" rx="3" fill="${osc}"/><path d="M41,56 L41,64 M46,56 L46,64 M51,56 L51,64 M56,56 L56,64 M61,56 L61,64" stroke="${cla}" stroke-width="1.5"/>`,
+      alien:`<path d="M38,22 Q30,10 26,4 M62,22 Q70,10 74,4" stroke="${fur}" stroke-width="3.5" fill="none"/><circle cx="26" cy="4" r="5" fill="#ffd23f"/><circle cx="74" cy="4" r="5" fill="#ffd23f"/><ellipse cx="50" cy="44" rx="29" ry="30" fill="${fur}"/>
+        <ellipse cx="38" cy="46" rx="8" ry="11" fill="#1d1d1d" transform="rotate(-20 38 46)"/><ellipse cx="62" cy="46" rx="8" ry="11" fill="#1d1d1d" transform="rotate(20 62 46)"/><circle cx="36" cy="42" r="2.5" fill="#fff"/><circle cx="60" cy="42" r="2.5" fill="#fff"/>
+        <path d="M44,63 Q50,67 56,63" stroke="${osc}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+      monstruo:`<path d="M30,28 L22,6 L40,22Z M70,28 L78,6 L60,22Z" fill="#f5f5f5"/>${base}${[[30,30],[70,30],[26,48],[74,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="${osc}"/>`).join('')}
+        <circle cx="50" cy="44" r="12" fill="#fff"/><circle cx="51" cy="45" r="6.5" fill="${ojo}"/><circle cx="53" cy="42" r="2.2" fill="#fff"/>
+        <path d="M36,60 Q50,72 64,60Z" fill="#5a1e2a"/><path d="M41,61 L44,66 L47,62 M53,62 L56,66 L59,61" fill="#fff"/>`
+    };
+    cabeza = d[esp] || base;
+  }
   const pos = {gafas:[50,50,36], bufanda:[50,84,28], cascos:[50,44,60]}[a[0]];
-  const ax = pos ? pos[0] : a[3], ay = pos ? pos[1] : Math.max(a[4], 12), as = pos ? pos[2] : a[5];
+  const ax = pos ? pos[0] : a[3], ay = pos ? pos[1] : Math.max(a[4], 10), as = pos ? pos[2] : a[5];
   const num = c.camiseta ? String(c.dorsal ?? '').slice(0,2) : '';
+  const cuello = esp==='robot' ? '#90a4ae' : fur;
   return `<svg class="gota ${o.bob?'bob':''}" viewBox="0 -10 100 132" xmlns="http://www.w3.org/2000/svg">
     <path d="M12,122 C12,96 24,84 40,80 L60,80 C76,84 88,96 88,122Z" fill="${cam[2]}" stroke="${cam[3]}" stroke-width="2.5"/>
     <path d="M40,80 L50,92 L60,80" fill="none" stroke="${cam[3]}" stroke-width="4" stroke-linejoin="round"/>
     ${c.camiseta==='espana'?`<path d="M41,82 L50,93 L59,82" fill="none" stroke="#d4a72c" stroke-width="1.5"/>`:''}
     <text x="50" y="114" font-size="17" font-weight="700" text-anchor="middle" fill="${cam[3]}" font-family="Fredoka,Trebuchet MS,sans-serif">${esc(num)}</text>
     ${atras}
-    <rect x="44" y="64" width="12" height="18" rx="5" fill="${piel}"/>
-    <circle cx="24" cy="50" r="6" fill="${piel}"/><circle cx="76" cy="50" r="6" fill="${piel}"/>
-    <circle cx="50" cy="46" r="27" fill="${piel}"/>
-    <ellipse cx="40" cy="49" rx="4.2" ry="5" fill="${ojo}"/><ellipse cx="60" cy="49" rx="4.2" ry="5" fill="${ojo}"/>
-    <circle cx="41.4" cy="47.4" r="1.6" fill="#fff"/><circle cx="61.4" cy="47.4" r="1.6" fill="#fff"/>
-    <path d="M35,40 Q40,37 45,40 M55,40 Q60,37 65,40" stroke="${pelo}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <path d="M41,60 Q50,68 59,60" stroke="#8a3b2b" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <circle cx="33" cy="57" r="4" fill="#ff9db0" opacity=".55"/><circle cx="67" cy="57" r="4" fill="#ff9db0" opacity=".55"/>
-    ${delante}
-    ${a[0]==='halo'?`<ellipse cx="50" cy="6" rx="20" ry="5" fill="none" stroke="#ffd23f" stroke-width="5"/>`:''}
-    ${a[2]&&as?`<text x="${ax}" y="${ay}" font-size="${as}" text-anchor="middle" dominant-baseline="middle">${a[2]}</text>`:''}
-    ${m[2]?`<text x="96" y="104" font-size="30" text-anchor="middle" dominant-baseline="middle">${m[2]}</text>`:''}
+    <rect x="44" y="64" width="12" height="18" rx="5" fill="${cuello}"/>
+    ${cabeza}
+    ${dibAcc(a[0], {top:[50, esp==='humano'?15:(esp==='conejo'||esp==='unicornio'?6:18)], topR:[70,24], eyes:[50,49], neck:[50,80]}, .85)}
+    ${dibMasc(m[0])}
   </svg>`;
 }
 // el personaje del jugador que está jugando (con sus complementos de la tienda)
@@ -641,11 +734,13 @@ function editaPersonaje({nuevo, alTerminar, volver}){
         <input id="nom" maxlength="15" autocomplete="off" placeholder="Tu nombre o apodo" class="campo" style="margin-top:8px" value="${nuevo?'':esc(NOMBRE)}"><p style="font-size:.85rem;opacity:.7;margin:6px 0 0">👩 Solo el nombre o un apodo, sin apellidos.</p>
         <button class="big g" id="listo" style="font-size:1.3rem;margin-top:12px;width:100%">${nuevo?'¡A jugar! ➜':'¡Listo! ✓'}</button></div>
       <div class="pj-opts">
-        <div class="panel"><h3>⚡ Ideas rápidas</h3><div class="sw ideas">${IDEAS.map((x,i)=>`<button class="ideabtn" data-i="${i}">${personaje(x)}</button>`).join('')}</div></div>
+        <div class="panel"><h3>🦸 ¿Qué quieres ser?</h3><div class="sw esp" data-k="especie">${ESPECIES.map(([id,n])=>`<button class="espbtn" data-v="${id}">${personaje(Object.assign({}, PJ_DEF, {especie:id, pelo:'corto'}))}<small>${n}</small></button>`).join('')}</div></div>
+        <div class="panel solo-animal"><h3>🎨 Color</h3><div class="sw" data-k="pelaje">${PELAJES.map(c=>`<button class="dot" data-v="${c}" style="background:${c}"></button>`).join('')}</div></div>
+        <div class="panel solo-humano"><h3>⚡ Ideas rápidas</h3><div class="sw ideas">${IDEAS.map((x,i)=>`<button class="ideabtn" data-i="${i}">${personaje(x)}</button>`).join('')}</div></div>
         <div class="panel"><h3>💧 Color de tu Gotita</h3><div class="sw" id="gcol">${coloresMios().map(c=>`<button class="dot" data-g="${c[0]}" style="background:${c[2]==='url(#arco)'?'linear-gradient(#ff6b6b,#ffd23f,#5fd47a,#49b6ff,#a98bff)':c[2]};border-color:${c[3]}"></button>`).join('')}</div><p style="margin:8px 0 0;font-size:.85rem;opacity:.7">✨ El dorado y el arcoíris están en la tienda.</p></div>
-        <div class="panel"><h3>🎨 Piel</h3>${sw(PIELES,'piel',(c,i)=>`<button class="dot" data-v="${i}" style="background:${c}"></button>`)}</div>
-        <div class="panel"><h3>💇 Peinado</h3>${sw(PEINADOS,'pelo',([id,n])=>`<button class="chipb" data-v="${id}">${n}</button>`)}</div>
-        <div class="panel"><h3>🖍️ Color de pelo</h3>${sw(PELOS,'colorPelo',([id,c])=>`<button class="dot" data-v="${id}" style="background:${c}"></button>`)}</div>
+        <div class="panel solo-humano"><h3>🎨 Piel</h3>${sw(PIELES,'piel',(c,i)=>`<button class="dot" data-v="${i}" style="background:${c}"></button>`)}</div>
+        <div class="panel solo-humano"><h3>💇 Peinado</h3>${sw(PEINADOS,'pelo',([id,n])=>`<button class="chipb" data-v="${id}">${n}</button>`)}</div>
+        <div class="panel solo-pelo"><h3>🖍️ Color de pelo <small style="font-weight:400">(o crin del unicornio)</small></h3>${sw(PELOS,'colorPelo',([id,c])=>`<button class="dot" data-v="${id}" style="background:${c}"></button>`)}</div>
         <div class="panel"><h3>👀 Ojos</h3>${sw(OJOS,'ojos',([id,c])=>`<button class="dot" data-v="${id}" style="background:${c}"></button>`)}</div>
         <div class="panel"><h3>👕 Camiseta</h3>${sw(CAMISETAS,'camiseta',([id,n,f,b])=>`<button class="chipb" data-v="${id}" style="background:${f};color:${b};border-color:${b}">${n}</button>`)}
           <p style="margin:10px 0 4px;font-weight:600">Dorsal:</p><input id="dorsal" type="number" min="0" max="99" class="campo" style="max-width:120px;font-size:1.3rem;padding:8px"></div>
@@ -654,10 +749,14 @@ function editaPersonaje({nuevo, alTerminar, volver}){
   const pinta = () => {
     app.querySelector('#prev').innerHTML = personaje(cfg, {bob:true, acc:nuevo?'nada':P().acc, mascota:nuevo?'nada':P().mascota});
     app.querySelectorAll('.sw[data-k]').forEach(s => s.querySelectorAll('button').forEach(b => b.classList.toggle('sel', String(cfg[s.dataset.k])===b.dataset.v)));
+    const esp = cfg.especie || 'humano';
+    app.querySelectorAll('.solo-humano').forEach(x => x.style.display = esp==='humano' ? '' : 'none');
+    app.querySelectorAll('.solo-animal').forEach(x => x.style.display = esp==='humano' ? 'none' : '');
+    app.querySelectorAll('.solo-pelo').forEach(x => x.style.display = (esp==='humano'||esp==='unicornio') ? '' : 'none');
     app.querySelector('#prevg').innerHTML = gotita('feliz2', {color:gotaColor, acc:'nada', mascota:'nada', bob:true});
     app.querySelectorAll('#gcol .dot').forEach(b => b.classList.toggle('sel', b.dataset.g===gotaColor));
   };
-  app.querySelectorAll('.sw[data-k]').forEach(s => s.querySelectorAll('button').forEach(b => b.onclick = () => { const k=s.dataset.k; cfg[k] = k==='piel' ? +b.dataset.v : b.dataset.v; tono([900]); pinta(); }));
+  app.querySelectorAll('.sw[data-k]').forEach(s => s.querySelectorAll('button').forEach(b => b.onclick = () => { const k=s.dataset.k; cfg[k] = k==='piel' ? +b.dataset.v : b.dataset.v; if (k==='especie') cfg.pelaje = PELAJE_DEF[cfg.especie]; tono([900]); pinta(); }));
   app.querySelectorAll('#gcol .dot').forEach(b => b.onclick = () => { gotaColor = b.dataset.g; tono([900,1200]); pinta(); });
   app.querySelectorAll('.ideabtn').forEach(b => b.onclick = () => { cfg = Object.assign({}, IDEAS[+b.dataset.i]); app.querySelector('#dorsal').value = cfg.dorsal; tono([700,900]); pinta(); });
   const dor = app.querySelector('#dorsal'); dor.value = cfg.dorsal; dor.oninput = () => { cfg.dorsal = String(dor.value).replace(/\D/g,'').slice(0,2); pinta(); };
@@ -765,7 +864,7 @@ function tienda(volver){
   const pvPJ = acc => `<div class="pv">${personaje(S._personaje,{acc, mascota:'nada'})}</div>`;
   const secciones = {
     a:['🎩 Complementos','Para ti y para Gotita', ACCES.map(x => item('a-'+x[0], x[1], x[6], pvPJ(x[0]), p.acc===x[0])).join('')],
-    m:['🐾 Mascotas','Te acompañan a todas partes', MASCOTAS.map(x => item('m-'+x[0], x[1], x[3], `<div class="pv"><div class="burbuja-m">${x[2]||'🚫'}</div></div>`, p.mascota===x[0])).join('')],
+    m:['🐾 Mascotas','Te acompañan a todas partes', MASCOTAS.map(x => item('m-'+x[0], x[1], x[3], `<div class="pv"><div class="burbuja-m">${masSVG(x[0])}</div></div>`, p.mascota===x[0])).join('')],
     c:['🎨 Colores de Gotita','Cambia el color de tu gota', COLORES.map(x => item('c-'+x[0], x[1], x[4], `<div class="pv">${gotita('feliz',{color:x[0],acc:'nada',mascota:'nada'})}</div>`, p.color===x[0])).join('')],
     e:['💥 Efectos','Salen volando cuando aciertas', EFECTOS.map(x => item('e-'+x[0], x[1], x[3], `<div class="pv"><div class="orbita">${x[2].map((c,i)=>`<span style="--i:${i};--n:${x[2].length}">${c}</span>`).join('')}</div></div>`, p.efecto===x[0])).join('')],
     f:['🌄 Fondos','Cambia el fondo de todo el juego', FONDOS.map(x => item('f-'+x[0], x[1], x[3], `<div class="pv"><div class="fondo" style="background:${fondoGrad(x[0])}">${x[2].slice(0,3).map((c,i)=>`<span style="left:${12+i*30}%;animation-delay:${-i*.7}s">${c}</span>`).join('')}</div></div>`, p.fondo===x[0])).join('')]
