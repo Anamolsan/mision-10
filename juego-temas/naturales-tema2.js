@@ -6,6 +6,7 @@ TEMAS.push({
   id: 'naturales-t2',
   asignatura: 'Ciencias Naturales',
   titulo: 'Tema 2 · Los animales',
+  evaluacion: 1,
   emoji: '🐞',
   color: '#3aa34a',
   examen: 'jueves 10 de diciembre',

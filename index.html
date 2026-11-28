@@ -292,6 +292,21 @@ details.parents li{margin:6px 0}
 .consejos{background:#fff7d6;border-radius:14px;padding:10px 14px;margin:10px 0;font-size:.95rem}
 .consejos ul{margin:6px 0 0;padding-left:18px}
 .consejos li{margin:4px 0}
+/* zona de mamás */
+.lab{display:block;font-weight:700;margin:14px 0 6px}
+.lab small{font-weight:400;opacity:.7}
+.campo.izq{text-align:left;max-width:none;font-size:1.1rem}
+textarea.campo{font:inherit;font-size:1.05rem;resize:vertical}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.dos{grid-template-columns:1fr}}
+.subefotos{display:block;text-align:center;border:3px dashed #9fcbec;border-radius:18px;padding:18px;background:#f3f8fc;cursor:pointer;font-weight:700;font-size:1.1rem}
+.previas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.previa{position:relative;width:90px;height:90px;border-radius:12px;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.previa img{width:100%;height:100%;object-fit:cover}
+.previa button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;background:var(--mal);color:#fff;font-weight:700;font-size:.8rem}
+.envio{background:#f6faff;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.envio .est{font-size:.8rem;border-radius:99px;padding:2px 8px;background:#fff3c4;margin-left:4px}
+.envio .est.listo{background:#dcf7e7}
 /* jugadores y ranking */
 .jugadores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:16px}
 .jug{position:relative;background:#fff;border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.13);text-align:center;transition:transform .12s}
@@ -815,12 +830,15 @@ function saludo(){
   const hr = new Date().getHours();
   return hr < 13 ? '¡Buenos días' : hr < 21 ? '¡Buenas tardes' : '¡Buenas noches';
 }
+let evaVista = 99;
 function inicio(){
   calla(); aplicaFondo();
   const faltan = f => f ? Math.ceil((new Date(f+'T09:00:00') - new Date())/864e5) : null;
   const proxF = t => { const fs_ = t.fechas || (t.fecha?[t.fecha]:[]); return fs_.find(f => faltan(f) >= 0) || fs_[fs_.length-1] || null; };
   const orden = TEMAS.map((t,i)=>[t,i]).sort((a,b)=>{ const fa=faltan(proxF(a[0])), fb=faltan(proxF(b[0])); const va = fa===null||fa<0 ? 999 : fa, vb = fb===null||fb<0 ? 999 : fb; return va-vb; });
-  const cards = orden.map(([t,i]) => {
+  const evas = [...new Set(TEMAS.map(t => t.evaluacion || 1))].sort();
+  if (!evas.includes(evaVista)) evaVista = evas[evas.length-1];
+  const cards = orden.filter(([t]) => (t.evaluacion||1) === evaVista).map(([t,i]) => {
     const fd = faltan(proxF(t));
     const cuenta = fd===null ? '' : fd<0 ? '<div class="cuenta-atras pasado">✅ Examen hecho</div>' : fd===0 ? '<div class="cuenta-atras hoy">🔥 ¡El examen es HOY!</div>' : fd===1 ? '<div class="cuenta-atras hoy">⏰ ¡El examen es MAÑANA!</div>' : '<div class="cuenta-atras">⏰ Faltan <b>'+fd+'</b> días</div>';
     const d = st(t).dias, hechos = t.dias.filter((_,k)=>d[k]&&d[k].done).length;
@@ -836,9 +854,11 @@ function inicio(){
     ${nivelHTML()}
     ${(() => { const r = recomendacion(); const px = proximosExamenes().slice(0,3); return `<div class="panel examenes-home"><h3 style="margin:0 0 8px">📅 Próximos exámenes</h3>${px.map(e=>examenHTML(e,false)).join('')}${r?`<button class="big g latido" id="hoytoca" style="width:100%;margin-top:8px">👉 Hoy toca: ${r.t.emoji} ${esc(r.t.asignatura)} · Día ${r.k+1}</button>`:''}<div style="text-align:center;margin-top:8px"><button class="pill" id="vercal" style="display:inline-flex">Ver todos los exámenes</button></div></div>`; })()}
     <div class="acciones"><button class="big" id="rank">🏆 Ranking</button>${botonesPremios()}</div>
-    <div class="grid">${cards}<div class="tcard soon">📚 Aquí aparecerán<br>más exámenes</div></div>`;
+    <div class="tabs" style="margin-top:6px">${evas.map(n=>`<button class="tab ${n===evaVista?'on':''}" data-eva="${n}">📘 ${n}ª Evaluación</button>`).join('')}</div>
+    <div class="grid">${cards}<div class="tcard soon">📚 Los temas nuevos<br>aparecerán aquí</div></div>`;
   app.querySelectorAll('.tcard[data-i]').forEach(b => b.onclick = () => tema(TEMAS[b.dataset.i]));
   app.querySelector('#cambia').onclick = quienJuega;
+  app.querySelectorAll('[data-eva]').forEach(b => b.onclick = () => { evaVista = +b.dataset.eva; inicio(); });
   const edita = () => editaJugador(PF.actual, inicio);
   app.querySelector('#mipj').onclick = edita; app.querySelector('#editpj').onclick = edita;
   app.querySelector('#rank').onclick = () => ranking(inicio);
@@ -889,6 +909,100 @@ function calendario(volver){
     ${proximosExamenes().map((e,i)=>examenHTML(e, i<2)).join('')}`;
   app.querySelector('.back').onclick = volver;
   conectaExamenes();
+}
+
+// ---------- zona de mamás ----------
+const ASIGNATURAS = ['Lengua','Matemáticas','Ciencias Sociales','Ciencias Naturales','Inglés','Otra'];
+let mamasOK = false;
+function zonaMamas(volver){
+  if (!mamasOK){
+    app.innerHTML = `<div class="hud"><button class="back">⬅ Volver</button></div>
+      <div class="card" style="text-align:center;max-width:460px;margin:30px auto"><div style="font-size:3rem">👩‍👧‍👦</div><h2>Zona de mamás</h2>
+      <p class="lx" style="font-size:1.05rem">Escribe la clave para entrar</p>
+      <input id="clave" type="password" class="campo" autocomplete="off" placeholder="Clave">
+      <div style="margin-top:12px"><button class="big g" id="entrar">Entrar</button></div></div>`;
+    app.querySelector('.back').onclick = volver;
+    const entra = () => { const v = app.querySelector('#clave').value.trim().toLowerCase();
+      if (v === String(RC.clave_mamas || 'mision10').toLowerCase()){ mamasOK = true; zonaMamas(volver); }
+      else { const c = app.querySelector('#clave'); c.classList.add('shake','mal-d'); setTimeout(()=>c.classList.remove('shake'),400); } };
+    app.querySelector('#entrar').onclick = entra; app.querySelector('#clave').onkeydown = e => { if (e.key==='Enter') entra(); };
+    return;
+  }
+  app.innerHTML = `<div class="hud"><button class="back">⬅ Volver</button></div>
+    <h1 class="titulo-tema">👩‍👧‍👦 Zona de mamás</h1>
+    ${ONLINE ? '' : '<div class="panel" style="background:#fff3c4"><b>⚠️ Todavía no está conectada la base de datos.</b><br>Hasta entonces, mandad las fotos a Ana por WhatsApp y ella las añade al juego.</div>'}
+    <div class="panel">
+      <h2 style="margin-top:0">📤 Subir materia nueva</h2>
+      <label class="lab">Asignatura</label>
+      <div class="sw" id="asig">${ASIGNATURAS.map(a=>`<button class="chipb" data-v="${a}">${a}</button>`).join('')}</div>
+      <label class="lab">Tema <small>(por ejemplo: "Tema 3 · Los planetas")</small></label>
+      <input id="tema" class="campo izq" maxlength="60" placeholder="Nombre del tema">
+      <div class="dos">
+        <div><label class="lab">Evaluación</label><div class="sw" id="eva">${[1,2,3].map(n=>`<button class="chipb" data-v="${n}">${n}ª</button>`).join('')}</div></div>
+        <div><label class="lab">Fecha del examen</label><input id="fecha" type="date" class="campo izq"></div>
+      </div>
+      <label class="lab">Lo que ha dicho la profe que entra <small>(opcional)</small></label>
+      <textarea id="notas" class="campo izq" rows="4" placeholder="Por ejemplo: saber las partes de la planta, la fotosíntesis..."></textarea>
+      <label class="lab">Fotos del libro, del cuaderno o de la hoja de la profe</label>
+      <label class="subefotos"><input id="fotos" type="file" accept="image/*" multiple hidden><span>📷 Elegir fotos o hacer foto</span></label>
+      <div id="previas" class="previas"></div>
+      <p style="font-size:.85rem;opacity:.75">⚠️ Que no salgan caras de niños en las fotos, solo el libro o el cuaderno.</p>
+      <label class="lab">Tu nombre <small>(opcional)</small></label>
+      <input id="mama" class="campo izq" maxlength="30" placeholder="Mamá de...">
+      <div style="margin-top:14px"><button class="big g" id="enviar" style="width:100%;font-size:1.2rem" ${ONLINE?'':'disabled'}>📤 Enviar materia</button></div>
+      <div id="estado" style="margin-top:10px;font-weight:600"></div>
+    </div>
+    <div class="panel"><h2 style="margin-top:0">📬 Materia enviada</h2><div id="lista">${ONLINE?'⏳ Cargando...':'Aparecerá aquí cuando la base de datos esté conectada.'}</div></div>`;
+  app.querySelector('.back').onclick = volver;
+  const sel = {asig:null, eva:null}; let fotos = [];
+  ['asig','eva'].forEach(k => app.querySelectorAll('#'+k+' button').forEach(b => b.onclick = () => { sel[k] = b.dataset.v; app.querySelectorAll('#'+k+' button').forEach(x=>x.classList.toggle('sel', x===b)); }));
+  app.querySelector('#fotos').onchange = async e => {
+    for (const f of e.target.files) fotos.push(await reduceFoto(f));
+    app.querySelector('#previas').innerHTML = fotos.map((f,i)=>`<div class="previa"><img src="${URL.createObjectURL(f)}"><button data-q="${i}">✖</button></div>`).join('');
+    app.querySelectorAll('#previas [data-q]').forEach(b => b.onclick = () => { fotos.splice(+b.dataset.q,1); b.parentElement.remove(); });
+  };
+  app.querySelector('#enviar').onclick = async () => {
+    const tema_ = app.querySelector('#tema').value.trim(), est = app.querySelector('#estado');
+    if (!sel.asig || !tema_ || !sel.eva || !fotos.length){ est.innerHTML = '⚠️ Falta: ' + [!sel.asig&&'asignatura', !tema_&&'tema', !sel.eva&&'evaluación', !fotos.length&&'fotos'].filter(Boolean).join(', '); return; }
+    const btn = app.querySelector('#enviar'); btn.disabled = true;
+    try {
+      const carpeta = new Date().toISOString().slice(0,10)+'_'+nuevoId().slice(0,8), rutas = [];
+      for (let i=0;i<fotos.length;i++){
+        est.textContent = '⏳ Subiendo foto '+(i+1)+' de '+fotos.length+'...';
+        const ruta = carpeta+'/'+(i+1)+'.jpg';
+        const r = await fetch(RC.url.replace(/\/$/,'')+'/storage/v1/object/materia/'+ruta, {method:'POST', headers:{apikey:RC.key, Authorization:'Bearer '+RC.key, 'Content-Type':'image/jpeg'}, body:fotos[i]});
+        if (!r.ok) throw new Error('foto '+(i+1));
+        rutas.push(ruta);
+      }
+      const fila = {asignatura:sel.asig, tema:tema_, evaluacion:+sel.eva, fecha_examen:app.querySelector('#fecha').value||null, notas:app.querySelector('#notas').value.trim()||null, mama:app.querySelector('#mama').value.trim()||null, fotos:rutas, estado:'pendiente'};
+      const r = await fetch(RC.url.replace(/\/$/,'')+'/rest/v1/materia', {method:'POST', headers:{...cab(), Prefer:'return=minimal'}, body:JSON.stringify(fila)});
+      if (!r.ok) throw new Error('datos');
+      est.innerHTML = '✅ ¡Enviado! Cuando esté listo aparecerá en el juego como tema nuevo.'; confeti(30);
+      fotos = []; app.querySelector('#previas').innerHTML = ''; app.querySelector('#tema').value = ''; app.querySelector('#notas').value = '';
+      cargaLista();
+    } catch(e){ est.innerHTML = '❌ No se ha podido enviar ('+e.message+'). Comprueba la conexión e inténtalo otra vez.'; }
+    btn.disabled = false;
+  };
+  const cargaLista = async () => {
+    if (!ONLINE) return;
+    const box = app.querySelector('#lista');
+    try {
+      const r = await fetch(RC.url.replace(/\/$/,'')+'/rest/v1/materia?select=asignatura,tema,evaluacion,fecha_examen,mama,estado,creado,fotos&order=creado.desc&limit=50', {headers:cab()});
+      const l = await r.json();
+      box.innerHTML = l.length ? l.map(m => `<div class="envio"><b>${esc(m.asignatura)} · ${esc(m.tema)}</b> <span class="est ${m.estado}">${m.estado==='listo'?'✅ Ya está en el juego':'⏳ Pendiente'}</span><br><small>${m.evaluacion}ª evaluación${m.fecha_examen?' · examen el '+m.fecha_examen.split('-').reverse().join('/'):''} · ${(m.fotos||[]).length} fotos${m.mama?' · '+esc(m.mama):''}</small></div>`).join('') : 'Todavía no se ha enviado nada.';
+    } catch(e){ box.textContent = 'No se ha podido cargar la lista.'; }
+  };
+  cargaLista();
+}
+// reduce la foto para que pese poco (máx. 1600 px)
+function reduceFoto(file){
+  return new Promise(res => {
+    const img = new Image(); img.onload = () => {
+      const k = Math.min(1, 1600/Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width*k); c.height = Math.round(img.height*k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => res(b || file), 'image/jpeg', .82);
+    }; img.onerror = () => res(file); img.src = URL.createObjectURL(file);
+  });
 }
 
 // ---------- ¿quién juega? ----------
@@ -948,7 +1062,8 @@ function quienJuega(){
     <div class="jugadores">${cards}<button class="jug nuevo" id="nuevo"><div class="jav" style="font-size:3.4rem;display:grid;place-items:center">➕</div><b>Nuevo jugador</b><small>¡Únete al juego!</small></button></div>
     ${filas.length ? `<div style="text-align:right;margin:-6px 0 12px"><button class="pill" id="editar" style="display:inline-flex">✏️ Editar o borrar jugadores</button></div>` : ''}
     <div class="panel"><h2 style="text-align:center;margin-bottom:10px">🏆 Así van todos</h2><div id="rkbox"></div>
-      <div style="text-align:center;margin-top:8px"><button class="big w" id="vertodo">Ver ranking completo</button></div></div>`;
+      <div style="text-align:center;margin-top:8px"><button class="big w" id="vertodo">Ver ranking completo</button></div></div>
+    <div style="text-align:center;margin:18px 0"><button class="pill" id="mamas" style="display:inline-flex;font-size:1rem">👩‍👧‍👦 Zona de mamás</button></div>`;
   app.querySelectorAll('.jbtn').forEach(b => b.onclick = () => { cargaPerfil(b.dataset.id); aplicaFondo(); speak('¡Hola, '+NOMBRE+'!'); inicio(); });
   app.querySelector('#nuevo').onclick = () => editaPersonaje({nuevo:true, volver:quienJuega, alTerminar:(cfg,n,gc) => { const id = nuevoId(); PF.lista.push({id, nombre:n}); cargaPerfil(id); S._personaje = cfg; P().color = gc||'azul'; save(); sync(); aplicaFondo(); confeti(50); fanfarria(); speak('¡Bienvenido, '+n+'!'); inicio(); }});
   const ed = app.querySelector('#editar'); if (ed) ed.onclick = () => app.querySelector('.jugadores').classList.toggle('editando');
@@ -959,6 +1074,7 @@ function quienJuega(){
     PF.lista = PF.lista.filter(x=>x.id!==j.id); if (PF.actual===j.id) PF.actual=null; localStorage.removeItem('estudia-p-'+j.id); guardaPF(); quienJuega();
   });
   app.querySelector('#vertodo').onclick = () => ranking(quienJuega);
+  app.querySelector('#mamas').onclick = () => zonaMamas(quienJuega);
   pintaRanking(app.querySelector('#rkbox'), null, 5);
 }
 function nuevoJugador(){

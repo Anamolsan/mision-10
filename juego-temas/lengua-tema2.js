@@ -23,6 +23,7 @@ TEMAS.push({
   id: 'lengua-t2',
   asignatura: 'Lengua',
   titulo: 'Tema 2 · Sílabas y palabras',
+  evaluacion: 1,
   emoji: '📖',
   color: '#d6457a',
   examen: 'jueves 3 de diciembre',

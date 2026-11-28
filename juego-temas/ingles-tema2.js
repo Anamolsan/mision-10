@@ -30,6 +30,7 @@ TEMAS.push({
   id: 'ingles-t2',
   asignatura: 'Inglés',
   titulo: 'Unit 2 · Body parts',
+  evaluacion: 1,
   emoji: '💂',
   color: '#3f51b5',
   examen: 'Mini-test todos los lunes',

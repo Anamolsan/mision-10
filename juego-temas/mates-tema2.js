@@ -84,6 +84,7 @@ TEMAS.push({
   id: 'mates-t2',
   asignatura: 'Matemáticas',
   titulo: 'Tema 2 · Números y cálculo',
+  evaluacion: 1,
   emoji: '🧮',
   color: '#e8742a',
   examen: 'Problemas 3 dic · Cálculo 9 dic · Números y geometría 10 dic',

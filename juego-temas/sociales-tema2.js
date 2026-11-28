@@ -6,6 +6,7 @@ TEMAS.push({
   id: 'sociales-t2',
   asignatura: 'Ciencias Sociales',
   titulo: 'Tema 2 · El agua',
+  evaluacion: 1,
   emoji: '💧',
   color: '#2f8fd8',
   examen: '3ºA: viernes 4 dic · 3ºB: jueves 3 dic',
