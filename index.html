@@ -416,7 +416,8 @@ function estrellasDe(datos){ return TEMAS.reduce((n,t)=>{ const d=(datos[t.id]||
 // ---------- ranking online (Supabase) ----------
 const RC = window.RANKING || {};
 const ONLINE = !!(RC.url && RC.key);
-const cab = () => ({apikey:RC.key, Authorization:'Bearer '+RC.key, 'Content-Type':'application/json'});
+const authH = () => /^sb_/.test(RC.key||'') ? {apikey:RC.key} : {apikey:RC.key, Authorization:'Bearer '+RC.key};
+const cab = () => Object.assign(authH(), {'Content-Type':'application/json'});
 let syncT;
 function programaSync(){ if (!ONLINE || !PF.actual) return; clearTimeout(syncT); syncT = setTimeout(sync, 2000); }
 async function sync(){
@@ -970,7 +971,7 @@ function zonaMamas(volver){
       for (let i=0;i<fotos.length;i++){
         est.textContent = '⏳ Subiendo foto '+(i+1)+' de '+fotos.length+'...';
         const ruta = carpeta+'/'+(i+1)+'.jpg';
-        const r = await fetch(RC.url.replace(/\/$/,'')+'/storage/v1/object/materia/'+ruta, {method:'POST', headers:{apikey:RC.key, Authorization:'Bearer '+RC.key, 'Content-Type':'image/jpeg'}, body:fotos[i]});
+        const r = await fetch(RC.url.replace(/\/$/,'')+'/storage/v1/object/materia/'+ruta, {method:'POST', headers:Object.assign(authH(), {'Content-Type':'image/jpeg'}), body:fotos[i]});
         if (!r.ok) throw new Error('foto '+(i+1));
         rutas.push(ruta);
       }
