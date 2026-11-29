@@ -1447,12 +1447,19 @@ async function filaInternet(filtro){
 }
 // si en internet hay una partida más nueva de este jugador, la trae
 async function traePartida(id){
-  if (!ONLINE) return;
+  if (!ONLINE) return false;
   try { const [f] = await filaInternet('id=eq.'+encodeURIComponent(id));
-    if (!f || !f.datos) return;
+    if (!f || !f.datos) return false;
     const local = leePerfil(id);
-    if ((f.datos._ultima||0) > (local._ultima||0)){ localStorage.setItem('estudia-p-'+id, JSON.stringify(f.datos)); const j = PF.lista.find(x=>x.id===id); if (j && f.nombre) j.nombre = f.nombre; guardaPF(); }
+    if ((f.datos._ultima||0) > (local._ultima||0)){ localStorage.setItem('estudia-p-'+id, JSON.stringify(f.datos)); const j = PF.lista.find(x=>x.id===id); if (j && f.nombre) j.nombre = f.nombre; guardaPF(); if (PF.actual === id) S = f.datos; return true; }
   } catch(e){}
+  return false;
+}
+// trae a la vez los cambios de todos los jugadores de este aparato (personaje, puntos...)
+async function refrescaJugadores(){
+  if (!ONLINE || !PF.lista.length) return false;
+  const r = await Promise.all(PF.lista.map(j => traePartida(j.id)));
+  return r.some(Boolean);
 }
 function miCodigo(volver){
   sync();
@@ -1840,6 +1847,8 @@ function quienJuega(){
   app.querySelector('#gmamas').onclick = () => guiaMamas(quienJuega);
   app.querySelector('#voz').onclick = () => eligeVoz(quienJuega);
   pintaRanking(app.querySelector('#rkbox'), null, 5);
+  // si en otro aparato han cambiado algo, se vuelve a pintar con lo nuevo
+  refrescaJugadores().then(cambia => { if (cambia && app.querySelector('#nuevo')) quienJuega(); });
 }
 function nuevoJugador(){
   let color = 'azul';
@@ -2406,6 +2415,12 @@ const TIPOS = {
   }
 };
 
+// al volver a la app (por ejemplo, después de jugar en la tablet), trae lo nuevo
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !ONLINE) return;
+  if (app.querySelector('#nuevo')){ if (await refrescaJugadores() && app.querySelector('#nuevo')) quienJuega(); }
+  else if (PF.actual && app.querySelector('#codigob')){ if (await traePartida(PF.actual) && app.querySelector('#codigob')){ aplicaFondo(); inicio(); } }
+});
 // enlace directo para instalar: .../mision-10/#instalar
 if (location.hash === '#instalar') instalarApp(() => { history.replaceState(null, '', location.pathname); quienJuega(); }); else quienJuega();
 })();
