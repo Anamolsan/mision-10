@@ -541,11 +541,12 @@ async function sync(){
   if (!ONLINE || !PF.actual) return;
   const p = S._premios || {};
   const fila = {id:PF.actual, nombre:NOMBRE, puntos:puntosDe(S), estrellas:estrellasDe(S), dias:diasDe(S), color:p.color||'azul', acc:p.acc||'nada', mascota:p.mascota||'nada', personaje:S._personaje||null,
-    temas:Object.fromEntries(TEMAS.map(t=>[t.id, puntosDe(S,t.id)])), actualizado:new Date().toISOString()};
-  try { await fetch(RC.url.replace(/\/$/,'')+'/rest/v1/jugadores', {method:'POST', headers:{...cab(), Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(fila)}); } catch(e){}
+    temas:Object.fromEntries(TEMAS.map(t=>[t.id, puntosDe(S,t.id)])), actualizado:new Date().toISOString(), datos:S};
+  const sube = f => fetch(RC.url.replace(/\/$/,'')+'/rest/v1/jugadores', {method:'POST', headers:{...cab(), Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(f)});
+  try { const r = await sube(fila); if (!r.ok && r.status === 400){ delete fila.datos; await sube(fila); } } catch(e){} // (si aún no existe la columna "datos", sube solo el ranking)
 }
 async function leeRanking(){
-  const r = await fetch(RC.url.replace(/\/$/,'')+'/rest/v1/jugadores?select=*&order=puntos.desc&limit=200', {headers:cab()});
+  const r = await fetch(RC.url.replace(/\/$/,'')+'/rest/v1/jugadores?select=id,nombre,puntos,estrellas,dias,color,acc,mascota,personaje,temas,actualizado&order=puntos.desc&limit=200', {headers:cab()});
   if (!r.ok) throw new Error('ranking');
   return r.json();
 }
@@ -1407,6 +1408,59 @@ function papel(t, volver){
   app.querySelectorAll('[data-parte]').forEach(b => b.onclick = () => hojaPapel(t, {parte:+b.dataset.parte, sol}, aqui));
 }
 
+
+// ---------- el mismo jugador en varios aparatos ----------
+const codigoDe = id => String(id).replace(/-/g,'').slice(0,6).toUpperCase();
+async function filaInternet(filtro){
+  const r = await fetch(RC.url.replace(/\/$/,'')+'/rest/v1/jugadores?select=id,nombre,datos,actualizado&'+filtro, {headers:cab()});
+  if (!r.ok) throw new Error('red'); return r.json();
+}
+// si en internet hay una partida más nueva de este jugador, la trae
+async function traePartida(id){
+  if (!ONLINE) return;
+  try { const [f] = await filaInternet('id=eq.'+encodeURIComponent(id));
+    if (!f || !f.datos) return;
+    const local = leePerfil(id);
+    if ((f.datos._ultima||0) > (local._ultima||0)){ localStorage.setItem('estudia-p-'+id, JSON.stringify(f.datos)); const j = PF.lista.find(x=>x.id===id); if (j && f.nombre) j.nombre = f.nombre; guardaPF(); }
+  } catch(e){}
+}
+function miCodigo(volver){
+  sync();
+  const cod = codigoDe(PF.actual);
+  app.innerHTML = `<div class="hud"><button class="back">⬅ Volver</button></div>
+    <h1 class="titulo-tema">🔗 Jugar en otro aparato</h1>
+    <div class="card" style="text-align:center"><p class="lx" style="margin-top:0">Tu código secreto es:</p>
+      <div style="font-size:3rem;font-weight:700;letter-spacing:.25em;background:#fff7d6;border:4px solid var(--sol);border-radius:20px;padding:10px;margin:0 auto 14px;max-width:340px">${cod}</div>
+      <p class="lx" style="font-size:1.1rem">En el otro móvil, tablet u ordenador:<br>1️⃣ Abre Misión 10<br>2️⃣ Pulsa <b>🔗 Ya tengo jugador en otro aparato</b><br>3️⃣ Escribe este código</p>
+      <p style="opacity:.75">Tus puntos, partes, pegatinas y personaje serán los mismos en todos los aparatos. ¡No le digas el código a nadie más! 🤫</p>
+      ${ONLINE ? '' : '<p style="color:#c0392b;font-weight:700">⚠️ Ahora mismo no hay conexión con internet.</p>'}</div>`;
+  app.querySelector('.back').onclick = volver;
+}
+function entrarConCodigo(volver){
+  app.innerHTML = `<div class="hud"><button class="back">⬅ Volver</button></div>
+    <div class="card" style="text-align:center;max-width:480px;margin:20px auto"><h2>🔗 Ya tengo jugador</h2>
+      <p class="lx" style="font-size:1.1rem">En el aparato donde ya juegas, entra con tu jugador y pulsa <b>🔗 Jugar en otro aparato</b>. Te saldrá un código de 6 letras y números.</p>
+      <input id="cod" class="campo" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:.2em;font-size:2rem">
+      <div style="margin-top:12px"><button class="big g" id="ok">Entrar ➜</button></div><div id="msg" style="margin-top:10px;font-weight:600"></div></div>`;
+  app.querySelector('.back').onclick = volver;
+  const inp = app.querySelector('#cod'), msg = app.querySelector('#msg'); setTimeout(()=>inp.focus(),100);
+  const entra = async () => {
+    const c = inp.value.trim().toLowerCase().replace(/[^0-9a-z]/g,'');
+    if (c.length < 6){ inp.classList.add('shake'); setTimeout(()=>inp.classList.remove('shake'),400); return; }
+    if (!ONLINE){ msg.textContent = '⚠️ No hay conexión con internet.'; return; }
+    msg.textContent = '⏳ Buscando...';
+    try {
+      const filas = (await filaInternet('id=like.'+c+'*')).filter(f => codigoDe(f.id) === c.toUpperCase());
+      if (!filas.length || !filas[0].datos){ msg.innerHTML = '❌ No encuentro ese código. Revísalo (o juega una pregunta en el otro aparato y vuelve a probar).'; return; }
+      const f = filas[0];
+      if (!PF.lista.some(x=>x.id===f.id)) PF.lista.push({id:f.id, nombre:f.nombre});
+      localStorage.setItem('estudia-p-'+f.id, JSON.stringify(f.datos)); guardaPF();
+      cargaPerfil(f.id); aplicaFondo(); confeti(40); fanfarria(); speak('¡Hola otra vez, '+NOMBRE+'!'); inicio();
+    } catch(e){ msg.textContent = '⚠️ No se ha podido conectar. Inténtalo otra vez.'; }
+  };
+  app.querySelector('#ok').onclick = entra; inp.onkeydown = e => { if (e.key==='Enter') entra(); };
+}
+
 // ---------- instalar como app ----------
 let avisoInstalar = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); avisoInstalar = e; const b = document.getElementById('instalar-ya'); if (b) b.style.display = ''; });
@@ -1456,7 +1510,7 @@ function inicio(){
   }).join('');
   const frases = ['¿Qué examen estudiamos hoy?','¡Hoy vamos a aprender un montón!','¿Preparado para ganar puntos?','¡Juntos vamos a sacar un 10!'];
   app.innerHTML = hud(`<button class="avbtn" id="mipj" title="Mi personaje">${miPJ()}</button><div class="logo mini">MISIÓN <span>10</span></div><button class="pill" id="cambia">👤 ${esc(NOMBRE)} · cambiar</button>`) + `
-    <div class="hero"><div class="av">${miPJ({bob:true})}</div><div style="flex:1"><h1>${saludo()}, ${esc(NOMBRE)}!</h1><div class="hero2"><div class="av-mini">${gotita('feliz')}</div><div class="bocadillo">Soy <b>Gotita</b>. ${pick(frases)}</div></div><button class="pill" id="editpj" style="margin-top:8px;display:inline-flex">✏️ Cambiar mi personaje</button> <button class="pill" id="ayuda" style="margin-top:8px;display:inline-flex">❓ Cómo se juega</button> <button class="pill" id="vozb" style="margin-top:8px;display:inline-flex">🔊 Voz</button></div></div>
+    <div class="hero"><div class="av">${miPJ({bob:true})}</div><div style="flex:1"><h1>${saludo()}, ${esc(NOMBRE)}!</h1><div class="hero2"><div class="av-mini">${gotita('feliz')}</div><div class="bocadillo">Soy <b>Gotita</b>. ${pick(frases)}</div></div><button class="pill" id="editpj" style="margin-top:8px;display:inline-flex">✏️ Cambiar mi personaje</button> <button class="pill" id="ayuda" style="margin-top:8px;display:inline-flex">❓ Cómo se juega</button> <button class="pill" id="vozb" style="margin-top:8px;display:inline-flex">🔊 Voz</button><button class="pill" id="codigob" style="margin-top:8px;display:inline-flex">🔗 Jugar en otro aparato</button></div></div>
     ${nivelHTML()}
     ${(() => { const r = recomendacion(); const px = proximosExamenes().slice(0,3); return `<div class="panel examenes-home"><h3 style="margin:0 0 8px">📅 Próximos exámenes</h3>${px.map(e=>examenHTML(e,false)).join('')}${r?`<button class="big g latido" id="hoytoca" style="width:100%;margin-top:8px">👉 Te recomiendo: ${r.t.emoji} ${esc(r.t.asignatura)} · Parte ${r.k+1}</button>`:''}<div style="text-align:center;margin-top:8px"><button class="pill" id="vercal" style="display:inline-flex">Ver todos los exámenes</button></div></div>`; })()}
     <div class="acciones"><button class="big" id="rank">🏆 Ranking</button>${botonesPremios()}</div>
@@ -1470,6 +1524,7 @@ function inicio(){
   app.querySelector('#mipj').onclick = edita; app.querySelector('#editpj').onclick = edita;
   app.querySelector('#ayuda').onclick = () => guiaNinos(inicio);
   app.querySelector('#vozb').onclick = () => eligeVoz(inicio);
+  app.querySelector('#codigob').onclick = () => miCodigo(inicio);
   app.querySelector('#rank').onclick = () => ranking(inicio);
   app.querySelector('#vercal').onclick = () => calendario(inicio);
   const ht = app.querySelector('#hoytoca'); if (ht) ht.onclick = () => { const r = recomendacion(); empiezaDia(r.t, r.k); };
@@ -1730,11 +1785,13 @@ function quienJuega(){
     <div class="logo">MISIÓN <span>10</span><small>⭐ ¡A POR EL 10! ⭐</small></div>
     <div class="hero" style="justify-content:center;text-align:left"><div class="av">${gotita('feliz2',{bob:true,color:'azul',acc:'nada'})}</div><div><h1>¿Quién juega hoy?</h1><div class="bocadillo">¡Toca tu nombre para empezar!</div></div></div>
     <div class="jugadores">${cards}<button class="jug nuevo" id="nuevo"><div class="jav" style="font-size:3.4rem;display:grid;place-items:center">➕</div><b>Nuevo jugador</b><small>¡Únete al juego!</small></button></div>
+    <div style="text-align:center;margin:-4px 0 14px"><button class="big l" id="otroap">🔗 Ya tengo jugador en otro aparato</button></div>
     ${filas.length ? `<div style="text-align:right;margin:-6px 0 12px"><button class="pill" id="editar" style="display:inline-flex">✏️ Editar jugadores</button></div>` : ''}
     <div class="panel"><h2 style="text-align:center;margin-bottom:10px">🏆 Así van todos</h2><div id="rkbox"></div>
       <div style="text-align:center;margin-top:8px"><button class="big w" id="vertodo">Ver ranking completo</button></div></div>
     <div class="guias-btn">${esApp() ? '' : '<button class="big g" id="instalar">📲 Instalar la app</button>'}<button class="big y" id="gninos">📖 ¿Cómo se juega?</button><button class="pill" id="gmamas" style="display:inline-flex;font-size:1rem">👩 Guía para mamás y papás</button><button class="pill" id="voz" style="display:inline-flex;font-size:1rem">🔊 Voz de Gotita</button><button class="pill" id="mamas" style="display:inline-flex;font-size:1rem">👩‍👧‍👦 Zona de mamás y papás</button></div>`;
-  app.querySelectorAll('.jbtn').forEach(b => b.onclick = () => { cargaPerfil(b.dataset.id); aplicaFondo(); speak('¡Hola, '+NOMBRE+'!'); inicio(); });
+  app.querySelectorAll('.jbtn').forEach(b => b.onclick = async () => { b.style.opacity = '.6'; await traePartida(b.dataset.id); cargaPerfil(b.dataset.id); aplicaFondo(); speak('¡Hola, '+NOMBRE+'!'); inicio(); });
+  app.querySelector('#otroap').onclick = () => entrarConCodigo(quienJuega);
   app.querySelector('#nuevo').onclick = () => editaPersonaje({nuevo:true, volver:quienJuega, alTerminar:(cfg,n,gc) => { const id = nuevoId(); PF.lista.push({id, nombre:n}); cargaPerfil(id); S._personaje = cfg; P().color = gc||'azul'; save(); sync(); aplicaFondo(); confeti(50); fanfarria(); speak('¡Bienvenido, '+n+'!'); inicio(); }});
   const ed = app.querySelector('#editar'); if (ed) ed.onclick = () => app.querySelector('.jugadores').classList.toggle('editando');
   app.querySelectorAll('[data-edita]').forEach(b => b.onclick = () => editaJugador(b.dataset.edita, quienJuega));
