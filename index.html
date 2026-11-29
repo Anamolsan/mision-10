@@ -185,9 +185,16 @@ details.parents li{margin:6px 0}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#fff;border:4px solid var(--sol);border-radius:22px;padding:12px 20px;font-size:1.2rem;text-align:center;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:toast 2.8s ease forwards;max-width:92vw}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-30px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-20px)}}
 /* cofre, álbum, tienda */
-.cofre{font-size:7rem;background:none;display:block;margin:10px auto;animation:wob 1s ease-in-out infinite}
+.cofre{width:170px;background:none;display:block;margin:10px auto;animation:wob 1s ease-in-out infinite;padding:0}
+.cofre svg{width:100%;display:block}
+.pegsvg{width:100%;max-width:90px;display:block;margin:0 auto 4px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.12))}
+.pegsvg.sombra g{filter:brightness(0);opacity:.18}
+.cofre.peg .pegsvg{max-width:170px}
+.tcard .band .em svg{display:block}
+.nodo .c .num{font-size:2.8rem;font-weight:700;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.card .emc svg{width:66px;height:auto}
 .cofre.abre{animation:abre .9s ease-in forwards}
-.cofre.peg{animation:estrella .6s cubic-bezier(.2,1.6,.4,1);font-size:8rem}
+.cofre.peg{animation:estrella .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes wob{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 @keyframes abre{30%{transform:scale(1.2) rotate(-12deg)}60%{transform:scale(1.3) rotate(12deg)}100%{transform:scale(0);opacity:0}}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
@@ -1014,7 +1021,7 @@ function aplicaFondo(){
 }
 
 // ---------- niveles, cofres y pegatinas ----------
-const PEGATINAS = [['🐬','Delfín saltarín'],['🐙','Pulpo Pulpín'],['🦈','Tiburón valiente'],['🐢','Tortuga sabia'],['🦀','Cangrejo bailón'],['🐳','Ballena gigante'],['🦦','Nutria del río'],['🐠','Pez payaso'],['🦑','Calamar ninja'],['🐧','Pingüino del Polo'],['🦢','Cisne elegante'],['🦭','Foca juguetona'],['🐸','Rana saltarina'],['🦆','Pato nadador'],['🐊','Cocodrilo sonriente'],['🦩','Flamenco rosa'],['🚤','Lancha rápida'],['⚓','Ancla pirata'],['🏴‍☠️','Bandera pirata'],['🏄','Surfista'],['🛶','Piragüista'],['🌋','Volcán'],['🏔️','Montaña nevada'],['🌈','Arcoíris'],['⛈️','Tormenta'],['🦖','Dinosaurio'],['🐉','Dragón de agua'],['🚀','Cohete'],['👾','Marcianito'],['🤖','Robot'],['🦄','Unicornio'],['💎','Diamante'],['👑','Corona'],['🏆','Copa de campeón'],['⚽','Balón de oro'],['🎮','Videoconsola'],['🧜‍♂️','Tritón'],['🔱','Tridente de Neptuno'],['🦞','Langosta forzuda'],['🐡','Pez globo']];
+const PEGATINAS = [['🐬','Delfín saltarín'],['🐙','Pulpo Pulpín'],['🦈','Tiburón valiente'],['🐢','Tortuga sabia'],['🦀','Cangrejo bailón'],['🐳','Ballena gigante'],['🦦','Nutria del río'],['🐠','Pez payaso'],['🦑','Calamar ninja'],['🐧','Pingüino del Polo'],['🦢','Cisne elegante'],['🦭','Foca juguetona'],['🐸','Rana saltarina'],['🦆','Pato nadador'],['🐊','Cocodrilo sonriente'],['🦩','Flamenco rosa'],['🚤','Lancha rápida'],['⚓','Ancla pirata'],['🏴‍☠️','Bandera pirata'],['🏄','Tabla de surf'],['🛶','Piragua'],['🌋','Volcán'],['🏔️','Montaña nevada'],['🌈','Arcoíris'],['⛈️','Tormenta'],['🦖','Dinosaurio'],['🐉','Dragón de agua'],['🚀','Cohete'],['👾','Marcianito'],['🤖','Robot'],['🦄','Unicornio'],['💎','Diamante'],['👑','Corona'],['🏆','Copa de campeón'],['⚽','Balón de oro'],['🎮','Videoconsola'],['🧜‍♂️','Tritón'],['🔱','Tridente de Neptuno'],['🦞','Langosta forzuda'],['🐡','Pez globo']];
 const NIVELES = [[0,'Gotita','💧'],[300,'Charco','💦'],[800,'Arroyo','🌿'],[1500,'Río','🏞️'],[2500,'Lago','🏝️'],[4000,'Mar','🌊'],[6000,'Océano','🐋'],[9000,'Leyenda','👑']];
 const PUNTOS_COFRE = 150;
 function diasHechos(){ return TEMAS.reduce((n,t)=>n+t.dias.filter((_,k)=>st(t).dias[k]&&st(t).dias[k].done).length,0); }
@@ -1037,9 +1044,113 @@ function botonesPremios(){
     <button class="big l" data-tienda>🛍️ Tienda de Gotita</button>
     <button class="big w" data-album>📒 Pegatinas (${p.peg.length}/${PEGATINAS.length})</button>`;
 }
+// ---------- pegatinas dibujadas (viewBox -50 -50 100 100) ----------
+const _o = (x, y, r=4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#1d3346"/><circle cx="${x+r*.35}" cy="${y-r*.35}" r="${r*.38}" fill="#fff"/>`;
+const _sonr = (x, y, w=8, col='#1d3346') => `<path d="M${x-w},${y} Q${x},${y+w*.8} ${x+w},${y}" stroke="${col}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const _mof = (x, y) => `<circle cx="${x}" cy="${y}" r="4" fill="#ff9db0" opacity=".7"/>`;
+const PEG_DIB = [
+  // 0 delfín
+  `<path d="M-38,10 C-30,-22 10,-30 34,-12 C40,-8 44,-2 44,4 C36,2 30,4 26,8 C10,20 -20,22 -38,10Z" fill="#49b6ff"/><path d="M-6,-24 L4,-40 L10,-20Z" fill="#2f8fd8"/><path d="M-38,10 L-48,-2 L-46,18Z" fill="#2f8fd8"/><path d="M-26,12 C-10,18 14,16 26,8 C14,22 -12,24 -26,12Z" fill="#dff3ff"/>${_o(26,-6,3.5)}${_sonr(36,6,4)}`,
+  // 1 pulpo
+  `${[-30,-18,-6,6,18,30].map((x,i)=>`<path d="M${x*.7},8 Q${x},30 ${x*1.1+ (i%2?6:-6)},40" stroke="#a98bff" stroke-width="9" fill="none" stroke-linecap="round"/>`).join('')}<ellipse cx="0" cy="-10" rx="30" ry="28" fill="#a98bff"/>${_o(-10,-10,5)}${_o(10,-10,5)}${_sonr(0,4,7)}${_mof(-20,0)}${_mof(20,0)}`,
+  // 2 tiburón
+  `<path d="M-44,8 C-30,-20 20,-24 44,0 C20,18 -20,20 -44,8Z" fill="#90a4ae"/><path d="M-6,-16 L4,-40 L14,-14Z" fill="#78909c"/><path d="M-44,8 L-50,-12 L-36,0Z M-44,8 L-50,24 L-36,12Z" fill="#78909c"/><path d="M-30,10 C-10,18 20,14 40,2 C20,20 -10,22 -30,10Z" fill="#eceff1"/>${_o(24,-4,3.5)}<path d="M22,8 L26,12 L30,8 L34,12 L38,6" stroke="#1d3346" stroke-width="2" fill="#fff"/>`,
+  // 3 tortuga
+  `<ellipse cx="-24" cy="20" rx="8" ry="6" fill="#5fd47a"/><ellipse cx="20" cy="20" rx="8" ry="6" fill="#5fd47a"/><circle cx="34" cy="-2" r="12" fill="#5fd47a"/>${_o(38,-5,3)}${_sonr(38,3,4)}<path d="M-38,12 C-38,-30 28,-30 28,12Z" fill="#2fb36d"/><path d="M-26,-6 L-10,-16 L6,-6 L-10,4Z M-30,10 L-26,-6 M6,-6 L18,6" stroke="#a8e6b8" stroke-width="3" fill="none"/>`,
+  // 4 cangrejo
+  `<path d="M-30,-2 L-40,-26 M30,-2 L40,-26" stroke="#e5534b" stroke-width="6"/><circle cx="-40" cy="-30" r="10" fill="#e5534b"/><circle cx="40" cy="-30" r="10" fill="#e5534b"/><path d="M-46,-36 L-36,-30 M46,-36 L36,-30" stroke="#fff" stroke-width="3"/>${[-1,1].map(s=>[10,18,26].map(y=>`<path d="M${s*24},${y-6} L${s*42},${y+4}" stroke="#c9433c" stroke-width="5" stroke-linecap="round"/>`).join('')).join('')}<ellipse cx="0" cy="8" rx="30" ry="22" fill="#ff6b5b"/><path d="M-8,-12 L-8,-24 M8,-12 L8,-24" stroke="#c9433c" stroke-width="3"/>${_o(-8,-26,4)}${_o(8,-26,4)}${_sonr(0,10,8)}`,
+  // 5 ballena
+  `<path d="M-42,6 C-42,-26 30,-30 36,4 C38,22 -20,28 -42,6Z" fill="#2f6fd8"/><path d="M36,4 C42,-4 48,-14 48,-20 C40,-14 36,-12 34,-6Z M36,4 C44,6 50,10 50,16 C42,14 38,12 34,10Z" fill="#2f6fd8"/><path d="M-38,10 C-20,24 20,22 34,8 C20,26 -20,28 -38,10Z" fill="#bfe3ff"/>${_o(-22,-2,4)}${_sonr(-30,10,5)}<path d="M-6,-24 Q-10,-38 -18,-42 M-6,-24 Q-2,-40 6,-44 M-6,-24 L-6,-44" stroke="#49b6ff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+  // 6 nutria
+  `<ellipse cx="0" cy="18" rx="26" ry="24" fill="#8d5a34"/><ellipse cx="0" cy="22" rx="16" ry="16" fill="#d9b08c"/><circle cx="0" cy="-16" r="24" fill="#8d5a34"/><circle cx="-20" cy="-34" r="6" fill="#8d5a34"/><circle cx="20" cy="-34" r="6" fill="#8d5a34"/><ellipse cx="0" cy="-8" rx="13" ry="10" fill="#d9b08c"/>${_o(-9,-20,3.8)}${_o(9,-20,3.8)}<ellipse cx="0" cy="-12" rx="4" ry="3" fill="#3a2418"/>${_sonr(0,-6,5)}<circle cx="0" cy="14" r="7" fill="#90a4ae"/>`,
+  // 7 pez payaso
+  `<path d="M-30,0 C-20,-26 22,-26 32,0 C22,26 -20,26 -30,0Z" fill="#ff8a1c"/><path d="M-30,0 L-46,-16 L-46,16Z" fill="#ff8a1c" stroke="#1d3346" stroke-width="2"/><path d="M-8,-20 Q-2,0 -8,20 M12,-18 Q18,0 12,18" stroke="#fff" stroke-width="7" fill="none"/><path d="M-8,-20 Q-2,0 -8,20 M12,-18 Q18,0 12,18" stroke="#1d3346" stroke-width="1.5" fill="none" opacity=".4"/>${_o(22,-4,4)}${_sonr(26,6,3)}`,
+  // 8 calamar ninja
+  `${[-14,-6,2,10].map(x=>`<path d="M${x},16 Q${x-4},32 ${x+2},44" stroke="#ff8fc7" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}<path d="M-20,20 C-24,-10 -10,-44 0,-46 C10,-44 24,-10 20,20Z" fill="#ff8fc7"/><path d="M-21,-2 L21,-2 L21,10 L-21,10Z" fill="#2b2b2b"/><path d="M21,2 L34,-6 M21,6 L36,8" stroke="#e5534b" stroke-width="4" stroke-linecap="round"/><circle cx="-8" cy="4" r="3" fill="#fff"/><circle cx="8" cy="4" r="3" fill="#fff"/>`,
+  // 9 pingüino
+  `<ellipse cx="0" cy="6" rx="26" ry="36" fill="#2b2b2b"/><ellipse cx="0" cy="12" rx="17" ry="27" fill="#fff"/><circle cx="0" cy="-18" r="18" fill="#2b2b2b"/><ellipse cx="0" cy="-14" rx="12" ry="10" fill="#fff"/>${_o(-6,-18,3.4)}${_o(6,-18,3.4)}<path d="M-6,-10 L6,-10 L0,-2Z" fill="#ff9f1c"/><ellipse cx="-12" cy="42" rx="9" ry="4" fill="#ff9f1c"/><ellipse cx="12" cy="42" rx="9" ry="4" fill="#ff9f1c"/>${_mof(-12,-8)}${_mof(12,-8)}`,
+  // 10 cisne
+  `<path d="M-40,14 C-40,34 30,36 40,10 C30,16 20,14 10,8 C6,-2 -20,-4 -40,14Z" fill="#fff" stroke="#cfd8dc" stroke-width="2"/><path d="M8,10 C2,-10 4,-30 14,-36 C22,-40 30,-34 28,-26 C22,-30 16,-26 16,-16 C16,-4 20,4 20,10Z" fill="#fff" stroke="#cfd8dc" stroke-width="2"/><path d="M28,-28 L40,-24 L28,-20Z" fill="#ff9f1c"/>${_o(22,-30,2.6)}<path d="M-50,34 Q-25,26 0,34 Q25,42 50,34" stroke="#49b6ff" stroke-width="4" fill="none"/>`,
+  // 11 foca
+  `<path d="M-40,30 C-44,0 -20,-20 0,-20 C24,-20 36,4 30,30Z" fill="#90a4ae"/><circle cx="4" cy="-20" r="20" fill="#90a4ae"/>${_o(-4,-24,3.6)}${_o(12,-24,3.6)}<ellipse cx="4" cy="-14" rx="4" ry="3" fill="#1d3346"/><path d="M-6,-12 L-18,-14 M-6,-9 L-18,-8 M14,-12 L26,-14 M14,-9 L26,-8" stroke="#1d3346" stroke-width="1.5"/><circle cx="4" cy="-46" r="9" fill="#e5534b"/><path d="M-2,-49 Q4,-44 10,-49" stroke="#fff" stroke-width="2" fill="none"/>`,
+  // 12 rana
+  `<ellipse cx="0" cy="8" rx="34" ry="26" fill="#5fd47a"/><circle cx="-16" cy="-16" r="12" fill="#5fd47a"/><circle cx="16" cy="-16" r="12" fill="#5fd47a"/><circle cx="-16" cy="-16" r="8" fill="#fff"/><circle cx="16" cy="-16" r="8" fill="#fff"/>${_o(-15,-15,4)}${_o(17,-15,4)}<path d="M-18,8 Q0,24 18,8" stroke="#1f8150" stroke-width="3.5" fill="none" stroke-linecap="round"/>${_mof(-24,6)}${_mof(24,6)}`,
+  // 13 pato
+  `<path d="M-38,4 C-40,30 30,34 36,10 C30,4 20,4 14,6 C14,-6 -20,-10 -38,4Z" fill="#ffd23f"/><circle cx="16" cy="-14" r="16" fill="#ffd23f"/><path d="M28,-12 L44,-8 L28,-2Z" fill="#ff9f1c"/>${_o(18,-18,3.5)}<path d="M-26,8 Q-10,0 2,10" stroke="#f5b800" stroke-width="3" fill="none"/><path d="M-50,32 Q-25,24 0,32 Q25,40 50,32" stroke="#49b6ff" stroke-width="4" fill="none"/>`,
+  // 14 cocodrilo
+  `<path d="M-46,10 C-40,-8 -10,-12 10,-10 L44,-8 C46,-2 44,4 40,4 L10,6 C-10,18 -36,22 -46,10Z" fill="#2fb36d"/><path d="M10,6 L40,4 L44,10 L12,14Z" fill="#5fd47a"/><path d="M14,4 L16,8 L18,4 L20,8 L22,4 L24,8 L26,4 L28,8 L30,4" stroke="#fff" stroke-width="2" fill="none"/>${_o(4,-16,4.5)}${_o(16,-16,4.5)}<path d="M-30,-8 L-26,-14 L-22,-8 M-18,-10 L-14,-16 L-10,-10" fill="#1f8150"/>`,
+  // 15 flamenco
+  `<path d="M-2,14 L-2,46 M6,14 L10,30 L2,32" stroke="#ff5fa2" stroke-width="3.5" fill="none"/><ellipse cx="0" cy="4" rx="22" ry="14" fill="#ff8fc7"/><path d="M14,0 C24,-10 10,-26 14,-36 C16,-42 26,-44 30,-38" stroke="#ff8fc7" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="28" cy="-38" r="7" fill="#ff8fc7"/><path d="M33,-38 L42,-32 L36,-28Z" fill="#1d3346"/>${_o(27,-40,2.4)}`,
+  // 16 lancha
+  `<path d="M-44,6 L40,6 L30,24 L-36,24Z" fill="#e5534b"/><path d="M-44,6 L40,6 L36,12 L-42,12Z" fill="#fff"/><path d="M-10,6 L-4,-14 L20,-14 L26,6Z" fill="#bfe3ff" stroke="#fff" stroke-width="3"/><path d="M-50,30 Q-38,22 -26,30 Q-14,38 -2,30 Q10,22 22,30 Q34,38 46,30" stroke="#49b6ff" stroke-width="4" fill="none"/><path d="M40,10 L50,6 M40,16 L50,16" stroke="#9fcbec" stroke-width="3"/>`,
+  // 17 ancla
+  `<circle cx="0" cy="-32" r="8" fill="none" stroke="#546e7a" stroke-width="6"/><path d="M0,-24 L0,36 M-16,-12 L16,-12" stroke="#546e7a" stroke-width="7" stroke-linecap="round"/><path d="M-34,10 Q-30,36 0,38 Q30,36 34,10" stroke="#546e7a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-40,14 L-34,4 L-28,14Z M40,14 L34,4 L28,14Z" fill="#546e7a"/>`,
+  // 18 bandera pirata
+  `<path d="M-34,-42 L-34,46" stroke="#7a4a2a" stroke-width="5" stroke-linecap="round"/><path d="M-32,-38 C-10,-44 10,-30 40,-38 L40,10 C10,18 -10,4 -32,10Z" fill="#2b2b2b"/><circle cx="4" cy="-20" r="10" fill="#fff"/><circle cx="0" cy="-21" r="2.4" fill="#2b2b2b"/><circle cx="8" cy="-21" r="2.4" fill="#2b2b2b"/><rect x="0" y="-12" width="8" height="5" fill="#fff"/><path d="M-10,-4 L18,6 M18,-4 L-10,6" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+  // 19 surfista (tabla y ola)
+  `<path d="M-50,20 C-30,-40 30,-46 46,-10 C30,-24 6,-20 -4,0 C-10,14 -20,22 -50,20Z" fill="#49b6ff"/><path d="M-4,0 C6,-20 30,-24 46,-10" stroke="#fff" stroke-width="4" fill="none"/><ellipse cx="0" cy="30" rx="40" ry="8" fill="#ffd23f" transform="rotate(-8)"/><path d="M-30,32 L30,24" stroke="#ff7a18" stroke-width="3"/>${_o(-10,-10,0.01)}`,
+  // 20 piragua
+  `<path d="M-46,8 Q0,30 46,8 Q0,18 -46,8Z" fill="#ff7a18"/><path d="M-30,-34 L30,30" stroke="#7a4a2a" stroke-width="4" stroke-linecap="round"/><ellipse cx="-32" cy="-36" rx="5" ry="10" fill="#ffd23f" transform="rotate(-45 -32 -36)"/><ellipse cx="32" cy="32" rx="5" ry="10" fill="#ffd23f" transform="rotate(-45 32 32)"/><path d="M-50,26 Q-25,18 0,26 Q25,34 50,26" stroke="#49b6ff" stroke-width="4" fill="none"/>`,
+  // 21 volcán
+  `<path d="M-46,40 L-14,-18 L14,-18 L46,40Z" fill="#8d6e63"/><path d="M-14,-18 Q-8,-8 0,-16 Q8,-8 14,-18 L8,-6 Q0,0 -8,-6Z" fill="#ff7a18"/><path d="M-4,-10 Q-2,10 -10,24 M4,-10 Q8,6 4,18" stroke="#ff7a18" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="-10" cy="-32" r="8" fill="#b0bec5"/><circle cx="4" cy="-38" r="10" fill="#cfd8dc"/><circle cx="18" cy="-30" r="7" fill="#b0bec5"/>`,
+  // 22 montaña nevada
+  `<path d="M-48,40 L-10,-30 L28,40Z" fill="#78909c"/><path d="M-10,40 L22,-14 L50,40Z" fill="#90a4ae"/><path d="M-10,-30 L-22,-8 L-14,-12 L-8,-4 L0,-14 L4,-10Z" fill="#fff"/><path d="M22,-14 L14,0 L20,-2 L26,4 L30,-2Z" fill="#fff"/><circle cx="34" cy="-34" r="9" fill="#ffd23f"/>`,
+  // 23 arcoíris
+  `${['#e5534b','#ff9f1c','#ffd23f','#5fd47a','#49b6ff','#a98bff'].map((c,i)=>`<path d="M${-40+i*6},20 A${40-i*6},${40-i*6} 0 0,1 ${40-i*6},20" stroke="${c}" stroke-width="6.5" fill="none"/>`).join('')}<circle cx="-36" cy="24" r="10" fill="#fff"/><circle cx="-26" cy="26" r="8" fill="#fff"/><circle cx="36" cy="24" r="10" fill="#fff"/><circle cx="26" cy="26" r="8" fill="#fff"/>`,
+  // 24 tormenta
+  `<circle cx="-14" cy="-10" r="18" fill="#78909c"/><circle cx="10" cy="-16" r="22" fill="#90a4ae"/><circle cx="28" cy="-4" r="14" fill="#78909c"/><rect x="-30" y="-6" width="64" height="16" rx="8" fill="#90a4ae"/><path d="M2,10 L-8,28 L2,28 L-6,46 L14,22 L4,22 L12,10Z" fill="#ffd23f" stroke="#e0a800" stroke-width="2" stroke-linejoin="round"/><path d="M-22,18 L-26,30 M24,18 L20,30" stroke="#49b6ff" stroke-width="3.5" stroke-linecap="round"/>`,
+  // 25 dinosaurio
+  `<path d="M-42,30 C-46,6 -26,-4 -8,0 L0,-26 C4,-40 24,-40 28,-28 C32,-18 22,-14 14,-14 L12,4 C30,8 36,22 30,34Z" fill="#5fd47a"/><path d="M-30,0 L-26,-10 L-20,0 M-16,-2 L-12,-12 L-6,-2 M-4,-14 L2,-22 L4,-12" fill="#2fb36d"/>${_o(18,-28,3.4)}${_sonr(24,-18,4)}<path d="M-26,30 L-26,42 M14,32 L14,42" stroke="#2fb36d" stroke-width="7" stroke-linecap="round"/>`,
+  // 26 dragón de agua
+  `<path d="M-44,20 C-30,0 -20,30 -6,10 C6,-8 16,16 30,0" stroke="#2fb3a0" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="32" cy="-6" r="14" fill="#2fb3a0"/><path d="M26,-18 L22,-32 L32,-20Z M38,-18 L42,-32 L34,-20Z" fill="#ffd23f"/>${_o(34,-8,3.4)}<path d="M40,0 Q46,4 44,8" stroke="#1d3346" stroke-width="2" fill="none"/><path d="M-38,8 L-34,0 M-22,18 L-18,10 M-6,2 L-2,-6 M10,8 L14,0" stroke="#bfeee6" stroke-width="3"/>`,
+  // 27 cohete
+  `<path d="M0,-46 C18,-30 18,10 12,24 L-12,24 C-18,10 -18,-30 0,-46Z" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/><circle cx="0" cy="-12" r="8" fill="#49b6ff" stroke="#90a4ae" stroke-width="3"/><path d="M-12,8 L-26,26 L-12,22Z M12,8 L26,26 L12,22Z" fill="#e5534b"/><path d="M-8,26 Q0,48 8,26Z" fill="#ff9f1c"/><path d="M-4,26 Q0,38 4,26Z" fill="#ffd23f"/><path d="M0,-46 C8,-40 12,-34 13,-28 L-13,-28 C-12,-34 -8,-40 0,-46Z" fill="#e5534b"/>`,
+  // 28 marcianito
+  `<path d="M-14,-30 L-20,-42 M14,-30 L20,-42" stroke="#8be37a" stroke-width="4"/><circle cx="-20" cy="-44" r="5" fill="#ffd23f"/><circle cx="20" cy="-44" r="5" fill="#ffd23f"/><ellipse cx="0" cy="-6" rx="30" ry="28" fill="#8be37a"/><ellipse cx="-11" cy="-8" rx="8" ry="11" fill="#1d1d1d"/><ellipse cx="11" cy="-8" rx="8" ry="11" fill="#1d1d1d"/><circle cx="-13" cy="-12" r="2.5" fill="#fff"/><circle cx="9" cy="-12" r="2.5" fill="#fff"/>${_sonr(0,10,6)}<path d="M-18,22 L-22,40 M0,22 L0,40 M18,22 L22,40" stroke="#8be37a" stroke-width="6" stroke-linecap="round"/>`,
+  // 29 robot
+  `<line x1="0" y1="-38" x2="0" y2="-48" stroke="#78909c" stroke-width="3"/><circle cx="0" cy="-48" r="4" fill="#e5534b"/><rect x="-26" y="-38" width="52" height="40" rx="10" fill="#b0bec5"/><rect x="-18" y="-30" width="36" height="16" rx="5" fill="#1d3346"/><circle cx="-8" cy="-22" r="4" fill="#7ef0a0"/><circle cx="8" cy="-22" r="4" fill="#7ef0a0"/><rect x="-10" y="-8" width="20" height="5" rx="2" fill="#78909c"/><rect x="-20" y="6" width="40" height="34" rx="8" fill="#90a4ae"/><circle cx="0" cy="22" r="7" fill="#ffd23f"/><path d="M-20,12 L-34,26 M20,12 L34,26" stroke="#78909c" stroke-width="6" stroke-linecap="round"/>`,
+  // 30 unicornio
+  `<path d="M-20,40 C-30,10 -20,-20 6,-24 C26,-26 36,-10 34,4 C32,16 20,18 12,14 C6,24 4,34 6,40Z" fill="#fff" stroke="#e0e0e0" stroke-width="2"/><path d="M14,-22 L24,-48 L26,-20Z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.5"/><path d="M-4,-26 C-24,-20 -34,6 -26,30 C-22,10 -14,-6 2,-14Z" fill="#ff8fc7"/><path d="M-8,-20 C-20,-10 -22,10 -18,22" stroke="#a98bff" stroke-width="5" fill="none"/>${_o(18,-6,3.4)}<circle cx="30" cy="6" r="2" fill="#ff8fc7"/>${_mof(22,4)}`,
+  // 31 diamante
+  `<path d="M-30,-14 L-16,-32 L16,-32 L30,-14 L0,36Z" fill="#7fd6ff" stroke="#2f8fd8" stroke-width="2.5" stroke-linejoin="round"/><path d="M-30,-14 L30,-14 M-16,-32 L-8,-14 L0,36 L8,-14 L16,-32 M-8,-14 L0,-32 L8,-14" stroke="#2f8fd8" stroke-width="2" fill="none"/><path d="M-20,-20 L-12,-28" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+  // 32 corona
+  `<path d="M-38,22 L-42,-24 L-20,-2 L0,-34 L20,-2 L42,-24 L38,22Z" fill="#ffd23f" stroke="#d39a00" stroke-width="3" stroke-linejoin="round"/><rect x="-38" y="16" width="76" height="12" rx="3" fill="#ffb800" stroke="#d39a00" stroke-width="2"/><circle cx="0" cy="4" r="6" fill="#e5534b"/><circle cx="-22" cy="10" r="4" fill="#49b6ff"/><circle cx="22" cy="10" r="4" fill="#5fd47a"/><circle cx="-42" cy="-24" r="4" fill="#fff"/><circle cx="0" cy="-34" r="4" fill="#fff"/><circle cx="42" cy="-24" r="4" fill="#fff"/>`,
+  // 33 copa
+  `<path d="M-26,-38 L26,-38 C26,-6 14,6 0,8 C-14,6 -26,-6 -26,-38Z" fill="#ffd23f" stroke="#d39a00" stroke-width="2.5"/><path d="M-26,-30 C-42,-30 -42,-8 -22,-6 M26,-30 C42,-30 42,-8 22,-6" stroke="#d39a00" stroke-width="5" fill="none"/><rect x="-5" y="8" width="10" height="16" fill="#d39a00"/><rect x="-22" y="24" width="44" height="14" rx="3" fill="#7a4a2a"/><polygon transform="translate(0,-20)" points="${estrella5(10,4.5,0)}" fill="#fff"/>`,
+  // 34 balón de oro
+  `<circle r="34" fill="#ffd23f" stroke="#d39a00" stroke-width="3"/><polygon points="0,-12 11,-4 7,10 -7,10 -11,-4" fill="#b8860b"/><path d="M0,-12 L0,-34 M11,-4 L31,-12 M7,10 L20,28 M-7,10 L-20,28 M-11,-4 L-31,-12" stroke="#b8860b" stroke-width="2.5"/><path d="M-18,-22 Q-10,-30 0,-30" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  // 35 videoconsola
+  `<rect x="-44" y="-20" width="88" height="44" rx="22" fill="#7b4fd8"/><rect x="-28" y="-6" width="16" height="5" rx="1" fill="#fff"/><rect x="-22.5" y="-12" width="5" height="16" rx="1" fill="#fff"/><circle cx="18" cy="-8" r="5" fill="#ffd23f"/><circle cx="28" cy="2" r="5" fill="#e5534b"/><circle cx="8" cy="2" r="5" fill="#5fd47a"/><circle cx="18" cy="12" r="5" fill="#49b6ff"/>`,
+  // 36 tritón
+  `<path d="M-6,8 C-14,30 -4,40 14,44 C2,46 -8,48 -20,44 C-6,40 -20,24 -16,8Z" fill="#2fb3a0"/><path d="M14,44 L26,36 L22,48Z" fill="#2fb3a0"/><rect x="-20" y="-14" width="22" height="24" rx="8" fill="#f3cdb0"/><circle cx="-9" cy="-26" r="13" fill="#f3cdb0"/><path d="M-22,-28 C-22,-44 4,-44 4,-28 C-2,-34 -16,-34 -22,-28Z" fill="#e2bf6a"/>${_o(-13,-26,2.4)}${_o(-5,-26,2.4)}${_sonr(-9,-20,4)}<path d="M10,-40 L10,30" stroke="#ffd23f" stroke-width="3.5"/><path d="M2,-40 L2,-32 Q10,-26 18,-32 L18,-40 M10,-46 L10,-32" stroke="#ffd23f" stroke-width="3.5" fill="none"/>`,
+  // 37 tridente
+  `<path d="M0,-30 L0,46" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/><path d="M-22,-40 L-22,-18 Q0,-4 22,-18 L22,-40" stroke="#ffd23f" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M0,-48 L-6,-34 L6,-34Z M-22,-48 L-28,-36 L-16,-36Z M22,-48 L16,-36 L28,-36Z" fill="#ffd23f" stroke="#d39a00" stroke-width="1.5"/><circle cx="0" cy="-8" r="5" fill="#49b6ff"/>`,
+  // 38 langosta forzuda
+  `<path d="M-8,10 L-8,40 M8,10 L8,40" stroke="#c9433c" stroke-width="3"/><ellipse cx="0" cy="8" rx="14" ry="26" fill="#e5534b"/><path d="M-14,30 L0,46 L14,30Z" fill="#c9433c"/><path d="M-12,-6 C-30,-10 -34,-24 -30,-34 M12,-6 C30,-10 34,-24 30,-34" stroke="#e5534b" stroke-width="6" fill="none"/><ellipse cx="-30" cy="-38" rx="10" ry="8" fill="#e5534b"/><ellipse cx="30" cy="-38" rx="10" ry="8" fill="#e5534b"/>${_o(-6,-10,3.4)}${_o(6,-10,3.4)}${_sonr(0,0,5)}<path d="M-4,-18 Q-14,-40 -6,-48 M4,-18 Q14,-40 6,-48" stroke="#c9433c" stroke-width="2" fill="none"/>`,
+  // 39 pez globo
+  `<circle cx="0" cy="0" r="30" fill="#ffd23f"/>${Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2;return `<path d="M${(30*Math.cos(a)).toFixed(1)},${(30*Math.sin(a)).toFixed(1)} L${(40*Math.cos(a)).toFixed(1)},${(40*Math.sin(a)).toFixed(1)}" stroke="#e0a800" stroke-width="3" stroke-linecap="round"/>`;}).join('')}<path d="M26,10 C40,4 40,20 26,18Z" fill="#ffb800"/>${_o(-10,-6,4.5)}${_o(10,-6,4.5)}<ellipse cx="0" cy="12" rx="5" ry="4" fill="#ff7aa0"/>${_mof(-18,6)}${_mof(18,6)}`
+];
+const pegSVG = (i, cls) => `<svg class="pegsvg ${cls||''}" viewBox="-54 -54 108 108" xmlns="http://www.w3.org/2000/svg"><circle r="52" fill="#fff" stroke="#e3eef7" stroke-width="2"/><g>${PEG_DIB[i]||''}</g></svg>`;
+const cofreSVG = (abierto) => `<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+  ${abierto ? `<path d="M14,46 L20,10 Q60,-6 100,10 L106,46Z" fill="#a8652e" stroke="#6e3d17" stroke-width="3"/>` : ''}
+  <rect x="12" y="48" width="96" height="56" rx="6" fill="#c47a36" stroke="#6e3d17" stroke-width="3"/>
+  <path d="M12,66 L108,66" stroke="#6e3d17" stroke-width="3"/><rect x="26" y="48" width="10" height="56" fill="#ffd23f" stroke="#d39a00" stroke-width="1.5"/><rect x="84" y="48" width="10" height="56" fill="#ffd23f" stroke="#d39a00" stroke-width="1.5"/>
+  ${abierto ? '' : `<path d="M10,50 Q60,12 110,50 Z" fill="#d68a44" stroke="#6e3d17" stroke-width="3"/><path d="M26,40 L26,50 M94,40 L94,50" stroke="#ffd23f" stroke-width="10"/>`}
+  <rect x="50" y="56" width="20" height="22" rx="4" fill="#ffd23f" stroke="#d39a00" stroke-width="2"/><circle cx="60" cy="64" r="3.5" fill="#6e3d17"/><rect x="58.5" y="64" width="3" height="8" fill="#6e3d17"/>
+  ${abierto ? `<path d="M30,46 L40,30 M60,44 L60,22 M90,46 L80,30" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/>` : ''}</svg>`;
+// iconos dibujados de cada asignatura
+const ICONO_ASIG = {
+  'Ciencias Sociales': `<circle cx="50" cy="50" r="38" fill="#49b6ff"/><path d="M26,30 C36,26 42,34 38,42 C34,50 42,56 38,66 C30,62 22,50 26,30Z M56,18 C66,22 76,30 72,40 C64,42 58,36 60,30 C54,28 52,22 56,18Z M58,52 C70,50 80,58 76,70 C68,78 58,72 60,64 C56,60 54,56 58,52Z" fill="#5fd47a"/><circle cx="50" cy="50" r="38" fill="none" stroke="#1c5f99" stroke-width="5"/>`,
+  'Ciencias Naturales': `<path d="M50,90 L50,52" stroke="#7a4a2a" stroke-width="7" stroke-linecap="round"/><path d="M50,56 C20,56 12,30 18,14 C40,12 56,28 50,56Z" fill="#5fd47a" stroke="#1f8150" stroke-width="4"/><path d="M50,62 C80,62 88,40 84,24 C62,24 46,40 50,62Z" fill="#2fb36d" stroke="#1f8150" stroke-width="4"/><path d="M22,18 L48,52 M80,28 L52,58" stroke="#1f8150" stroke-width="2.5"/>`,
+  'Lengua': `<path d="M50,26 C38,18 22,18 10,22 L10,82 C22,78 38,78 50,86Z" fill="#fff" stroke="#1c5f99" stroke-width="4" stroke-linejoin="round"/><path d="M50,26 C62,18 78,18 90,22 L90,82 C78,78 62,78 50,86Z" fill="#fff" stroke="#1c5f99" stroke-width="4" stroke-linejoin="round"/><path d="M18,36 L42,38 M18,48 L42,50 M18,60 L42,62 M58,38 L82,36 M58,50 L82,48 M58,62 L82,60" stroke="#9fcbec" stroke-width="3" stroke-linecap="round"/>`,
+  'Matemáticas': `<rect x="16" y="12" width="68" height="78" rx="12" fill="#fff" stroke="#1c5f99" stroke-width="4"/><rect x="26" y="22" width="48" height="18" rx="4" fill="#bfe3ff"/><text x="70" y="37" text-anchor="end" font-family="Fredoka,sans-serif" font-weight="700" font-size="15" fill="#1c5f99">10</text>${[[34,54,'+'],[50,54,'−'],[66,54,'×'],[34,74,'÷'],[50,74,'='],[66,74,'%']].map(([x,y,s])=>`<rect x="${x-7}" y="${y-8}" width="14" height="14" rx="3" fill="${s==='='?'#ff9f1c':'#e3eef7'}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="12" fill="#1d3346">${s}</text>`).join('')}`,
+  'Inglés': `<path d="M14,20 L86,20 Q92,20 92,26 L92,62 Q92,68 86,68 L44,68 L26,84 L30,68 L14,68 Q8,68 8,62 L8,26 Q8,20 14,20Z" fill="#fff" stroke="#1c5f99" stroke-width="4" stroke-linejoin="round"/><text x="50" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="26" fill="#e5534b">Hi!</text>`
+};
+const iconoAsig = (t, tam) => `<svg viewBox="0 0 100 100" width="${tam||56}" height="${tam||56}" style="vertical-align:middle;flex:none" xmlns="http://www.w3.org/2000/svg">${ICONO_ASIG[t.asignatura] || `<circle cx="50" cy="50" r="38" fill="#ffd23f" stroke="#d39a00" stroke-width="4"/>`}</svg>`;
+
 function abrirCofre(volver){
   const p = P();
-  app.innerHTML = `<div class="card end" style="margin-top:20px"><h2>🎁 ¡Cofre sorpresa!</h2><p class="lx">Toca el cofre para abrirlo</p><button class="cofre" id="cf">🎁</button><div id="res"></div></div>`;
+  app.innerHTML = `<div class="card end" style="margin-top:20px"><h2>🎁 ¡Cofre sorpresa!</h2><p class="lx">Toca el cofre para abrirlo</p><button class="cofre" id="cf">${cofreSVG(false)}</button><div id="res"></div></div>`;
   const cf = app.querySelector('#cf'); let abierto = false;
   speak('¡Cofre sorpresa! Tócalo para abrirlo');
   cf.onclick = () => { if (abierto) return; abierto = true; cf.classList.add('abre'); tono([400,500,600,700,800],'square');
@@ -1049,9 +1160,9 @@ function abrirCofre(volver){
       let html;
       // a veces el cofre trae puntos extra
       const bonus = Math.random() < .35 ? pick([25,50,50,75,100]) : 0;
-      if (faltan.length){ const i = pick(faltan); p.peg.push(i); const [e,n] = PEGATINAS[i]; cf.textContent = e; cf.classList.remove('abre'); cf.classList.add('peg');
+      if (faltan.length){ const i = pick(faltan); p.peg.push(i); const n = PEGATINAS[i][1]; cf.innerHTML = pegSVG(i); cf.classList.remove('abre'); cf.classList.add('peg');
         html = `<h2>¡Nueva pegatina!</h2><p class="lx"><b>${n}</b><br>Ya tienes ${p.peg.length} de ${PEGATINAS.length}</p>`; speak('¡Nueva pegatina! '+n); }
-      else { cf.textContent = '🌟'; cf.classList.remove('abre'); cf.classList.add('peg'); html = `<h2>¡Súper estrella!</h2><p class="lx">¡Ya tienes TODAS las pegatinas!</p>`; }
+      else { cf.innerHTML = cofreSVG(true); cf.classList.remove('abre'); cf.classList.add('peg'); html = `<h2>¡Súper estrella!</h2><p class="lx">¡Ya tienes TODAS las pegatinas!</p>`; }
       if (bonus){ p.gastados -= bonus; html += `<p class="lx">💰 ¡Y además <b>+${bonus} puntos</b> de regalo!</p>`; }
       save(); confeti(45); fanfarria();
       const quedan = cofresPend();
@@ -1069,7 +1180,7 @@ function album(volver){
     <div class="panel"><p class="lx" style="margin:0">Tienes <b>${p.peg.length} de ${PEGATINAS.length}</b> pegatinas.<br>Ganas un cofre cada <b>${PUNTOS_COFRE} puntos</b> y otro por cada <b>parte terminada</b>.</p>
     <p style="font-weight:600;margin-bottom:0">🔥 Tu mejor racha de aciertos seguidos: <b>${p.mejorRacha}</b></p></div>
     <div class="btnrow">${cofresPend()?`<button class="big y latido" data-cofre>🎁 ¡Abrir cofre! (${cofresPend()})</button>`:''}</div>
-    <div class="album">${PEGATINAS.map(([e,n],i)=>p.peg.includes(i)?`<div class="pg"><div>${e}</div><small>${n}</small></div>`:`<div class="pg no"><div>❓</div><small>???</small></div>`).join('')}</div>`;
+    <div class="album">${PEGATINAS.map(([e,n],i)=>p.peg.includes(i)?`<div class="pg">${pegSVG(i)}<small>${n}</small></div>`:`<div class="pg no">${pegSVG(i,'sombra')}<small>???</small></div>`).join('')}</div>`;
   app.querySelector('.back').onclick = volver;
   conecta(volver);
 }
@@ -1285,7 +1396,7 @@ function papel(t, volver){
   let sol = true;
   const aqui = () => papel(t, volver);
   app.innerHTML = hud(`<button class="back">⬅ Volver</button>`) + `
-    <h1 class="titulo-tema">🖨️ Exámenes en papel</h1><h2 class="contorno">${t.emoji} ${esc(t.asignatura)} · ${esc(t.titulo)}</h2>
+    <h1 class="titulo-tema">🖨️ Exámenes en papel</h1><h2 class="contorno" style="display:flex;align-items:center;gap:8px">${iconoAsig(t,40)} ${esc(t.asignatura)} · ${esc(t.titulo)}</h2>
     <div class="panel"><p class="lx" style="margin-top:0;font-size:1.1rem">Exámenes de práctica para imprimir o guardar en PDF, como los del cole. Cada uno tiene preguntas distintas${t.mapa ? ' y mapas mudos de los ríos' : ''}.</p>
       <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin:0 0 12px"><input type="checkbox" id="sol" checked style="width:22px;height:22px"> Añadir hoja de soluciones para mamá o papá</label>
       ${t.libre ? `<h3>✍️ Dictado de cada semana (como el mini-test)</h3><div class="papel-grid">${t.dias.map((d,k) => `<button class="big l" data-parte="${k}">${esc(d.titulo)}</button>`).join('')}</div><h3>📄 Exámenes con todo el tema</h3>` : ''}
@@ -1335,7 +1446,7 @@ function inicio(){
     const cuenta = fd===null ? '' : fd<0 ? '<div class="cuenta-atras pasado">✅ Examen hecho</div>' : fd===0 ? '<div class="cuenta-atras hoy">🔥 ¡El examen es HOY!</div>' : fd===1 ? '<div class="cuenta-atras hoy">⏰ ¡El examen es MAÑANA!</div>' : '<div class="cuenta-atras">⏰ Faltan <b>'+fd+'</b> días</div>';
     const d = st(t).dias, hechos = t.dias.filter((_,k)=>d[k]&&d[k].done).length;
     const estrellas = t.dias.reduce((n,_,k)=>n+((d[k]&&d[k].stars)||0),0);
-    return `<button class="tcard" data-i="${i}"><div class="band" style="background:linear-gradient(135deg,${t.color},${t.color}cc)"><div class="em">${t.emoji}</div><div class="as">${esc(t.asignatura)}</div><div class="ti">${esc(t.titulo)}</div></div>
+    return `<button class="tcard" data-i="${i}"><div class="band" style="background:linear-gradient(135deg,${t.color},${t.color}cc)"><div class="em">${iconoAsig(t,64)}</div><div class="as">${esc(t.asignatura)}</div><div class="ti">${esc(t.titulo)}</div></div>
       <div class="body"><div class="bar"><i style="width:${hechos/t.dias.length*100}%"></i></div>
       <div style="margin-top:8px;font-weight:600;display:flex;justify-content:space-between"><span>${hechos===t.dias.length?'🏆 ¡Camino recorrido!':'📚 '+hechos+' de '+t.dias.length+' partes'}</span><span>⭐ ${estrellas}/${t.dias.length*3}</span></div>
       <div class="ex">📝 Examen: ${esc(t.examen||'')}</div>${cuenta}</div></button>`;
@@ -1691,14 +1802,14 @@ function tema(t){
     const est = r.done ? '⭐'.repeat(r.stars||1) + '☆'.repeat(3-(r.stars||1)) : '';
     return `<button class="nodo ${cls}" data-k="${k}" style="transform:translateX(${X[k%8]}px)">
       ${k===sigue?'<span class="go">¡EMPEZAR!</span>':''}
-      <div class="c">${!ab?'🔒':d.emoji}</div><div class="t"><b>Parte ${k+1}</b>${esc(d.titulo)}</div><div class="s">${est}${r.record?` <small style="font-size:.8rem;letter-spacing:0">🏅${fmt(r.record)}</small>`:''}</div></button>`;
+      <div class="c">${!ab?'🔒':`<span class="num">${k+1}</span>`}</div><div class="t"><b>Parte ${k+1}</b>${esc(d.titulo)}</div><div class="s">${est}${r.record?` <small style="font-size:.8rem;letter-spacing:0">🏅${fmt(r.record)}</small>`:''}</div></button>`;
   }).join('');
   const nf = s.fallos.filter(id=>byId(t,id)).length;
   const lista = (t.contenidosExamen||[]).map(([txt,dia]) => {
     const ok = s.dias[dia-1] && s.dias[dia-1].done;
     return `<li><span class="chk">${ok?'✅':'⬜'}</span>${esc(txt)} <small style="opacity:.6">(parte ${dia})</small></li>`; }).join('');
   app.innerHTML = hud(`<button class="back">⬅ Inicio</button>`) + `
-    <h1 class="titulo-tema">${t.emoji} ${esc(t.asignatura)}</h1>
+    <h1 class="titulo-tema" style="display:flex;align-items:center;gap:10px">${iconoAsig(t,54)} ${esc(t.asignatura)}</h1>
     <h2 class="contorno">${esc(t.titulo)}</h2>
     <div class="fecha">📅 Examen: ${esc(t.examen||'')}</div>
     ${todo ? `<div class="panel" style="text-align:center"><div style="font-size:2.6rem">🏆</div><b style="font-size:1.3rem">¡Has recorrido todo el camino!</b><br>Sigue practicando: cada vez que juegas una parte o un repaso relámpago, las preguntas cambian.</div>` :
@@ -2032,7 +2143,7 @@ const TIPOS = {
   },
 
   learn(card, p, t, done){
-    card.innerHTML = `<div class="emc">${p.e||'💡'}</div><h2>${p.h||''}</h2><div class="lx">${p.x||''}</div>`;
+    card.innerHTML = `<div class="emc">${gotita(['feliz','feliz2','wow'][(p.h||'').length % 3])}</div><h2>${p.h||''}</h2><div class="lx">${p.x||''}</div>`;
     if (p.fig) card.appendChild(h(`<div class="fig figs">${p.fig}</div>`));
     if (p.en){ const b = h(`<div style="text-align:center;margin:4px 0"><button class="big l">🇬🇧 Escuchar en inglés</button></div>`); b.querySelector('button').onclick = () => speakEn(p.en); card.appendChild(b); }
     if (p.dibujo){ const w=h(`<div class="svgwrap"></div>`); w.innerHTML=t.dibujos[p.dibujo].svg; const svg=w.querySelector('svg');
