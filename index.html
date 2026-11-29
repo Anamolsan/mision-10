@@ -1030,9 +1030,9 @@ function cofresGanados(){ return Math.floor(totalPuntos()/PUNTOS_COFRE) + diasHe
 function cofresPend(){ return Math.max(0, cofresGanados() - P().abiertos); }
 function nivel(g){ if(g===undefined) g=totalPuntos(); let n=NIVELES[0], sig=null, idx=0; NIVELES.forEach((x,i)=>{ if(g>=x[0]){ n=x; idx=i; } else if(!sig) sig=x; }); return {n,sig,idx}; }
 function nivelHTML(){ const {n,sig,idx}=nivel(), g=totalPuntos(); const pct = sig ? (g-n[0])/(sig[0]-n[0])*100 : 100;
-  return `<div class="nivel"><div class="em2">${n[2]}</div><div style="flex:1"><b style="font-size:1.15rem">Nivel ${idx+1}: ${n[1]}</b><div class="bar" style="margin:6px 0"><i style="width:${pct}%"></i></div><small>${sig ? 'Te faltan <b>'+fmt(sig[0]-g)+' puntos</b> para ser <b>'+sig[1]+'</b> '+sig[2] : '¡Nivel máximo! Eres una leyenda'}</small></div></div>`; }
+  return `<div class="nivel"><div class="em2">${n[2]}</div><div style="flex:1"><b style="font-size:1.15rem">Nivel ${idx+1}: ${n[1]}</b><div class="bar" style="margin:6px 0"><i style="width:${pct}%"></i></div><small>Llevas <b>${fmt(g)} puntos</b> en total. ${sig ? 'Te faltan <b>'+fmt(sig[0]-g)+'</b> para llegar a <b>'+fmt(sig[0])+'</b> y ser <b>'+sig[1]+'</b> '+sig[2] : '¡Nivel máximo! Eres una leyenda'}</small></div></div>`; }
 function hud(izq, extra){
-  return `<div class="hud">${izq}<div class="sp"></div>${extra||''}<div class="pill pts" id="pts">⭐ ${fmt(saldo())}</div></div>`;
+  return `<div class="hud">${izq}<div class="sp"></div>${extra||''}<div class="pill pts" id="pts" title="Puntos que te quedan para gastar en la tienda">⭐ ${fmt(saldo())}</div></div>`;
 }
 function conecta(volver){
   app.querySelectorAll('[data-cofre]').forEach(b=>b.onclick=()=>abrirCofre(volver));
