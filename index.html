@@ -1276,35 +1276,47 @@ const numSemilla = txt => [...String(txt)].reduce((h,c) => Math.imul(h ^ c.charC
 const esDictado = p => (p.t === 'txt' && (p.en || p.dicta)) || (p.t === 'num' && p.en);
 
 function preguntasPapel(t, cfg){
-  const dias = cfg.parte !== undefined ? [cfg.parte] : t.dias.map((_,k)=>k);
+  const dias = cfg.parte !== undefined ? [cfg.parte] : cfg.partes ? cfg.partes.slice() : t.dias.map((_,k)=>k);
+  const dif = cfg.nivel === 'dificil';
   const expande = p => { if (p.t === 'gen'){ const g = t.gen && t.gen[p.g]; return g ? g() : null; } return Object.assign({}, p); };
   const clave = p => p.t + '|' + (p.en || p.dicta || '') + '|' + strip(p.q || '') + '|' + (p.fig || '') + '|' + JSON.stringify(p.pide||p.rios||p.items||p.pares||'');
   if (cfg.parte !== undefined && t.libre){ // dictado de la semana: todas las palabras y frases
     const vistos = new Set();
     return t.dias[cfg.parte].pasos.filter(p => p.t === 'txt' && (p.en || p.dicta)).filter(p => { const k = clave(p); if (vistos.has(k)) return false; vistos.add(k); return true; }).map(p => Object.assign({}, p));
   }
-  const TOTAL = cfg.total || 14, cupo = Math.max(2, Math.ceil(TOTAL / dias.length) + 1);
+  const TOTAL = cfg.total || (dif ? 28 : 20), cupo = Math.max(3, Math.ceil(TOTAL / dias.length) + 2);
+  const pAbierta = dif ? .6 : .35; // preguntas de elegir que pasan a "escribe la respuesta"
   const vistos = new Set(); let out = [], hayMapa = false;
   dias.forEach(k => {
-    const lista = shuffle(t.dias[k].pasos.filter(p => p.t !== 'learn' && p.t !== 'say'));
+    const lista = shuffle(t.dias[k].pasos.filter(p => p.t !== 'learn'));
     let n = 0;
     for (const p0 of lista){
       if (n >= cupo) break;
       if (p0.t === 'map' || p0.t === 'coloca'){ hayMapa = true; continue; }
       const p = expande(p0); if (!p) continue;
-      if (p.t === 'quiz' && p.en){ p.t = 'txt'; p.a = p.en; } // escuchar y elegir → en papel va al dictado
-      if (p.t === 'match' && p.pares.length > 5) p.pares = shuffle(p.pares).slice(0,5);
-      if (p.t === 'sort' && p.items.length > 8) p.items = shuffle(p.items).slice(0,8);
+      if (p.t === 'say') p.t = 'explica';
+      if (p.t === 'quiz' && p.en){ p.t = 'txt'; p.a = p.en; } // escuchar y elegir: en papel va al dictado
+      else if (p.t === 'quiz' && !p.html && !p.fig && strip(p.o[p.a]).length <= 45 && Math.random() < pAbierta && !/^(sí|no|verdadero|falso)$/i.test(strip(p.o[p.a]))) p.t = 'abierta';
+      if (p.t === 'tf' && dif) p.corrige = true;
+      if (p.t === 'match' && p.pares.length > (dif?6:5)) p.pares = shuffle(p.pares).slice(0, dif?6:5);
+      if (p.t === 'sort' && p.items.length > (dif?10:8)) p.items = shuffle(p.items).slice(0, dif?10:8);
       if (p.t === 'spot' && out.some(x => x.t === 'spot' && x.dibujo === p.dibujo)) continue;
       const kk = clave(p); if (vistos.has(kk)) continue; vistos.add(kk);
-      out.push(p); n++;
+      out.push(p); if (!esDictado(p)) n++;
     }
   });
-  out = shuffle(out).slice(0, TOTAL);
+  { const dic = out.filter(esDictado); out = shuffle(out.filter(p => !esDictado(p))).slice(0, TOTAL).concat(dic); } // el dictado no cuenta
+  // Matemáticas: más problemas y cuentas, como en el examen
+  if (t.gen && t.gen.problema && dias.includes(0)){ for (let i = 0; i < (dif?5:3); i++){ const p = t.gen.problema(); const kk = clave(p); if (!vistos.has(kk)){ vistos.add(kk); out.push(p); } } }
+  if (t.gen && t.gen.resta && dias.includes(1)){ for (let i = 0; i < (dif?3:2); i++) out.push(t.gen.resta()); }
+  // primero lo de elegir, después lo de escribir y explicar (como en los exámenes del cole)
+  const orden = {quiz:0, tf:1, match:2, order:3, sort:4, spot:5, abierta:6, txt:6, num:7, explica:9};
+  out.sort((a,b) => (orden[a.t] === undefined ? 5 : orden[a.t]) - (orden[b.t] === undefined ? 5 : orden[b.t]));
   if (hayMapa && t.mapa){
     const espana = t.mapa.rios.filter(r => r.v !== 'ara').map(r => r.id);
-    out.push({t:'mapaP', q:'Mapa mudo: escribe el nombre de cada río en su número.', rios: shuffle(espana).slice(0, 6)});
+    out.push({t:'mapaP', q:'Mapa mudo: escribe el nombre de cada río en su número.', rios: shuffle(espana).slice(0, dif ? espana.length : 8)});
     if (t.mapa.rios.some(r => r.v === 'ara')) out.push({t:'mapaP', q:'Ríos de Aragón: escribe el nombre de cada río.', rios: shuffle(t.mapa.rios.filter(r => r.v === 'ara' || r.id === 'ebro').map(r => r.id)), ara:true});
+    if (dif) out.push({t:'explica', q:'Escribe los ríos de cada vertiente: atlántica, mediterránea y cantábrica.', a:'Atlántica: Miño, Duero, Tajo, Guadiana y Guadalquivir. Mediterránea: Ebro, Júcar y Segura. Cantábrica: Nalón y Navia.'});
   }
   return out;
 }
@@ -1322,7 +1334,13 @@ function papelPregunta(t, p, num, sol){
       return `<div class="pp">${Q(p.q + ' <small>(rodea la respuesta)</small>')}${fig}<div class="pp-ops ${corto?'dos':''}">${ops.map(([o],i)=>`<div>${L[i]}) ${p.html?o:esc(o)}</div>`).join('')}</div></div>`; }
     case 'tf':
       sol.push(`${num}. ${p.a ? 'Verdadero' : 'Falso'}${!p.a && p.why ? ' · ' + p.why : ''}`);
-      return `<div class="pp">${Q('¿Verdadero o falso? Marca V o F.')}<div class="pp-tf"><span>${p.q}</span><span class="pp-vf">V ☐ &nbsp; F ☐</span></div></div>`;
+      return `<div class="pp">${Q(p.corrige ? '¿Verdadero o falso? Marca V o F. Si es falsa, escríbela bien.' : '¿Verdadero o falso? Marca V o F.')}<div class="pp-tf"><span>${p.q}</span><span class="pp-vf">V ☐ &nbsp; F ☐</span></div>${p.corrige ? '<div class="pp-raya"></div>' : ''}</div>`;
+    case 'abierta':
+      sol.push(`${num}. ${esc(strip(p.o[p.a]))}`);
+      return `<div class="pp">${Q(p.q)}${fig}<div class="pp-raya"></div><div class="pp-raya"></div></div>`;
+    case 'explica':
+      sol.push(`${num}. ${esc(p.a)}`);
+      return `<div class="pp">${Q('✍️ ' + p.q.replace(/^Dilo /, 'Escríbelo ').replace(/(^|\s)([Dd])i(?=\s)/, (m, a, d) => a + (d === 'D' ? 'Escribe' : 'escribe')).replace(/Señala tu cara y /, ''))}<div class="pp-raya"></div><div class="pp-raya"></div><div class="pp-raya"></div></div>`;
     case 'num': {
       sol.push(`${num}. ${p.a}`);
       const prob = /🧩/.test(p.q);
@@ -1361,10 +1379,15 @@ function papelPregunta(t, p, num, sol){
 
 function hojaPapel(t, cfg, volver){
   calla();
-  const semilla = numSemilla(t.id + '|' + (cfg.parte !== undefined ? 'p'+cfg.parte : 'e'+cfg.n));
+  const semilla = numSemilla(t.id + '|' + (cfg.parte !== undefined ? 'p'+cfg.parte : 'e'+cfg.n+(cfg.nivel==='dificil'?'d':'')+(cfg.cal?'|'+cfg.cal.fecha+cfg.cal.asig:'')));
   const r = conAzar(semilla, () => {
     const qs = preguntasPapel(t, cfg), sol = [], dict = [];
-    const normales = qs.filter(p => !esDictado(p)), dictados = qs.filter(esDictado);
+    const normales = qs.filter(p => !esDictado(p));
+    let dictados = qs.filter(esDictado);
+    if (cfg.parte === undefined){ const vistas = new Set(); dictados = shuffle(dictados).filter(p => { const k = String(p.en || p.dicta).toLowerCase(); if (vistas.has(k)) return false; vistas.add(k); return true; }); }
+    if (cfg.parte === undefined){ // como en el cole: 8 palabras y 2 frases
+      const frase = p => /\s/.test(String(p.en || p.dicta || '').trim()) && String(p.en||p.dicta).trim().split(/\s+/).length > 2;
+      dictados = dictados.filter(p => !frase(p)).slice(0, 8).concat(dictados.filter(frase).slice(0, 2)); }
     let n = 0; const cuerpo = normales.map(p => papelPregunta(t, p, ++n, sol));
     if (dictados.length){
       const ini = n + 1, letra = i => String.fromCharCode(97+i);
@@ -1375,7 +1398,7 @@ function hojaPapel(t, cfg, volver){
     }
     return {cuerpo, sol, dict};
   });
-  const titulo = cfg.parte !== undefined ? `Dictado · ${esc(t.dias[cfg.parte].titulo)}` : `Examen de práctica ${cfg.n}`;
+  const titulo = cfg.parte !== undefined ? `Dictado · ${esc(t.dias[cfg.parte].titulo)}` : `${cfg.cal ? esc(cfg.cal.asig)+' · ' : ''}Examen de práctica ${cfg.n}${cfg.nivel==='dificil' ? ' · Nivel difícil' : ''}`;
   app.innerHTML = `<div class="noprint hud"><button class="back">⬅ Volver</button><span class="sp"></span><button class="big g" id="imp">🖨️ Imprimir o guardar PDF</button></div>
     <div class="noprint panel" style="font-size:.95rem">💡 Para <b>descargarlo</b>: pulsa <b>Imprimir o guardar PDF</b> y en "Impresora" (o "Destino") elige <b>Guardar como PDF</b>.${cfg.sol ? ' Las soluciones salen en una página aparte, al final.' : ''}</div>
     <div class="hoja">
@@ -1384,6 +1407,7 @@ function hojaPapel(t, cfg, volver){
       <div class="pp-intro">Lee cada pregunta despacio. Si no sabes una, sigue y vuelve al final. ¡Tú puedes!</div>
       ${r.cuerpo.join('')}
       ${cfg.sol ? `<div class="salto"></div><div class="pp-cab"><div><div class="pp-logo">MISIÓN 10 · SOLUCIONES</div><b>${titulo}</b><div>${esc(t.asignatura)} · ${esc(t.titulo)} · para mamá o papá</div></div></div>
+        ${cfg.cal && cfg.cal.prepara ? `<div class="pp-solbox" style="border-color:#2f8fd8"><b>📋 Lo que entra en el examen (${fechaLarga(cfg.cal.fecha)}):</b><br>• ${cfg.cal.prepara.map(esc).join('<br>• ')}</div>` : ''}
         ${r.dict.length ? `<div class="pp-solbox"><b>🗣️ Para dictar (despacio, dos veces cada una):</b><br>${r.dict.join('<br>')}</div>` : ''}
         <div class="pp-solbox">${r.sol.join('<br>')}</div>` : ''}
     </div>`;
@@ -1394,17 +1418,23 @@ function hojaPapel(t, cfg, volver){
 
 function papel(t, volver){
   calla();
-  let sol = true;
+  let sol = true, nivel = 'normal';
   const aqui = () => papel(t, volver);
   app.innerHTML = hud(`<button class="back">⬅ Volver</button>`) + `
     <h1 class="titulo-tema">🖨️ Exámenes en papel</h1><h2 class="contorno" style="display:flex;align-items:center;gap:8px">${iconoAsig(t,40)} ${esc(t.asignatura)} · ${esc(t.titulo)}</h2>
     <div class="panel"><p class="lx" style="margin-top:0;font-size:1.1rem">Exámenes de práctica para imprimir o guardar en PDF, como los del cole. Cada uno tiene preguntas distintas${t.mapa ? ' y mapas mudos de los ríos' : ''}.</p>
       <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin:0 0 12px"><input type="checkbox" id="sol" checked style="width:22px;height:22px"> Añadir hoja de soluciones para mamá o papá</label>
-      ${t.libre ? `<h3>✍️ Dictado de cada semana (como el mini-test)</h3><div class="papel-grid">${t.dias.map((d,k) => `<button class="big l" data-parte="${k}">${esc(d.titulo)}</button>`).join('')}</div><h3>📄 Exámenes con todo el tema</h3>` : ''}
-      <div class="papel-grid">${[1,2,3,4,5,6].map(n=>`<button class="big ${['','g','y','l','g','y'][n-1]}" data-n="${n}">📄 Examen ${n}</button>`).join('')}</div></div>`;
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px"><b>Nivel:</b><div class="sw" id="nivel"><button class="chipb sel" data-v="normal">💪 Normal (unas 20 preguntas)</button><button class="chipb" data-v="dificil">🔥 Difícil (unas 30, más para escribir)</button></div></div>
+      ${t.libre ? `<h3>✍️ Dictado de cada semana (como el mini-test)</h3><div class="papel-grid">${t.dias.map((d,k) => `<button class="big l" data-parte="${k}">${esc(d.titulo)}</button>`).join('')}</div><h3>🏆 Big Test: exámenes con todo el tema</h3>` : ''}
+      ${(() => { const cals = (window.CALENDARIO||[]).filter(e => e.tema === t.id && !(t.libre && e.dia !== undefined)).sort((a,b)=>a.fecha<b.fecha?-1:1);
+        const fila = ci => `<div class="papel-grid">${[1,2,3,4].map(n=>`<button class="big ${['','g','y','l'][n-1]}" data-n="${n}" data-c="${ci}">📄 Examen ${n}</button>`).join('')}</div>`;
+        if (!cals.length) return fila(-1);
+        return cals.map(e => `<h3 style="margin:14px 0 4px">📅 ${esc(e.asig)} · ${fechaLarga(e.fecha)}</h3><p style="margin:0 0 8px;font-size:.92rem;opacity:.8">Entra: ${(e.prepara||[]).map(esc).join(' · ')}</p>${fila(CALENDARIO.indexOf(e))}`).join(''); })()}</div>`;
   app.querySelector('.back').onclick = volver;
   app.querySelector('#sol').onchange = e => sol = e.target.checked;
-  app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => hojaPapel(t, {n:+b.dataset.n, sol}, aqui));
+  app.querySelectorAll('#nivel button').forEach(b => b.onclick = () => { nivel = b.dataset.v; app.querySelectorAll('#nivel button').forEach(x => x.classList.toggle('sel', x===b)); });
+  app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const cal = +b.dataset.c >= 0 ? CALENDARIO[+b.dataset.c] : null;
+    hojaPapel(t, {n:+b.dataset.n, sol, nivel, cal, partes: cal && cal.partes ? cal.partes : undefined}, aqui); });
   app.querySelectorAll('[data-parte]').forEach(b => b.onclick = () => hojaPapel(t, {parte:+b.dataset.parte, sol}, aqui));
 }
 
@@ -1536,6 +1566,7 @@ function inicio(){
 // ---------- calendario de exámenes ----------
 const DIAS_SEM = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function fechaLarga(iso){ const [y,m,d] = String(iso).split('-').map(Number); const f = new Date(y, m-1, d); return DIAS_SEM[f.getDay()]+' '+d+' de '+MESES[m-1]; }
 function proximosExamenes(){
   const hoy = new Date(); hoy.setHours(0,0,0,0);
   return (window.CALENDARIO||[]).map(e => {

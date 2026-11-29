@@ -14,6 +14,9 @@ const ADJ = [['tall','alto','🌲'],['short','bajo','🧒'],['big','grande','�
 const COL = [['red','rojo','#e53935'],['blue','azul','#1e88e5'],['yellow','amarillo','#fdd835'],['green','verde','#43a047'],['orange','naranja','#fb8c00'],['purple','morado','#8e24aa'],['pink','rosa','#f48fb1'],['black','negro','#212121'],['white','blanco','#ffffff'],['brown','marrón','#6d4c41'],['grey','gris','#9e9e9e']];
 const NUM = [['one',1],['two',2],['three',3],['four',4],['five',5],['six',6],['seven',7],['eight',8],['nine',9],['ten',10]];
 const TH = [['Thanksgiving','Acción de Gracias','🦃'],['England','Inglaterra','🏰'],['pilgrims','peregrinos','🧳'],['Mayflower','el barco Mayflower','⛵'],['hungry','hambriento','🍽️'],['Indians','indios (nativos americanos)','🏕️'],['share','compartir','🤝'],['celebrate','celebrar','🎉'],['together','juntos','👨‍👩‍👧‍👦'],['thank you','gracias','🙏']];
+// From head to toe: [animal, verbo, parte, traducción]
+const HT = [['penguin','turn','head','girar la cabeza'],['crocodile','wiggle','hips','mover las caderas'],['seal','clap','hands','aplaudir con las manos'],['monkey','wave','arms','mover los brazos'],['elephant','stomp','foot','pisar fuerte con el pie'],['giraffe','bend','neck','doblar el cuello'],['buffalo','raise','shoulders','levantar los hombros'],['donkey','kick','legs','dar patadas con las piernas'],['cat','arch','back','arquear la espalda'],['gorilla','thump','chest','golpear el pecho'],['camel','bend','knees','doblar las rodillas'],['parrot','wiggle','toes','mover los dedos de los pies']];
+const TODO = W1.concat(W2, W3);
 const cuadro = c => `<span class="cuadro" style="background:${c}"></span>`;
 
 function oye(lista){ const w = P(lista); const otros = mezcla(lista.filter(x=>x!==w)).slice(0,3);
@@ -45,6 +48,7 @@ TEMAS.push({
   diaActual: 4,     // semana que toca ahora
 
   contenidosExamen: [
+    ['BIG TEST: todo el tema (vocabulario, have got / has got, to be, descripciones, From head to toe, Thanksgiving)', 6],
     ['Semana 1: face, nose, hair, ears, eyes, mouth, tooth, teeth', 1],
     ['Semana 2: cheeks, tongue, arm, hand, finger, leg, foot, feet', 2],
     ['Colours, numbers y "have got / has got"', 3],
@@ -67,6 +71,21 @@ TEMAS.push({
       why:'I / You / We / They → <b>have got</b>. He / She / It → <b>has got</b>.'}; },
     isHas(){ const a = P(ADJ.filter(x=>!['long','blond'].includes(x[0]))), s = P(['She','He','It']);
       return {t:'quiz', q:`Completa: <b>${s} ___ ${a[0]}.</b> ${a[2]}`, html:true, o:['is','has got','are'], a:0, why:'Para decir cómo es alguien (alto, contento...) usamos <b>is</b> (verbo to be).'}; },
+    trTodo(){ return traduce(TODO); }, esTodo(){ return escribe(TODO); }, oyeTodo(){ return oye(TODO); },
+    escribeEs(){ const w = P(TODO.concat(ADJ)); return {t:'txt', q:`✍️ Escribe en inglés: <b>${w[1]}</b>`, html:true, a:w[0], why:`<b>${w[1]}</b> = ${w[0]}`}; },
+    headToe(){ const h = P(HT), otros = mezcla(HT.filter(x=>x[2]!==h[2])).slice(0,2).map(x=>x[2]);
+      return {t:'quiz', q:`From head to toe: <b>I am a ${h[0]} and I ${h[1]} my ___.</b> Can you do it? I can do it!`, html:true, o:[h[2], ...otros], a:0, why:`<b>${h[1]} my ${h[2]}</b> = ${h[3]}`}; },
+    hasnt(){ const parte = P(['a nose','a mouth','hair','two ears','a tongue','four arms','a tail']); const si = Math.random()<.5; const s = P(['It','She','He']);
+      return {t:'quiz', q:`Mira la señal y completa: <b>${s} ___ ${parte}.</b> ${si?'✅':'❌'}`, html:true, o:['has got',"hasn't got",'is'], a: si?0:1, why: si ? '✅ = has got (tiene).' : "❌ = hasn't got (no tiene)."}; },
+    isnt(){ const a = P(ADJ.slice(0,8)); const si = Math.random()<.5; const s = P(['It','She','He']);
+      return {t:'quiz', q:`Mira la señal y completa: <b>${s} ___ ${a[0]}.</b> ${si?'✅':'❌'}`, html:true, o:['is',"isn't",'has got'], a: si?0:1, why: si ? '✅ = is (es / está).' : "❌ = isn't (no es / no está)."}; },
+    corta(){ const tipo = Math.random()<.5, si = Math.random()<.5, s = P(['she','he','it']);
+      if (tipo){ const d = P(['blue eyes','long hair','a big mouth','short hair','green eyes','a small nose']);
+        return {t:'quiz', q:`<b>Has ${s} got ${d}?</b> ${si?'✅':'❌'} Elige la respuesta corta:`, html:true, o:[si?`Yes, ${s} has.`:`No, ${s} hasn't.`, si?`Yes, ${s} is.`:`No, ${s} isn't.`, si?`Yes, ${s} have.`:`No, ${s} haven't.`], a:0, why:"Con <b>has got</b> se contesta con <b>has / hasn't</b>."}; }
+      const a = P(ADJ.slice(0,8));
+      return {t:'quiz', q:`<b>Is ${s} ${a[0]}?</b> ${si?'✅':'❌'} Elige la respuesta corta:`, html:true, o:[si?`Yes, ${s} is.`:`No, ${s} isn't.`, si?`Yes, ${s} has.`:`No, ${s} hasn't.`, si?`Yes, ${s} are.`:`No, ${s} aren't.`], a:0, why:"Con <b>is</b> se contesta con <b>is / isn't</b>."}; },
+    ordena(){ const f = P(FRASES.concat(['He has got short blond hair','She has got long black hair','It has got four orange ears',"It hasn't got a nose",'The elephant is big'])); const w = f.split(' ');
+      return {t:'order', q:'Ordena la frase:', items: w.map((x,i)=> i===w.length-1 ? x+'.' : x)}; },
     dictado(){ const f = P(FRASES); return {t:'txt', q:'✍️ Dictado: escucha la frase y escríbela.', en:f, a:[f, f.replace("hasn't","has not")], why:'Fíjate en las mayúsculas y los espacios.'}; }
   },
 
@@ -139,6 +158,23 @@ TEMAS.push({
     { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' }, { t:'gen', g:'esTh' },
     { t:'gen', g:'dictTh' }, { t:'gen', g:'dictTh' },
     { t:'say', q:'Cuenta en inglés qué es Thanksgiving con 3 palabras que sepas.', a:'Por ejemplo: The pilgrims were hungry. The Indians share food. We celebrate together. Thank you!' }
+  ]},
+
+  // ------------------------------------------------ BIG TEST
+  { titulo:'Big Test · Repaso de todo', emoji:'🏆', pasos:[
+    { t:'learn', e:'🏆', h:'¡Big Test! Repaso de todo el tema', x:"En el <b>Big Test</b> entra <b>todo</b> lo de la Unit 2:<br>• <b>Body parts</b> (las 3 semanas) · <b>colours</b> · <b>numbers</b><br>• <b>have got / has got / hasn't got</b> y preguntas: <b>Has she got...? Yes, she has.</b><br>• <b>to be</b>: is / isn't · <b>Is he happy? No, he isn't.</b><br>• <b>Adjectives</b> y <b>descripciones</b> de personas y monstruos<br>• <b>From head to toe</b> y <b>Thanksgiving</b>" },
+    { t:'learn', e:'👾', h:'Describir personas y monstruos', x:"<b>She has got long blond hair. She has got green eyes.</b><br><b>He has got short brown hair. He is tall.</b><br><b>It has got five green eyes. It hasn't got a nose.</b><br>Orden: número + color/adjetivo + parte del cuerpo.", en:"She has got long blond hair. She has got green eyes. It has got five green eyes. It hasn't got a nose." },
+    { t:'gen', g:'trTodo' }, { t:'gen', g:'oyeTodo' }, { t:'gen', g:'escribeEs' }, { t:'gen', g:'escribeEs' },
+    { t:'gen', g:'hasHave' }, { t:'gen', g:'hasnt' }, { t:'gen', g:'hasnt' }, { t:'gen', g:'isnt' }, { t:'gen', g:'isnt' },
+    { t:'gen', g:'corta' }, { t:'gen', g:'corta' }, { t:'gen', g:'corta' },
+    { t:'gen', g:'headToe' }, { t:'gen', g:'headToe' }, { t:'gen', g:'headToe' },
+    { t:'gen', g:'ordena' }, { t:'gen', g:'ordena' }, { t:'gen', g:'color' }, { t:'gen', g:'numero' },
+    { t:'gen', g:'trAdj' }, { t:'gen', g:'trTh' }, { t:'gen', g:'isHas' },
+    { t:'match', q:'Une cada parte del cuerpo:', pares:[['head','cabeza'],['neck','cuello'],['shoulders','hombros'],['knees','rodillas'],['toes','dedos del pie'],['chest','pecho'],['back','espalda'],['hips','caderas']] },
+    { t:'sort', q:'¿Es una parte del cuerpo, un color o un adjetivo?', cajas:['Body part','Colour','Adjective'], items:[['tongue',0],['cheeks',0],['finger',0],['knees',0],['purple',1],['grey',1],['orange',1],['angry',2],['thin',2],['tall',2]] },
+    { t:'gen', g:'esTodo' }, { t:'gen', g:'esTodo' }, { t:'gen', g:'esTodo' }, { t:'gen', g:'dictado' }, { t:'gen', g:'dictado' },
+    { t:'say', q:"Describe a un monstruo en inglés con 3 frases (has got / hasn't got).", a:"Por ejemplo: It has got three blue eyes. It has got four arms. It hasn't got a nose." },
+    { t:'say', q:'Describe a un amigo o amiga: el pelo, los ojos y cómo es (is).', a:'Por ejemplo: She has got long brown hair. She has got blue eyes. She is happy.' }
   ]}
   ]
 });
