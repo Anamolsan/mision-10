@@ -15,6 +15,8 @@ window.CALENDARIO = [
     prepara:['Dónde hay agua en la Tierra y usos del agua salada y dulce','Río, afluente, cauce, caudal y curso','Partes del curso de un río','Cómo contaminamos el agua y cómo cuidarla','Lago, iceberg, ríos subterráneos y acuíferos','Ríos de España en el mapa y algún río de Aragón'] },
   { fecha:'2026-12-09', asig:'Mates · Cálculo', emoji:'➗', tema:'mates-t2', partes:[1,2],
     prepara:['Restas con llevada','Operaciones combinadas de sumas y restas (con y sin paréntesis)','Tablas de multiplicar hasta el 5'] },
+  { fecha:'2026-12-09', asig:'Inglés · Big Test', emoji:'🏆', tema:'ingles-t2', dia:5, partes:[0,1,2,3,4,5], nota:'Entra todo el tema',
+    prepara:['Body parts de las 3 semanas, colours y numbers 1-10',"have got / has got / hasn't got y preguntas (Has she got...? Yes, she has.)","Verb to be: is / isn't y preguntas (Is he happy? No, he isn't.)",'Adjectives y descripciones de personas y monstruos','From head to toe (I am a giraffe and I bend my neck)','Thanksgiving','Dictado de palabras y frases'] },
   { fecha:'2026-12-10', asig:'Naturales', emoji:'🐞', tema:'naturales-t2',
     prepara:['Las funciones vitales de los animales','Vertebrados e invertebrados','Los 6 grupos de invertebrados','Los moluscos: características y grupos','Los insectos: características y grupos'] },
   { fecha:'2026-12-10', asig:'Mates · Números, medida y geometría', emoji:'📐', tema:'mates-t2', partes:[3,4],

@@ -42,8 +42,8 @@ TEMAS.push({
   evaluacion: 1,
   emoji: '💂',
   color: '#3f51b5',
-  examen: 'Mini-test cada lunes · lunes 30: Thanksgiving',
-  fecha: '2026-11-30',
+  examen: 'Mini-test cada lunes · Big Test: miércoles 9 de diciembre',
+  fechas: ['2026-11-30', '2026-12-09'],
   libre: true,      // cada día es una semana: se pueden abrir en cualquier orden
   diaActual: 4,     // semana que toca ahora
 

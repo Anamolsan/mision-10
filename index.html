@@ -1426,7 +1426,7 @@ function papel(t, volver){
       <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin:0 0 12px"><input type="checkbox" id="sol" checked style="width:22px;height:22px"> Añadir hoja de soluciones para mamá o papá</label>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px"><b>Nivel:</b><div class="sw" id="nivel"><button class="chipb sel" data-v="normal">💪 Normal (unas 20 preguntas)</button><button class="chipb" data-v="dificil">🔥 Difícil (unas 30, más para escribir)</button></div></div>
       ${t.libre ? `<h3>✍️ Dictado de cada semana (como el mini-test)</h3><div class="papel-grid">${t.dias.map((d,k) => `<button class="big l" data-parte="${k}">${esc(d.titulo)}</button>`).join('')}</div><h3>🏆 Big Test: exámenes con todo el tema</h3>` : ''}
-      ${(() => { const cals = (window.CALENDARIO||[]).filter(e => e.tema === t.id && !(t.libre && e.dia !== undefined)).sort((a,b)=>a.fecha<b.fecha?-1:1);
+      ${(() => { const cals = (window.CALENDARIO||[]).filter(e => e.tema === t.id && !(t.libre && e.dia !== undefined && !e.partes)).sort((a,b)=>a.fecha<b.fecha?-1:1);
         const fila = ci => `<div class="papel-grid">${[1,2,3,4].map(n=>`<button class="big ${['','g','y','l'][n-1]}" data-n="${n}" data-c="${ci}">📄 Examen ${n}</button>`).join('')}</div>`;
         if (!cals.length) return fila(-1);
         return cals.map(e => `<h3 style="margin:14px 0 4px">📅 ${esc(e.asig)} · ${fechaLarga(e.fecha)}</h3><p style="margin:0 0 8px;font-size:.92rem;opacity:.8">Entra: ${(e.prepara||[]).map(esc).join(' · ')}</p>${fila(CALENDARIO.indexOf(e))}`).join(''); })()}</div>`;
