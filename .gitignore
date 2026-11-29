@@ -5,3 +5,7 @@ naturales tema 2/
 *.png
 *.jpg
 *.jpeg
+
+# Iconos de la app (sí se suben)
+!iconos/
+!iconos/*.png

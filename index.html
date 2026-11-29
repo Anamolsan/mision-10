@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Misión 10 · ¡A por el 10!</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f8fd8">
+<link rel="icon" type="image/png" href="iconos/icon-192.png">
+<link rel="apple-touch-icon" href="iconos/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Misión 10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -383,6 +389,94 @@ textarea.campo{font:inherit;font-size:1.05rem;resize:vertical}
   .stars{font-size:3rem}
 }
 @media (max-width:560px){.match{grid-template-columns:1fr 1.3fr;gap:6px}.match .opt{font-size:.92rem;padding:9px 8px}.hero h1{font-size:1.8rem}.hero .av{width:84px}.q{font-size:1.25rem}.lx{font-size:1.15rem}.titulo-tema{font-size:1.6rem}}
+/* pizarra (escribir con el dedo) */
+.pizarra-box{margin:0 0 14px;text-align:center}
+.pz-abre{font-size:1rem;padding:10px 16px}
+.pz{border:3px solid #d6e6f2;border-radius:18px;overflow:hidden;background:#fff}
+.pz canvas{display:block;width:100%;height:240px;touch-action:none;cursor:crosshair;background:repeating-linear-gradient(#fff 0 39px,#e6eff7 39px 40px)}
+.pz-bar{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#f3f8fc;border-top:2px solid #e3eef7}
+.pz-bar span{flex:1;text-align:left;font-size:.9rem;opacity:.7}
+.pz-bar button{background:#fff;border-radius:12px;padding:6px 10px;font-weight:600;box-shadow:0 2px 0 #c8dbea}
+/* colocar nombres de ríos */
+.chips-rio{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 10px}
+.chip-rio{background:#fff7d6;border:3px solid var(--sol);border-radius:99px;padding:8px 16px;font-size:1.15rem;font-weight:700;box-shadow:0 4px 0 var(--sol2)}
+.chip-rio.sel{background:var(--azul);border-color:var(--azul2);color:#fff;box-shadow:0 4px 0 var(--azul2);transform:translateY(-2px)}
+.chip-rio.ok{background:#dcf7e7;border-color:var(--ok);box-shadow:none;opacity:.55;text-decoration:line-through}
+.lbl.puesto{font-size:22px}
+svg.zoom .lbl.puesto{font-size:15px}
+svg.zoom .rhit{stroke-width:20}
+@media (max-width:560px){
+  .rhit{stroke-width:40}
+  svg.zoom .rhit{stroke-width:22}
+  .lbl.puesto{font-size:28px}
+  /* unir: palabras arriba, definiciones debajo */
+  .match{grid-template-columns:1fr!important}
+  .match .col:first-child{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-bottom:10px;border-bottom:3px dashed #d6e6f2}
+  .match .col:first-child .opt{flex:0 1 auto;text-align:center;font-weight:700}
+  .match .opt{font-size:1rem!important}
+  .pz canvas{height:220px}
+}
+/* exámenes en papel */
+.papel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:8px}
+.hoja{background:#fff;color:#111;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.15);padding:28px 30px;max-width:800px;margin:0 auto;font-size:15px;line-height:1.4}
+.pp-cab{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #1d3346;padding-bottom:10px;margin-bottom:10px;flex-wrap:wrap}
+.pp-logo{font-weight:700;color:#2f8fd8;letter-spacing:.08em;font-size:.85rem}
+.pp-datos{min-width:240px;display:grid;gap:10px;align-content:end}
+.pp-intro{font-size:.9rem;font-style:italic;margin:0 0 14px;opacity:.8}
+.pp{break-inside:avoid;page-break-inside:avoid;margin:0 0 16px;padding-bottom:10px;border-bottom:1px dashed #c9d6e0}
+.pp-q{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin-bottom:8px}
+.pp-q small{font-weight:400;opacity:.7}
+.pp-n{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #1d3346;display:grid;place-items:center;font-size:.9rem}
+.pp-ops{display:grid;gap:4px;padding-left:38px}
+.pp-ops.dos{grid-template-columns:1fr 1fr}
+.pp-ops .cuadro{width:22px;height:22px;border-radius:5px;border-width:2px}
+.pp-tf{display:flex;justify-content:space-between;gap:14px;padding-left:38px;align-items:baseline}
+.pp-vf{white-space:nowrap;font-weight:700}
+.pp-raya{border-bottom:1.5px solid #555;height:30px;margin-left:38px}
+.pp-linea{display:inline-block;border-bottom:1.5px solid #555;min-width:180px;height:1.2em;vertical-align:bottom}
+.pp-linea.corta{min-width:80px}
+.pp-sol{padding-left:38px;margin-top:6px}
+.pp-caja{margin:4px 0 6px 38px;border:1.5px solid #999;border-radius:8px;height:120px;padding:4px 8px}
+.pp-fig{display:flex;justify-content:center;margin:4px 0 8px}
+.pp-fig .cuenta,.pp-fig .grande-txt{background:#fff;border-color:#bbb;font-size:1.7rem}
+.pp-fig svg{max-width:220px;height:auto}
+.pp-une{display:grid;grid-template-columns:1fr 1fr;gap:0 70px;padding-left:38px}
+.pp-u{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:8px 0;min-height:24px;text-align:right}
+.pp-u.d{justify-content:flex-start;text-align:left}
+.pp-u i{font-style:normal;font-size:.8rem}
+.pp-ord{display:flex;flex-wrap:wrap;gap:8px 18px;padding-left:38px}
+.pp-ord b{font-size:1.3rem;font-weight:400}
+.pp-banco{padding-left:38px;margin-bottom:8px;font-weight:600}
+.pp-tabla{margin-left:38px;width:calc(100% - 38px);border-collapse:collapse;table-layout:fixed}
+.pp-tabla th{border:1.5px solid #555;padding:4px;font-size:.95rem}
+.pp-tabla td{border:1.5px solid #555;height:120px}
+.pp-dib{display:flex;justify-content:center}
+.pp-dib svg{width:100%;max-width:560px;height:auto}
+.pp-dib.ara svg{max-width:340px}
+.pp-lista{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;padding-left:38px;margin-top:8px}
+.pp-lista.dict{grid-template-columns:1fr}
+.pp-lista.dict .pp-linea{min-width:70%}
+.pp-solbox{border:2px solid #2fb36d;border-radius:10px;padding:10px 14px;margin:10px 0;line-height:1.7}
+.salto{break-before:page;page-break-before:always;height:20px}
+@media (max-width:560px){ .hoja{padding:16px 12px;font-size:14px} .pp-ops.dos,.pp-lista{grid-template-columns:1fr} .pp-une{gap:0 24px;padding-left:0} }
+@media print{
+  @page{margin:12mm}
+  body{background:#fff!important}
+  #deco,.olas,.noprint,.toast,.conf,.chispa,.flota{display:none!important}
+  #app{max-width:none;padding:0}
+  .hoja{box-shadow:none;padding:0;max-width:none;border-radius:0}
+  .pp-dib svg{max-width:420px}
+  .pp-dib.ara svg{max-width:250px}
+}
+.display.letras{max-width:520px;font-size:2rem;min-height:64px;word-break:break-word;letter-spacing:.04em}
+.kb{display:grid;gap:6px;max-width:560px;margin:0 auto}
+.kb-f{display:flex;gap:5px;justify-content:center}
+.kb .tecla{flex:1;min-width:0;max-width:52px;font-size:1.35rem;padding:10px 0}
+.kb .tecla.esp{max-width:none;flex:4;font-size:1rem}
+.kb .tecla.may,.kb .tecla.borra-t{max-width:64px;flex:1.4}
+.kb .tecla.may.on{background:var(--azul);color:#fff;border-color:var(--azul2)}
+.kb .tecla.ok-t{max-width:80px;flex:1.6}
+@media (max-width:560px){ .kb{gap:5px} .kb-f{gap:3px} .kb .tecla{font-size:1.1rem;padding:9px 0;border-radius:10px;border-width:2px} }
 </style>
 </head>
 <body data-fondo="mar">
@@ -658,13 +752,95 @@ const PELOS = [['negro','#24190f'],['castosc','#4a2c1a'],['castano','#7a4a2a'],[
 const PEINADOS = [['corto','Corto'],['flequillo','Flequillo'],['pincho','Pincho'],['rizado','Rizado'],['largo','Largo'],['ondulado','Ondulado'],['coleta','Coleta'],['moño','Moño']];
 const OJOS = [['marron','#5a3a22'],['negro','#1d1d1d'],['verde','#3c8a4a'],['azul','#3a78c9'],['miel','#b07a2a']];
 const CAMISETAS = [['espana','España','#f7f3e8','#7a1f2b'],['roja','Roja','#d62828','#ffd23f'],['azul','Azul','#2f6fd8','#ffffff'],['verde','Verde','#2fb36d','#ffffff'],['negra','Negra','#2b2b2b','#ffd23f'],['morada','Morada','#7b4fd8','#ffffff'],['rosa','Rosa','#ff7eb6','#ffffff'],['amarilla','Amarilla','#ffd23f','#1d3346']];
-const IDEAS = [
-  {piel:1, pelo:'ondulado', colorPelo:'castclaro', ojos:'marron', camiseta:'espana', dorsal:7},
-  {piel:1, pelo:'flequillo', colorPelo:'castosc', ojos:'marron', camiseta:'espana', dorsal:15},
-  {piel:1, pelo:'largo', colorPelo:'castosc', ojos:'marron', camiseta:'espana', dorsal:21},
-  {piel:1, pelo:'corto', colorPelo:'castosc', ojos:'marron', camiseta:'espana', dorsal:26}
-];
-const PJ_DEF = {piel:1, pelo:'corto', colorPelo:'castosc', ojos:'marron', camiseta:'espana', dorsal:10};
+const PJ_DEF = {piel:1, pelo:'corto', colorPelo:'castosc', ojos:'marron', camiseta:'azul', dorsal:10, ropa:'camiseta', disfraz:'nada'};
+// ---------- ropa y disfraces (dibujados, sin emojis) ----------
+const TIPOS_ROPA = [['camiseta','Camiseta'],['sudadera','Sudadera'],['camisa','Camisa'],['rayas','Rayas'],['peto','Peto'],['vestido','Vestido'],['chandal','Chándal']];
+const DISFRACES = [['nada','Sin disfraz'],['superheroe','Superhéroe'],['astronauta','Astronauta'],['bombero','Bombero/a'],['mago','Mago/a'],['pirata','Pirata'],['princesa','Princesa'],['caballero','Caballero'],['medico','Médico/a'],['chef','Chef'],['ninja','Ninja'],['explorador','Explorador/a']];
+const TORSO = 'M12,122 C12,96 24,84 40,80 L60,80 C76,84 88,96 88,122Z';
+const torso = (f, b, w=2.5) => `<path d="${TORSO}" fill="${f}" stroke="${b}" stroke-width="${w}"/>`;
+const enTorso = cont => `<clipPath id="clipTorso"><path d="${TORSO}"/></clipPath><g clip-path="url(#clipTorso)">${cont}</g>`;
+const estrellaEn = (x, y, r, col) => `<polygon transform="translate(${x},${y})" points="${estrella5(r, r*.45, 0)}" fill="${col}"/>`;
+
+// devuelve {atras, cuerpo, sombrero, tapaGorro}: atras va detrás del cuerpo, sombrero encima de la cabeza
+function ropaSVG(c, num){
+  const cam = CAMISETAS.find(x=>x[0]===c.camiseta) || CAMISETAS[2];
+  const f = cam[2], b = cam[3], osc = tono_(f, -.18);
+  const d = c.disfraz && c.disfraz !== 'nada' ? c.disfraz : null;
+  const dorsal = `<text x="50" y="114" font-size="17" font-weight="700" text-anchor="middle" fill="${b}" font-family="Fredoka,Trebuchet MS,sans-serif">${esc(num)}</text>`;
+  if (!d){
+    const r = c.ropa || 'camiseta';
+    if (r === 'sudadera') return {cuerpo: torso(f, osc) + `<path d="M33,83 Q50,99 67,83 Q66,77 60,79 Q50,88 40,79 Q34,77 33,83Z" fill="${osc}"/>
+      <path d="M46,90 L45,102 M54,90 L55,102" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="103" r="1.8" fill="#fff"/><circle cx="55" cy="103" r="1.8" fill="#fff"/>
+      <path d="M33,109 L67,109 L63,122 L37,122Z" fill="${osc}"/>`};
+    if (r === 'camisa') return {cuerpo: torso(f, osc) + `<path d="M50,90 L50,122" stroke="${osc}" stroke-width="2"/>${[98,106,114].map(y=>`<circle cx="50" cy="${y}" r="1.8" fill="${b}"/>`).join('')}
+      <path d="M40,79 L50,91 L42,95Z M60,79 L50,91 L58,95Z" fill="#fff" stroke="${osc}" stroke-width="1.5" stroke-linejoin="round"/><rect x="58" y="98" width="12" height="9" rx="2" fill="none" stroke="${osc}" stroke-width="1.5"/>`};
+    if (r === 'rayas') return {cuerpo: torso(f, osc) + enTorso([90,98,106,114,122].map(y=>`<rect x="0" y="${y}" width="100" height="4" fill="${b}"/>`).join('')) + `<path d="M40,80 Q50,88 60,80" fill="none" stroke="${osc}" stroke-width="3"/>`};
+    if (r === 'peto') return {cuerpo: torso(tono_(f, .7), tono_(f,.3)) + `<path d="M40,80 Q50,88 60,80" fill="none" stroke="${tono_(f,.3)}" stroke-width="3"/>
+      <path d="M33,96 L67,96 L72,122 L28,122Z" fill="${f}" stroke="${osc}" stroke-width="2"/><path d="M36,82 L38,97 M64,82 L62,97" stroke="${f}" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="38" cy="98" r="2.5" fill="#ffd23f"/><circle cx="62" cy="98" r="2.5" fill="#ffd23f"/><rect x="43" y="102" width="14" height="10" rx="2" fill="none" stroke="${osc}" stroke-width="1.5"/>`};
+    if (r === 'vestido') return {cuerpo: `<path d="M38,80 L62,80 C70,86 71,94 68,100 L90,122 L10,122 L32,100 C29,94 30,86 38,80Z" fill="${f}" stroke="${osc}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M31,100 L69,100" stroke="${b}" stroke-width="3.5"/><circle cx="50" cy="100" r="3" fill="${b}"/><path d="M40,80 Q50,88 60,80" fill="none" stroke="${osc}" stroke-width="2.5"/>`};
+    if (r === 'chandal') return {cuerpo: torso(f, osc) + `<path d="M50,84 L50,122" stroke="#ddd" stroke-width="2.5"/><rect x="48.5" y="88" width="3" height="6" rx="1" fill="#bbb"/>
+      <path d="M22,96 L14,122 M78,96 L86,122" stroke="#fff" stroke-width="3.5"/><path d="M38,79 Q50,90 62,79 L62,84 Q50,94 38,84Z" fill="${osc}"/>`};
+    // camiseta (de fútbol o normal, con dorsal)
+    return {cuerpo: torso(f, b) + `<path d="M40,80 L50,92 L60,80" fill="none" stroke="${b}" stroke-width="4" stroke-linejoin="round"/>` +
+      (c.camiseta==='espana' ? `<path d="M41,82 L50,93 L59,82" fill="none" stroke="#d4a72c" stroke-width="1.5"/>` : '') + dorsal};
+  }
+  switch (d){
+    case 'superheroe': return {
+      atras:`<path d="M30,78 Q14,96 0,122 L100,122 Q86,96 70,78Z" fill="#e5534b" stroke="#b83a33" stroke-width="2"/>`,
+      cuerpo: torso('#2f6fd8', '#1c4fa8') + `<path d="M22,112 L78,112" stroke="#ffd23f" stroke-width="4"/><path d="M40,98 L50,90 L60,98 L50,108Z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.5"/>${estrellaEn(50,99,6,'#e5534b')}`,
+      cara:`<path fill-rule="evenodd" fill="#e5534b" d="M27,44 Q50,36 73,44 L71,55 Q60,53 55,56 L50,53 L45,56 Q40,53 29,55Z M34.5,49 a6,5.5 0 1,0 12,0 a6,5.5 0 1,0 -12,0Z M53.5,49 a6,5.5 0 1,0 12,0 a6,5.5 0 1,0 -12,0Z"/>`};
+    case 'astronauta': return {
+      atras:`<rect x="18" y="84" width="64" height="30" rx="8" fill="#b0bec5"/>`,
+      cuerpo: torso('#eceff1', '#90a4ae') + `<ellipse cx="50" cy="82" rx="16" ry="5" fill="#cfd8dc" stroke="#90a4ae" stroke-width="2"/>
+        <rect x="58" y="96" width="14" height="9" rx="1.5" fill="#2f6fd8"/>${estrellaEn(65,100.5,3,'#fff')}<rect x="30" y="100" width="16" height="12" rx="2" fill="#cfd8dc" stroke="#90a4ae"/>
+        <circle cx="34" cy="106" r="2" fill="#e5534b"/><circle cx="41" cy="106" r="2" fill="#2fb36d"/>`,
+      sombrero:`<circle cx="50" cy="46" r="36" fill="#bfe3ff" fill-opacity=".22" stroke="#cfd8dc" stroke-width="4"/><path d="M28,28 Q36,16 50,13" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>`, tapaGorro:true};
+    case 'bombero': return {
+      cuerpo: torso('#3b4a6b', '#26324a') + `<rect x="13" y="104" width="74" height="5" fill="#ffd23f"/><rect x="13" y="110" width="74" height="2.5" fill="#cfd8dc"/>
+        <path d="M50,82 L50,122" stroke="#26324a" stroke-width="2"/><path d="M40,80 L50,90 L60,80" fill="none" stroke="#ffd23f" stroke-width="3"/>`,
+      sombrero:`<path d="M22,34 C20,4 80,4 78,34Z" fill="#e5534b" stroke="#b83a33" stroke-width="2"/><ellipse cx="50" cy="34" rx="33" ry="5" fill="#c9433c"/>
+        <path d="M50,8 L50,32" stroke="#b83a33" stroke-width="3"/><circle cx="50" cy="22" r="6" fill="#ffd23f" stroke="#d39a00" stroke-width="1.5"/>`, tapaGorro:true};
+    case 'mago': return {
+      cuerpo: torso('#5b40b8', '#3d2a85') + `${estrellaEn(30,104,4,'#ffd23f')}${estrellaEn(68,112,3.5,'#ffd23f')}${estrellaEn(52,118,3,'#fff')}
+        <path d="M40,80 L50,96 L60,80" fill="#3d2a85"/><path d="M14,110 Q50,104 86,110" stroke="#ffd23f" stroke-width="2.5" fill="none"/>`,
+      sombrero:`<path d="M27,24 L52,-24 L73,24Z" fill="#5b40b8" stroke="#3d2a85" stroke-width="2" stroke-linejoin="round"/><ellipse cx="50" cy="24" rx="30" ry="6" fill="#3d2a85"/>
+        ${estrellaEn(50,6,5,'#ffd23f')}${estrellaEn(60,16,3,'#ffd23f')}<path d="M52,-24 Q62,-22 64,-14" stroke="#ffd23f" stroke-width="2" fill="none"/>`, tapaGorro:true};
+    case 'pirata': return {
+      cuerpo: torso('#fff', '#999') + enTorso([88,96,104,112,120].map(y=>`<rect x="0" y="${y}" width="100" height="4" fill="#e5534b"/>`).join('')) +
+        `<path d="M14,122 C14,98 24,86 38,81 L42,122Z M86,122 C86,98 76,86 62,81 L58,122Z" fill="#7a4a2a"/><rect x="14" y="108" width="72" height="6" fill="#1d1d1d"/><rect x="45" y="107" width="10" height="8" rx="1.5" fill="#ffd23f"/>`,
+      sombrero:`<path d="M23,36 C22,12 78,12 77,36 Q50,28 23,36Z" fill="#e5534b"/>${[[34,24],[50,20],[64,26]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('')}<path d="M77,30 L88,24 L86,34Z M77,32 L90,36 L84,42Z" fill="#e5534b"/>`,
+      cara:`<path d="M30,38 L72,52" stroke="#1d1d1d" stroke-width="2"/><ellipse cx="60" cy="49" rx="6.5" ry="6" fill="#1d1d1d"/>`, tapaGorro:true};
+    case 'princesa': return {
+      cuerpo:`<path d="M38,80 L62,80 C70,86 71,94 68,100 L92,122 L8,122 L32,100 C29,94 30,86 38,80Z" fill="#ff8fc7" stroke="#d9539a" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M31,100 Q50,106 69,100" stroke="#ffd23f" stroke-width="3" fill="none"/><path d="M22,114 Q50,120 78,114" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="3 4"/>
+        <path d="M40,80 Q50,90 60,80" fill="none" stroke="#ffd23f" stroke-width="2.5"/><circle cx="50" cy="90" r="2.8" fill="#49b6ff"/>`,
+      sombrero:`<g transform="translate(50,17)"><path d="M-18,4 L-20,-14 L-10,-4 L0,-18 L10,-4 L20,-14 L18,4Z" fill="#ffd23f" stroke="#d39a00" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="-2" r="3" fill="#ff5fa2"/></g>`, tapaGorro:true};
+    case 'caballero': return {
+      atras:`<path d="M30,78 Q14,96 2,122 L98,122 Q86,96 70,78Z" fill="#2f6fd8" stroke="#1c4fa8" stroke-width="2"/>`,
+      cuerpo: torso('#b0bec5', '#78909c') + `<path d="M24,90 Q50,84 76,90 M18,104 Q50,98 82,104" stroke="#78909c" stroke-width="2" fill="none"/>
+        <path d="M38,92 L62,92 L62,108 Q50,120 38,108Z" fill="#fff" stroke="#78909c" stroke-width="2"/><path d="M50,94 L50,114 M41,102 L59,102" stroke="#e5534b" stroke-width="4"/>`};
+    case 'medico': return {
+      cuerpo: torso('#ffffff', '#b0bec5') + `<path d="M40,80 L50,96 L60,80Z" fill="#7cc4e8"/><path d="M40,80 L46,100 L42,122 M60,80 L54,100 L58,122" stroke="#b0bec5" stroke-width="2" fill="none"/>
+        <path d="M38,84 Q32,104 46,108 Q56,108 58,98" stroke="#455a64" stroke-width="2.5" fill="none"/><circle cx="58" cy="96" r="3.5" fill="#90a4ae" stroke="#455a64" stroke-width="1.5"/>
+        <rect x="64" y="100" width="12" height="10" rx="1.5" fill="none" stroke="#b0bec5" stroke-width="1.5"/><path d="M68,96 L68,104" stroke="#2f6fd8" stroke-width="2"/><path d="M28,98 L28,106 M24,102 L32,102" stroke="#e5534b" stroke-width="3"/>`};
+    case 'chef': return {
+      cuerpo: torso('#ffffff', '#b0bec5') + `${[96,104,112].map(y=>`<circle cx="44" cy="${y}" r="2" fill="#90a4ae"/><circle cx="56" cy="${y}" r="2" fill="#90a4ae"/>`).join('')}
+        <path d="M36,82 Q50,92 64,82 L60,90 Q50,96 40,90Z" fill="#e5534b"/>`,
+      sombrero:`<rect x="30" y="12" width="40" height="12" rx="2" fill="#fff" stroke="#cfd8dc" stroke-width="2"/><circle cx="36" cy="6" r="11" fill="#fff" stroke="#cfd8dc" stroke-width="2"/><circle cx="64" cy="6" r="11" fill="#fff" stroke="#cfd8dc" stroke-width="2"/><circle cx="50" cy="0" r="13" fill="#fff" stroke="#cfd8dc" stroke-width="2"/><rect x="31" y="10" width="38" height="8" fill="#fff"/>`, tapaGorro:true};
+    case 'ninja': return {
+      cuerpo: torso('#2b2b2b', '#111') + `<path d="M38,80 L50,96 L62,80" fill="none" stroke="#444" stroke-width="3"/><rect x="13" y="106" width="74" height="6" fill="#e5534b"/><path d="M58,112 L64,122 M62,112 L70,121" stroke="#e5534b" stroke-width="3"/>`,
+      cara:`<path d="M24,52 Q50,46 76,52 L76,64 Q50,82 24,64Z" fill="#2b2b2b"/>`,
+      sombrero:`<path d="M23,36 Q50,28 77,36 L77,30 Q50,22 23,30Z" fill="#e5534b"/><path d="M77,32 Q86,30 92,38 M77,34 Q84,38 86,46" stroke="#e5534b" stroke-width="3.5" fill="none" stroke-linecap="round"/>`};
+    case 'explorador': return {
+      cuerpo: torso('#c8b27a', '#8d7a4a') + `<path d="M40,80 L50,90 L60,80 L58,86 L50,94 L42,86Z" fill="#a8935e"/><rect x="26" y="98" width="14" height="11" rx="2" fill="#a8935e"/><rect x="60" y="98" width="14" height="11" rx="2" fill="#a8935e"/>
+        <path d="M30,82 L70,120" stroke="#7a4a2a" stroke-width="4"/><circle cx="66" cy="116" r="6" fill="#3a6fd8" stroke="#7a4a2a" stroke-width="2"/>`,
+      sombrero:`<ellipse cx="50" cy="26" rx="34" ry="7" fill="#b89b5e" stroke="#8d7a4a" stroke-width="1.5"/><path d="M30,26 C30,4 70,4 70,26Z" fill="#c8b27a" stroke="#8d7a4a" stroke-width="1.5"/><rect x="30" y="18" width="40" height="5" fill="#7a4a2a"/>`, tapaGorro:true};
+  }
+  return {cuerpo: torso(f, b)};
+}
+
 const ESPECIES = [
   ['humano','Niño/a','🧒'],['gato','Gato','🐱'],['perro','Perro','🐶'],['oso','Oso','🐻'],['conejo','Conejo','🐰'],['zorro','Zorro','🦊'],['panda','Panda','🐼'],['rana','Rana','🐸'],
   ['unicornio','Unicornio','🦄'],['dragon','Dragón','🐲'],['robot','Robot','🤖'],['alien','Extraterrestre','👽'],['monstruo','Monstruo','👾']
@@ -749,16 +925,18 @@ function personaje(cfg, opts){
   const pos = {gafas:[50,50,36], bufanda:[50,84,28], cascos:[50,44,60]}[a[0]];
   const ax = pos ? pos[0] : a[3], ay = pos ? pos[1] : Math.max(a[4], 10), as = pos ? pos[2] : a[5];
   const num = c.camiseta ? String(c.dorsal ?? '').slice(0,2) : '';
+  const ropa = ropaSVG(c, num);
+  const accTop = ACC_DIB[a[0]] && ACC_DIB[a[0]][0] === 'top';
   const cuello = esp==='robot' ? '#90a4ae' : fur;
   return `<svg class="gota ${o.bob?'bob':''}" viewBox="0 -10 100 132" xmlns="http://www.w3.org/2000/svg">
-    <path d="M12,122 C12,96 24,84 40,80 L60,80 C76,84 88,96 88,122Z" fill="${cam[2]}" stroke="${cam[3]}" stroke-width="2.5"/>
-    <path d="M40,80 L50,92 L60,80" fill="none" stroke="${cam[3]}" stroke-width="4" stroke-linejoin="round"/>
-    ${c.camiseta==='espana'?`<path d="M41,82 L50,93 L59,82" fill="none" stroke="#d4a72c" stroke-width="1.5"/>`:''}
-    <text x="50" y="114" font-size="17" font-weight="700" text-anchor="middle" fill="${cam[3]}" font-family="Fredoka,Trebuchet MS,sans-serif">${esc(num)}</text>
+    ${ropa.atras||''}
+    ${ropa.cuerpo}
     ${atras}
     <rect x="44" y="64" width="12" height="18" rx="5" fill="${cuello}"/>
     ${cabeza}
-    ${dibAcc(a[0], {top:[50, esp==='humano'?15:(esp==='conejo'||esp==='unicornio'?6:18)], topR:[70,24], eyes:[50,49], neck:[50,80]}, .85)}
+    ${ropa.cara||''}
+    ${ropa.sombrero||''}
+    ${ropa.tapaGorro && accTop ? '' : dibAcc(a[0], {top:[50, esp==='humano'?15:(esp==='conejo'||esp==='unicornio'?6:18)], topR:[70,24], eyes:[50,49], neck:[50,80]}, .85)}
     ${dibMasc(m[0])}
   </svg>`;
 }
@@ -782,14 +960,15 @@ function editaPersonaje({nuevo, alTerminar, volver}){
       <div class="pj-opts">
         <div class="panel"><h3>🦸 ¿Qué quieres ser?</h3><div class="sw esp" data-k="especie">${ESPECIES.map(([id,n])=>`<button class="espbtn" data-v="${id}">${personaje(Object.assign({}, PJ_DEF, {especie:id, pelo:'corto'}))}<small>${n}</small></button>`).join('')}</div></div>
         <div class="panel solo-animal"><h3>🎨 Color</h3><div class="sw" data-k="pelaje">${PELAJES.map(c=>`<button class="dot" data-v="${c}" style="background:${c}"></button>`).join('')}</div></div>
-        <div class="panel solo-humano"><h3>⚡ Ideas rápidas</h3><div class="sw ideas">${IDEAS.map((x,i)=>`<button class="ideabtn" data-i="${i}">${personaje(x)}</button>`).join('')}</div></div>
         <div class="panel"><h3>💧 Color de tu Gotita</h3><div class="sw" id="gcol">${coloresMios().map(c=>`<button class="dot" data-g="${c[0]}" style="background:${c[2]==='url(#arco)'?'linear-gradient(#ff6b6b,#ffd23f,#5fd47a,#49b6ff,#a98bff)':c[2]};border-color:${c[3]}"></button>`).join('')}</div><p style="margin:8px 0 0;font-size:.85rem;opacity:.7">✨ El dorado y el arcoíris están en la tienda.</p></div>
         <div class="panel solo-humano"><h3>🎨 Piel</h3>${sw(PIELES,'piel',(c,i)=>`<button class="dot" data-v="${i}" style="background:${c}"></button>`)}</div>
         <div class="panel solo-humano"><h3>💇 Peinado</h3>${sw(PEINADOS,'pelo',([id,n])=>`<button class="chipb" data-v="${id}">${n}</button>`)}</div>
         <div class="panel solo-pelo"><h3>🖍️ Color de pelo <small style="font-weight:400">(o crin del unicornio)</small></h3>${sw(PELOS,'colorPelo',([id,c])=>`<button class="dot" data-v="${id}" style="background:${c}"></button>`)}</div>
         <div class="panel"><h3>👀 Ojos</h3>${sw(OJOS,'ojos',([id,c])=>`<button class="dot" data-v="${id}" style="background:${c}"></button>`)}</div>
-        <div class="panel"><h3>👕 Camiseta</h3>${sw(CAMISETAS,'camiseta',([id,n,f,b])=>`<button class="chipb" data-v="${id}" style="background:${f};color:${b};border-color:${b}">${n}</button>`)}
-          <p style="margin:10px 0 4px;font-weight:600">Dorsal:</p><input id="dorsal" type="number" min="0" max="99" class="campo" style="max-width:120px;font-size:1.3rem;padding:8px"></div>
+        <div class="panel"><h3>👕 Ropa</h3><div class="sw esp" data-k="ropa">${TIPOS_ROPA.map(([id,n])=>`<button class="espbtn ropabtn" data-v="${id}"></button>`).join('')}</div>
+          <p style="margin:10px 0 4px;font-weight:600">Color:</p>${sw(CAMISETAS,'camiseta',([id,n,f,b])=>`<button class="chipb" data-v="${id}" style="background:${f};color:${b};border-color:${b}">${n}</button>`)}
+          <div id="dorsalbox"><p style="margin:10px 0 4px;font-weight:600">Dorsal:</p><input id="dorsal" type="number" min="0" max="99" class="campo" style="max-width:120px;font-size:1.3rem;padding:8px"></div></div>
+        <div class="panel"><h3>🎭 Disfraces</h3><div class="sw esp" data-k="disfraz">${DISFRACES.map(([id,n])=>`<button class="espbtn disfbtn" data-v="${id}"></button>`).join('')}</div></div>
       </div>
     </div>`;
   const pinta = () => {
@@ -799,12 +978,15 @@ function editaPersonaje({nuevo, alTerminar, volver}){
     app.querySelectorAll('.solo-humano').forEach(x => x.style.display = esp==='humano' ? '' : 'none');
     app.querySelectorAll('.solo-animal').forEach(x => x.style.display = esp==='humano' ? 'none' : '');
     app.querySelectorAll('.solo-pelo').forEach(x => x.style.display = (esp==='humano'||esp==='unicornio') ? '' : 'none');
+    // miniaturas de ropa y disfraces con el personaje de cada uno
+    app.querySelectorAll('.ropabtn').forEach(b => { const n = TIPOS_ROPA.find(x=>x[0]===b.dataset.v)[1]; b.innerHTML = personaje(Object.assign({}, cfg, {ropa:b.dataset.v, disfraz:'nada'})) + `<small>${n}</small>`; });
+    app.querySelectorAll('.disfbtn').forEach(b => { const n = DISFRACES.find(x=>x[0]===b.dataset.v)[1]; b.innerHTML = personaje(Object.assign({}, cfg, {disfraz:b.dataset.v})) + `<small>${n}</small>`; });
+    app.querySelector('#dorsalbox').style.display = (cfg.disfraz||'nada')==='nada' && (cfg.ropa||'camiseta')==='camiseta' ? '' : 'none';
     app.querySelector('#prevg').innerHTML = gotita('feliz2', {color:gotaColor, acc:'nada', mascota:'nada', bob:true});
     app.querySelectorAll('#gcol .dot').forEach(b => b.classList.toggle('sel', b.dataset.g===gotaColor));
   };
-  app.querySelectorAll('.sw[data-k]').forEach(s => s.querySelectorAll('button').forEach(b => b.onclick = () => { const k=s.dataset.k; cfg[k] = k==='piel' ? +b.dataset.v : b.dataset.v; if (k==='especie') cfg.pelaje = PELAJE_DEF[cfg.especie]; tono([900]); pinta(); }));
+  app.querySelectorAll('.sw[data-k]').forEach(s => s.querySelectorAll('button').forEach(b => b.onclick = () => { const k=s.dataset.k; cfg[k] = k==='piel' ? +b.dataset.v : b.dataset.v; if (k==='especie') cfg.pelaje = PELAJE_DEF[cfg.especie]; if (k==='ropa' || k==='camiseta') cfg.disfraz = 'nada'; tono([900]); pinta(); }));
   app.querySelectorAll('#gcol .dot').forEach(b => b.onclick = () => { gotaColor = b.dataset.g; tono([900,1200]); pinta(); });
-  app.querySelectorAll('.ideabtn').forEach(b => b.onclick = () => { cfg = Object.assign({}, IDEAS[+b.dataset.i]); app.querySelector('#dorsal').value = cfg.dorsal; tono([700,900]); pinta(); });
   const dor = app.querySelector('#dorsal'); dor.value = cfg.dorsal; dor.oninput = () => { cfg.dorsal = String(dor.value).replace(/\D/g,'').slice(0,2); pinta(); };
   app.querySelector('.back').onclick = volver;
   app.querySelector('#listo').onclick = () => {
@@ -947,22 +1129,26 @@ const VCOL = {atl:'#f39a1e', med:'#e05fb7', can:'#5bbf3a', ara:'#2f8fd8'};
 const VNOM = {atl:'Atlántica', med:'Mediterránea', can:'Cantábrica', ara:'Ríos de Aragón'};
 const px = ([lon,lat]) => [((lon+9.7)*60).toFixed(1), ((44.1-lat)*78).toFixed(1)];
 const pts = arr => arr.map(p => px(p).join(',')).join(' ');
-function mapaSVG(t, modo, conAra){
-  const m = t.mapa, quiz = modo==='quiz';
-  let s = `<svg viewBox="0 0 850 650" xmlns="http://www.w3.org/2000/svg"><rect width="850" height="650" fill="#a9dcff"/>`;
+// zona de Aragón ampliada (para que los ríos pequeños se vean y se puedan tocar)
+function cajaAragon(m){ const xy = m.aragon.map(px).map(([x,y])=>[+x,+y]); const xs=xy.map(a=>a[0]), ys=xy.map(a=>a[1]);
+  const x0=Math.min(...xs)-30, y0=Math.min(...ys)-28, x1=Math.max(...xs)+30, y1=Math.max(...ys)+28; return [x0,y0,x1-x0,y1-y0].map(v=>Math.round(v)).join(' '); }
+function mapaSVG(t, modo, conAra, zoom){
+  const m = t.mapa, quiz = modo==='quiz' || modo==='coloca';
+  if (modo==='ara') zoom = true;
+  let s = `<svg viewBox="${zoom?cajaAragon(m):'0 0 850 650'}" class="${zoom?'zoom':''}" xmlns="http://www.w3.org/2000/svg"><rect width="850" height="650" fill="#a9dcff"/>`;
   s += `<polygon points="${pts(m.francia)}" fill="#e9e4d8" stroke="#b8ad95" stroke-width="2"/>`;
   s += `<polygon points="${pts(m.portugal)}" fill="#e9e4d8" stroke="#b8ad95" stroke-width="2"/>`;
   s += `<polygon points="${pts(m.espana)}" fill="#fff4dc" stroke="#9a8a66" stroke-width="2.5"/>`;
   m.islas.forEach(i => s += `<polygon points="${pts(i)}" fill="#fff4dc" stroke="#9a8a66" stroke-width="2"/>`);
-  if (modo==='ara') s += `<polygon points="${pts(m.aragon)}" fill="#ffe08a" stroke="#c99a00" stroke-width="3" stroke-dasharray="7 5"/>`;
+  if (zoom) s += `<polygon points="${pts(m.aragon)}" fill="#ffe08a" stroke="#c99a00" stroke-width="3" stroke-dasharray="7 5"/>`;
   s += `<text class="lbl" x="645" y="40" style="font-size:16px;fill:#7b6d55">FRANCIA</text><text class="lbl" x="60" y="335" style="font-size:16px;fill:#7b6d55">PORTUGAL</text>
         <text class="lbl" x="230" y="25" style="fill:#1c5f99">Mar Cantábrico</text><text class="lbl" x="8" y="600" style="fill:#1c5f99">Océano Atlántico</text><text class="lbl" x="560" y="560" style="fill:#1c5f99">Mar Mediterráneo</text>`;
-  if (modo==='ara') s += `<text class="lbl" x="${px([-0.95,41.05])[0]}" y="${px([-0.95,41.05])[1]}" style="fill:#8a6500">ARAGÓN</text>`;
+  if (modo==='ara' || zoom) s += `<text class="lbl" x="${px([-1.3,40.55])[0]}" y="${px([-1.3,40.55])[1]}" style="fill:#8a6500">ARAGÓN</text>`;
   m.rios.forEach(r => {
     const resalta = !quiz && (modo==='all' || r.v===modo || (modo==='ara' && r.id==='ebro'));
     if (r.v==='ara' && modo!=='ara' && modo!=='all' && !(quiz && conAra)) return;
     const col = quiz ? '#2f8fd8' : (resalta ? VCOL[r.v] : '#8fbfe0');
-    s += `<polyline id="rv-${r.id}" class="river" points="${pts(r.p)}" stroke="${col}" stroke-width="${resalta?7:(r.v==='ara'?3:4)}"/>`;
+    s += `<polyline id="rv-${r.id}" class="river" points="${pts(r.p)}" stroke="${col}" stroke-width="${resalta?7:zoom?5:(r.v==='ara'?3:4)}"/>`;
     if (quiz) s += `<polyline class="rhit" data-r="${r.id}" points="${pts(r.p)}"/>`;
     const mid = px(r.p[Math.floor(r.p.length/2)]);
     s += `<text class="lbl" id="lb-${r.id}" x="${+mid[0]+8}" y="${+mid[1]-8}" ${(!quiz&&resalta)?'':'style="display:none"'}>${r.n}</text>`;
@@ -970,6 +1156,165 @@ function mapaSVG(t, modo, conAra){
   m.ciudades.forEach(c => { const [x,y]=px(c.p); s += `<circle cx="${x}" cy="${y}" r="6" fill="#d9534f" stroke="#fff" stroke-width="2"/><text class="lbl" x="${+x+9}" y="${+y+18}" style="font-size:13px">${c.n}</text>`; });
   return s + '</svg>';
 }
+
+// ---------- exámenes en papel (para imprimir o guardar en PDF) ----------
+function azarFijo(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function conAzar(seed, fn){ const orig = Math.random; Math.random = azarFijo(seed); try { return fn(); } finally { Math.random = orig; } }
+const numSemilla = txt => [...String(txt)].reduce((h,c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+const esDictado = p => (p.t === 'txt' && (p.en || p.dicta)) || (p.t === 'num' && p.en);
+
+function preguntasPapel(t, cfg){
+  const dias = cfg.parte !== undefined ? [cfg.parte] : t.dias.map((_,k)=>k);
+  const expande = p => { if (p.t === 'gen'){ const g = t.gen && t.gen[p.g]; return g ? g() : null; } return Object.assign({}, p); };
+  const clave = p => p.t + '|' + (p.en || p.dicta || '') + '|' + strip(p.q || '') + '|' + (p.fig || '') + '|' + JSON.stringify(p.pide||p.rios||p.items||p.pares||'');
+  if (cfg.parte !== undefined && t.libre){ // dictado de la semana: todas las palabras y frases
+    const vistos = new Set();
+    return t.dias[cfg.parte].pasos.filter(p => p.t === 'txt' && (p.en || p.dicta)).filter(p => { const k = clave(p); if (vistos.has(k)) return false; vistos.add(k); return true; }).map(p => Object.assign({}, p));
+  }
+  const TOTAL = cfg.total || 14, cupo = Math.max(2, Math.ceil(TOTAL / dias.length) + 1);
+  const vistos = new Set(); let out = [], hayMapa = false;
+  dias.forEach(k => {
+    const lista = shuffle(t.dias[k].pasos.filter(p => p.t !== 'learn' && p.t !== 'say'));
+    let n = 0;
+    for (const p0 of lista){
+      if (n >= cupo) break;
+      if (p0.t === 'map' || p0.t === 'coloca'){ hayMapa = true; continue; }
+      const p = expande(p0); if (!p) continue;
+      if (p.t === 'quiz' && p.en){ p.t = 'txt'; p.a = p.en; } // escuchar y elegir → en papel va al dictado
+      if (p.t === 'match' && p.pares.length > 5) p.pares = shuffle(p.pares).slice(0,5);
+      if (p.t === 'sort' && p.items.length > 8) p.items = shuffle(p.items).slice(0,8);
+      if (p.t === 'spot' && out.some(x => x.t === 'spot' && x.dibujo === p.dibujo)) continue;
+      const kk = clave(p); if (vistos.has(kk)) continue; vistos.add(kk);
+      out.push(p); n++;
+    }
+  });
+  out = shuffle(out).slice(0, TOTAL);
+  if (hayMapa && t.mapa){
+    const espana = t.mapa.rios.filter(r => r.v !== 'ara').map(r => r.id);
+    out.push({t:'mapaP', q:'Mapa mudo: escribe el nombre de cada río en su número.', rios: shuffle(espana).slice(0, 6)});
+    if (t.mapa.rios.some(r => r.v === 'ara')) out.push({t:'mapaP', q:'Ríos de Aragón: escribe el nombre de cada río.', rios: shuffle(t.mapa.rios.filter(r => r.v === 'ara' || r.id === 'ebro').map(r => r.id)), ara:true});
+  }
+  return out;
+}
+
+function papelPregunta(t, p, num, sol){
+  const Q = txt => `<div class="pp-q"><b class="pp-n">${num}</b><span>${String(txt).replace(/\s*Toca[^.!?<]*[.!?]?/,'')}</span></div>`;
+  const fig = p.fig ? `<div class="pp-fig">${p.fig}</div>` : '';
+  const L = 'abcdef';
+  const lista = n => `<div class="pp-lista">${Array.from({length:n},(_,i)=>`<div>${i+1}. <span class="pp-linea"></span></div>`).join('')}</div>`;
+  switch (p.t){
+    case 'quiz': {
+      const ops = shuffle(p.o.map((o,k)=>[o,k]));
+      sol.push(`${num}. ${L[ops.findIndex(x=>x[1]===p.a)]}) ${p.html ? p.o[p.a] : esc(p.o[p.a])}`);
+      const corto = p.o.every(o => strip(o).length <= 22);
+      return `<div class="pp">${Q(p.q + ' <small>(rodea la respuesta)</small>')}${fig}<div class="pp-ops ${corto?'dos':''}">${ops.map(([o],i)=>`<div>${L[i]}) ${p.html?o:esc(o)}</div>`).join('')}</div></div>`; }
+    case 'tf':
+      sol.push(`${num}. ${p.a ? 'Verdadero' : 'Falso'}${!p.a && p.why ? ' · ' + p.why : ''}`);
+      return `<div class="pp">${Q('¿Verdadero o falso? Marca V o F.')}<div class="pp-tf"><span>${p.q}</span><span class="pp-vf">V ☐ &nbsp; F ☐</span></div></div>`;
+    case 'num': {
+      sol.push(`${num}. ${p.a}`);
+      const prob = /🧩/.test(p.q);
+      return `<div class="pp">${Q(p.q)}${fig}${prob ? `<div class="pp-caja"><small>Datos y operación:</small></div><div class="pp-sol">Solución: <span class="pp-linea"></span></div>` : `<div class="pp-sol">Resultado: <span class="pp-linea corta"></span></div>`}</div>`; }
+    case 'txt': {
+      sol.push(`${num}. ${esc([].concat(p.a)[0])}`);
+      return `<div class="pp">${Q(p.q)}${fig}<div class="pp-raya"></div></div>`; }
+    case 'match': {
+      const izq = shuffle(p.pares.map(x=>x[0])), der = shuffle(p.pares.map(x=>x[1]));
+      sol.push(`${num}. ` + p.pares.map(x => `${esc(x[0])} → ${esc(x[1])}`).join(' · '));
+      return `<div class="pp">${Q(p.q + ' <small>(une con flechas)</small>')}<div class="pp-une"><div>${izq.map(x=>`<div class="pp-u"><span>${esc(x)}</span><i>●</i></div>`).join('')}</div><div>${der.map(x=>`<div class="pp-u d"><i>●</i><span>${esc(x)}</span></div>`).join('')}</div></div></div>`; }
+    case 'order':
+      sol.push(`${num}. ${p.items.map(esc).join(' → ')}`);
+      return `<div class="pp">${Q(p.q + ' <small>(escribe 1, 2, 3... en los cuadrados)</small>')}<div class="pp-ord">${shuffle(p.items).map(x=>`<span><b>☐</b> ${esc(x)}</span>`).join('')}</div></div>`;
+    case 'sort':
+      sol.push(`${num}. ` + p.cajas.map((c,k) => `${c}: ${p.items.filter(it=>it[1]===k).map(it=>esc(it[0])).join(', ')}`).join(' · '));
+      return `<div class="pp">${Q(p.q + ' <small>(escribe cada palabra en su columna)</small>')}<div class="pp-banco">${shuffle(p.items).map(it=>esc(it[0])).join(' · ')}</div>
+        <table class="pp-tabla"><tr>${p.cajas.map(c=>`<th>${c}</th>`).join('')}</tr><tr>${p.cajas.map(()=>'<td></td>').join('')}</tr></table></div>`;
+    case 'spot': {
+      const dib = t.dibujos[p.dibujo], ids = shuffle(p.pide);
+      const w = document.createElement('div'); w.innerHTML = dib.svg; const svg = w.querySelector('svg');
+      ids.forEach((id,i) => { const pt = dib.puntos[id]; svg.insertAdjacentHTML('beforeend', `<circle cx="${pt.x}" cy="${pt.y}" r="17" fill="#fff" stroke="#1d3346" stroke-width="3"/><text x="${pt.x}" y="${pt.y+7}" text-anchor="middle" font-size="20" font-weight="700" fill="#1d3346">${i+1}</text>`); });
+      sol.push(`${num}. ` + ids.map((id,i) => `${i+1}: ${dib.puntos[id].n}`).join(' · '));
+      return `<div class="pp">${Q('Escribe el nombre de cada parte en su número.')}<div class="pp-dib">${w.innerHTML}</div>${lista(ids.length)}</div>`; }
+    case 'mapaP': {
+      const w = document.createElement('div'); w.innerHTML = mapaSVG(t, 'quiz', p.ara, p.ara); const svg = w.querySelector('svg');
+      svg.querySelectorAll('.rhit').forEach(x => x.remove());
+      const rio = id => t.mapa.rios.find(r => r.id === id), R = p.ara ? 9 : 15, F = p.ara ? 12 : 19;
+      p.rios.forEach((id,i) => { const m = px(rio(id).p[Math.floor(rio(id).p.length/2)]);
+        svg.insertAdjacentHTML('beforeend', `<circle cx="${m[0]}" cy="${m[1]}" r="${R}" fill="#fff" stroke="#1d3346" stroke-width="2.5"/><text x="${m[0]}" y="${+m[1]+F*.36}" text-anchor="middle" font-size="${F}" font-weight="700" fill="#1d3346">${i+1}</text>`); });
+      sol.push(`${num}. ` + p.rios.map((id,i) => `${i+1}: ${rio(id).n}`).join(' · '));
+      return `<div class="pp">${Q(p.q)}<div class="pp-dib ${p.ara?'ara':''}">${w.innerHTML}</div>${lista(p.rios.length)}</div>`; }
+  }
+  return '';
+}
+
+function hojaPapel(t, cfg, volver){
+  calla();
+  const semilla = numSemilla(t.id + '|' + (cfg.parte !== undefined ? 'p'+cfg.parte : 'e'+cfg.n));
+  const r = conAzar(semilla, () => {
+    const qs = preguntasPapel(t, cfg), sol = [], dict = [];
+    const normales = qs.filter(p => !esDictado(p)), dictados = qs.filter(esDictado);
+    let n = 0; const cuerpo = normales.map(p => papelPregunta(t, p, ++n, sol));
+    if (dictados.length){
+      const ini = n + 1, letra = i => String.fromCharCode(97+i);
+      cuerpo.push(`<div class="pp"><div class="pp-q"><b class="pp-n">${ini}</b><span>✍️ Dictado: escribe lo que te dicten.${t.asignatura==='Inglés'?' <small>(en inglés)</small>':''}</span></div>
+        <div class="pp-lista dict">${dictados.map((_,i)=>`<div>${letra(i)}) <span class="pp-linea"></span></div>`).join('')}</div></div>`);
+      dictados.forEach((p,i) => dict.push(`${letra(i)}) ${esc(p.en || p.dicta)}`));
+      sol.push(`${ini}. Dictado: ` + dictados.map((p,i)=>`${letra(i)}) ${esc(String([].concat(p.a)[0]))}`).join(' · '));
+    }
+    return {cuerpo, sol, dict};
+  });
+  const titulo = cfg.parte !== undefined ? `Dictado · ${esc(t.dias[cfg.parte].titulo)}` : `Examen de práctica ${cfg.n}`;
+  app.innerHTML = `<div class="noprint hud"><button class="back">⬅ Volver</button><span class="sp"></span><button class="big g" id="imp">🖨️ Imprimir o guardar PDF</button></div>
+    <div class="noprint panel" style="font-size:.95rem">💡 Para <b>descargarlo</b>: pulsa <b>Imprimir o guardar PDF</b> y en "Impresora" (o "Destino") elige <b>Guardar como PDF</b>.${cfg.sol ? ' Las soluciones salen en una página aparte, al final.' : ''}</div>
+    <div class="hoja">
+      <div class="pp-cab"><div><div class="pp-logo">MISIÓN 10</div><b style="font-size:1.25rem">${esc(t.asignatura)} · ${esc(t.titulo)}</b><div>${titulo}</div></div>
+        <div class="pp-datos"><div>Nombre: <span class="pp-linea"></span></div><div>Fecha: <span class="pp-linea corta"></span> Nota: <span class="pp-linea corta"></span></div></div></div>
+      <div class="pp-intro">Lee cada pregunta despacio. Si no sabes una, sigue y vuelve al final. ¡Tú puedes!</div>
+      ${r.cuerpo.join('')}
+      ${cfg.sol ? `<div class="salto"></div><div class="pp-cab"><div><div class="pp-logo">MISIÓN 10 · SOLUCIONES</div><b>${titulo}</b><div>${esc(t.asignatura)} · ${esc(t.titulo)} · para mamá o papá</div></div></div>
+        ${r.dict.length ? `<div class="pp-solbox"><b>🗣️ Para dictar (despacio, dos veces cada una):</b><br>${r.dict.join('<br>')}</div>` : ''}
+        <div class="pp-solbox">${r.sol.join('<br>')}</div>` : ''}
+    </div>`;
+  app.querySelector('.back').onclick = volver;
+  app.querySelector('#imp').onclick = () => window.print();
+  window.scrollTo(0,0);
+}
+
+function papel(t, volver){
+  calla();
+  let sol = true;
+  const aqui = () => papel(t, volver);
+  app.innerHTML = hud(`<button class="back">⬅ Volver</button>`) + `
+    <h1 class="titulo-tema">🖨️ Exámenes en papel</h1><h2 class="contorno">${t.emoji} ${esc(t.asignatura)} · ${esc(t.titulo)}</h2>
+    <div class="panel"><p class="lx" style="margin-top:0;font-size:1.1rem">Exámenes de práctica para imprimir o guardar en PDF, como los del cole. Cada uno tiene preguntas distintas${t.mapa ? ' y mapas mudos de los ríos' : ''}.</p>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin:0 0 12px"><input type="checkbox" id="sol" checked style="width:22px;height:22px"> Añadir hoja de soluciones para mamá o papá</label>
+      ${t.libre ? `<h3>✍️ Dictado de cada semana (como el mini-test)</h3><div class="papel-grid">${t.dias.map((d,k) => `<button class="big l" data-parte="${k}">${esc(d.titulo)}</button>`).join('')}</div><h3>📄 Exámenes con todo el tema</h3>` : ''}
+      <div class="papel-grid">${[1,2,3,4,5,6].map(n=>`<button class="big ${['','g','y','l','g','y'][n-1]}" data-n="${n}">📄 Examen ${n}</button>`).join('')}</div></div>`;
+  app.querySelector('.back').onclick = volver;
+  app.querySelector('#sol').onchange = e => sol = e.target.checked;
+  app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => hojaPapel(t, {n:+b.dataset.n, sol}, aqui));
+  app.querySelectorAll('[data-parte]').forEach(b => b.onclick = () => hojaPapel(t, {parte:+b.dataset.parte, sol}, aqui));
+}
+
+// ---------- instalar como app ----------
+let avisoInstalar = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); avisoInstalar = e; });
+const esApp = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+async function instalarApp(volver){
+  if (avisoInstalar){ avisoInstalar.prompt(); try { const r = await avisoInstalar.userChoice; if (r.outcome === 'accepted') toast('¡Listo! Ya tienes <b>Misión 10</b> en tu pantalla.'); } catch(e){} avisoInstalar = null; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /android/i.test(navigator.userAgent);
+  const paso = (n, txt) => `<div class="panel guia"><div class="g-num">${n}</div><div class="g-tx">${txt}</div></div>`;
+  app.innerHTML = `<div class="hud"><button class="back">⬅ Volver</button></div>
+    <h1 class="titulo-tema">📲 Instalar Misión 10</h1>
+    <p class="lx contorno" style="font-size:1.1rem">Así tendréis el juego con su icono en la pantalla, como cualquier app. No ocupa casi nada y se actualiza solo.</p>
+    ${ios ? paso(1,'Abre esta página en <b>Safari</b>.') + paso(2,'Toca el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba).') + paso(3,'Baja y toca <b>Añadir a pantalla de inicio</b>. Luego toca <b>Añadir</b>.')
+      : android ? paso(1,'Abre esta página en <b>Chrome</b>.') + paso(2,'Toca los <b>tres puntos ⋮</b> de arriba a la derecha.') + paso(3,'Toca <b>Instalar aplicación</b> (o <b>Añadir a pantalla de inicio</b>) y luego <b>Instalar</b>.')
+      : paso(1,'Abre esta página en <b>Microsoft Edge</b> o <b>Google Chrome</b>.') + paso(2,'En la barra de la dirección, a la derecha, pulsa el icono de <b>Instalar</b> (una pantallita con una flecha o un +).') + paso(3,'Pulsa <b>Instalar</b>. Te aparecerá Misión 10 en el escritorio y en el menú de inicio.')}
+    <div class="panel" style="font-size:.95rem">💡 Los puntos y personajes se guardan en cada aparato. Si ya jugabais en el navegador de este mismo aparato, en la app los encontraréis igual.</div>`;
+  app.querySelector('.back').onclick = volver;
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 // ---------- pantallas ----------
 function saludo(){
@@ -1090,15 +1435,15 @@ function guiaNinos(volver){
   ], volver, true);
 }
 function guiaMamas(volver){
-  guia('👩 Guía para mamás', 'Todo lo que necesitáis saber sobre <b>Misión 10</b>, el juego para que los niños de 3º estudien los exámenes jugando.', [
+  guia('👩 Guía para mamás y papás', 'Todo lo que necesitáis saber sobre <b>Misión 10</b>, el juego para que los niños de 3º estudien los exámenes jugando.', [
     ['🎯','¿Qué es Misión 10?','Un juego para estudiar los temas de cada examen. Cada tema está dividido en <b>partes</b>; cada parte empieza con tarjetas para aprender y sigue con juegos y preguntas. Todas las partes están abiertas: se pueden hacer en el orden y al ritmo que queráis. Está pensado con criterios educativos: <b>recordar sin mirar</b>, <b>repetir lo que falla</b> en días distintos y <b>explicarlo con sus palabras</b>.'],
     ['📱','Cómo empezar','Abrid el enlace en el ordenador, la tablet o el móvil (mejor con <b>Chrome</b> o <b>Edge</b>). Pulsad <b>➕ Nuevo jugador</b> y que vuestro hijo o hija se haga su personaje.<br>⚠️ El progreso se guarda <b>en cada aparato</b>: si juega en dos aparatos distintos, tendrá dos progresos diferentes. Lo mejor es usar siempre el mismo.'],
     ['📅','Calendario y "Hoy toca"','En la pantalla principal salen los <b>próximos exámenes</b>, con los días que faltan y <b>lo que hay que preparar</b> (tocad cada examen para verlo). El botón <b>👉 Te recomiendo</b> lleva al examen más cercano.'],
     ['💡','Cómo ayudarles a estudiar','• <b>Poco y a menudo</b>: un ratito (15-20 min) varias tardes es mejor que todo de golpe.<br>• Las preguntas <b>🗣️ "Dilo en voz alta"</b> son las que más ayudan: escuchadles y preguntadles "¿por qué?".<br>• <b>Elogiad el esfuerzo</b> ("has trabajado mucho") más que el resultado.<br>• Los <b>fallos son buenos</b>: el juego los repite para fijarlos.<br>• El día antes del examen, un <b>⚡ Repaso relámpago</b> y a <b>dormir bien</b>.<br>• En cada tema, "👩 Para mamá" muestra lo que entra en el examen y lo que ya han practicado.'],
-    ['📤','Zona de mamás: subir materia nueva','Está abajo del todo en "¿Quién juega?" y pide una <b>clave</b> (os la da Ana).<br>1️⃣ Elegid la <b>asignatura</b>.<br>2️⃣ Escribid el <b>tema</b> (por ejemplo: "Tema 3 · Las plantas").<br>3️⃣ Marcad la <b>evaluación</b> y la <b>fecha del examen</b>.<br>4️⃣ Copiad <b>lo que ha dicho la profe</b> que entra (muy útil).<br>5️⃣ Subid <b>fotos</b> del libro, del cuaderno o de la hoja de la profe. Que se lean bien y <b>sin caras de niños</b>.<br>6️⃣ Pulsad <b>Enviar materia</b>.<br>Ana lo convierte en un tema nuevo del juego. En la lista veréis "⏳ Pendiente" o "✅ Ya está en el juego".'],
+    ['📤','Zona de mamás y papás: subir materia nueva','Está abajo del todo en "¿Quién juega?" y pide una <b>clave</b> (os la da Ana).<br>1️⃣ Elegid la <b>asignatura</b>.<br>2️⃣ Escribid el <b>tema</b> (por ejemplo: "Tema 3 · Las plantas").<br>3️⃣ Marcad la <b>evaluación</b> y la <b>fecha del examen</b>.<br>4️⃣ Copiad <b>lo que ha dicho la profe</b> que entra (muy útil).<br>5️⃣ Subid <b>fotos</b> del libro, del cuaderno o de la hoja de la profe. Que se lean bien y <b>sin caras de niños</b>.<br>6️⃣ Pulsad <b>Enviar materia</b>.<br>Ana lo convierte en un tema nuevo del juego. En la lista veréis "⏳ Pendiente" o "✅ Ya está en el juego".'],
     ['📘','Evaluaciones','Los temas se agrupan por evaluación. Cuando empieza una nueva, los temas anteriores pasan a <b>"📦 (repaso)"</b>: siguen ahí por si quieren repasar, pero ya no salen en el calendario. Los <b>puntos, niveles, personajes y premios se conservan</b>.'],
     ['🏆','Ranking entre amigos','Cada niño aparece con su <b>apodo, su personaje y sus puntos</b>. También hay un ranking de <b>💪 Constancia</b> (partes hechas), para premiar el esfuerzo y no solo los aciertos. Si veis un nombre raro o alguien desconocido, avisad a Ana.'],
-    ['🔒','Privacidad y seguridad','• Solo se pide un <b>nombre o apodo</b>, sin apellidos.<br>• No hay publicidad ni enlaces externos.<br>• En el ranking solo se comparte el apodo, el personaje y los puntos.<br>• Las fotos de la Zona de mamás solo las ve Ana para preparar los temas.'],
+    ['🔒','Privacidad y seguridad','• Solo se pide un <b>nombre o apodo</b>, sin apellidos.<br>• No hay publicidad ni enlaces externos.<br>• En el ranking solo se comparte el apodo, el personaje y los puntos.<br>• Las fotos de la Zona de mamás y papás solo las ve Ana para preparar los temas.'],
     ['🛠️','Si algo no funciona','• <b>No se oye la voz</b>: subid el volumen. La voz más natural está en <b>Microsoft Edge</b>; podéis elegirla en <b>🔊 Voz de Gotita</b>.<br>• <b>No aparece lo nuevo</b>: recargad la página (en el ordenador, Ctrl + F5).<br>• <b>Se ha perdido el progreso</b>: pasa si se borran los datos del navegador o se cambia de aparato.<br>• Cualquier otra cosa: decídselo a Ana.']
   ], volver, false);
 }
@@ -1106,23 +1451,34 @@ function guiaMamas(volver){
 // ---------- zona de mamás ----------
 const ASIGNATURAS = ['Lengua','Matemáticas','Ciencias Sociales','Ciencias Naturales','Inglés','Otra'];
 let mamasOK = false;
+// Clave de administradora (solo Ana): se guarda como "huella" (hash), no se puede leer en el código
+let adminOK = sessionStorage.getItem('estudia-admin') === '1';
+async function huella(txt){ try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); } catch(e){ return ''; } }
+async function esAdmin(clave){ const ok = !!RC.admin_huella && await huella(String(clave||'').trim().toLowerCase()) === RC.admin_huella; if (ok){ adminOK = true; sessionStorage.setItem('estudia-admin','1'); sessionStorage.setItem('estudia-admin-k', String(clave).trim().toLowerCase()); } return ok; }
+// borra del ranking de internet (uno o todos). Necesita la función borrar_jugador en Supabase.
+async function borraRanking(id){
+  if (!ONLINE) return true;
+  try { const r = await fetch(RC.url.replace(/\/$/,'')+'/rest/v1/rpc/borrar_jugador', {method:'POST', headers:cab(), body:JSON.stringify({clave:sessionStorage.getItem('estudia-admin-k')||'', jugador:id||null})});
+    if (!r.ok){ alert('No se ha podido borrar del ranking de internet. (Falta pegar el archivo SUPABASE-borrar-ranking.sql en Supabase, o la clave no es correcta.)'); return false; }
+    return true; } catch(e){ alert('Sin conexión: no se ha podido borrar del ranking de internet.'); return false; } }
+async function pideAdmin(){ if (adminOK && sessionStorage.getItem('estudia-admin-k')) return true; const c = prompt('Esto solo lo puede hacer Ana. Escribe la clave de administradora:'); if (c === null) return false; if (await esAdmin(c)) return true; alert('Clave incorrecta.'); return false; }
 function zonaMamas(volver){
   if (!mamasOK){
     app.innerHTML = `<div class="hud"><button class="back">⬅ Volver</button></div>
-      <div class="card" style="text-align:center;max-width:460px;margin:30px auto"><div style="font-size:3rem">👩‍👧‍👦</div><h2>Zona de mamás</h2>
+      <div class="card" style="text-align:center;max-width:460px;margin:30px auto"><div style="font-size:3rem">👩‍👧‍👦</div><h2>Zona de mamás y papás</h2>
       <p class="lx" style="font-size:1.05rem">Escribe la clave para entrar</p>
       <input id="clave" type="password" class="campo" autocomplete="off" placeholder="Clave">
       <div style="margin-top:12px"><button class="big g" id="entrar">Entrar</button></div></div>`;
     app.querySelector('.back').onclick = volver;
-    const entra = () => { const v = app.querySelector('#clave').value.trim().toLowerCase();
-      if (v === String(RC.clave_mamas || 'mision10').toLowerCase()){ mamasOK = true; zonaMamas(volver); }
+    const entra = async () => { const v = app.querySelector('#clave').value.trim().toLowerCase();
+      if (v === String(RC.clave_mamas || 'mision10').toLowerCase() || await esAdmin(v)){ mamasOK = true; zonaMamas(volver); }
       else { const c = app.querySelector('#clave'); c.classList.add('shake','mal-d'); setTimeout(()=>c.classList.remove('shake'),400); } };
     app.querySelector('#entrar').onclick = entra; app.querySelector('#clave').onkeydown = e => { if (e.key==='Enter') entra(); };
     return;
   }
   app.innerHTML = `<div class="hud"><button class="back">⬅ Volver</button></div>
-    <h1 class="titulo-tema">👩‍👧‍👦 Zona de mamás</h1>
-    <div style="margin:-4px 0 12px"><button class="pill" id="gm2" style="display:inline-flex">📖 Ver la guía para mamás</button></div>
+    <h1 class="titulo-tema">👩‍👧‍👦 Zona de mamás y papás</h1>
+    <div style="margin:-4px 0 12px"><button class="pill" id="gm2" style="display:inline-flex">📖 Ver la guía para mamás y papás</button></div>
     ${ONLINE ? '' : '<div class="panel" style="background:#fff3c4"><b>⚠️ Todavía no está conectada la base de datos.</b><br>Hasta entonces, mandad las fotos a Ana por WhatsApp y ella las añade al juego.</div>'}
     <div class="panel">
       <h2 style="margin-top:0">📤 Subir materia nueva</h2>
@@ -1145,11 +1501,15 @@ function zonaMamas(volver){
       <div style="margin-top:14px"><button class="big g" id="enviar" style="width:100%;font-size:1.2rem" ${ONLINE?'':'disabled'}>📤 Enviar materia</button></div>
       <div id="estado" style="margin-top:10px;font-weight:600"></div>
     </div>
-    <div class="panel" style="background:#fff0ee"><h3 style="margin-top:0">🗑️ Empezar de cero en este aparato</h3><p style="margin:0 0 10px">Borra todos los jugadores, puntos y premios guardados en <b>este</b> ordenador, tablet o móvil. (El ranking de internet se borra desde Supabase.)</p><button class="big w" id="reset-todo" style="color:#c0392b">Borrar todo en este aparato</button></div>
+    ${adminOK ? `<div class="panel" style="background:#fff0ee"><h3 style="margin-top:0">🔐 Solo Ana · 🗑️ Empezar de cero en este aparato</h3><p style="margin:0 0 10px">Borra todos los jugadores, puntos y premios guardados en <b>este</b> ordenador, tablet o móvil. Después te pregunta si quieres borrar también el ranking de internet.</p><button class="big w" id="reset-todo" style="color:#c0392b">Borrar todo en este aparato</button></div>` : ''}
+    <div class="panel"><h2 style="margin-top:0">🖨️ Exámenes en papel</h2><p style="margin:0 0 10px">Exámenes de práctica para imprimir o guardar en PDF, con hoja de soluciones.</p><div class="papel-grid">${TEMAS.map((t,i)=>`<button class="big w" data-papel="${i}">${t.emoji} ${esc(t.asignatura)}</button>`).join('')}</div></div>
     <div class="panel"><h2 style="margin-top:0">📬 Materia enviada</h2><div id="lista">${ONLINE?'⏳ Cargando...':'Aparecerá aquí cuando la base de datos esté conectada.'}</div></div>`;
   app.querySelector('.back').onclick = volver;
   app.querySelector('#gm2').onclick = () => guiaMamas(() => zonaMamas(volver));
-  app.querySelector('#reset-todo').onclick = () => { if (!confirm('¿Seguro? Se borrarán TODOS los jugadores de este aparato con sus puntos y premios.')) return; Object.keys(localStorage).filter(k=>/^estudia-/.test(k)).forEach(k=>localStorage.removeItem(k)); location.reload(); };
+  app.querySelectorAll('[data-papel]').forEach(b => b.onclick = () => papel(TEMAS[+b.dataset.papel], () => zonaMamas(volver)));
+  if (adminOK) app.querySelector('#reset-todo').onclick = async () => { if (!confirm('¿Seguro? Se borrarán TODOS los jugadores de este aparato con sus puntos y premios.')) return;
+    if (ONLINE && confirm('¿Borrar también el RANKING DE INTERNET de todos los jugadores? (Aceptar = sí, borrar el ranking · Cancelar = solo este aparato)')){ if (!await borraRanking(null)) return; }
+    Object.keys(localStorage).filter(k=>/^estudia-/.test(k)).forEach(k=>localStorage.removeItem(k)); location.reload(); };
   const sel = {asig:null, eva:null}; let fotos = [];
   ['asig','eva'].forEach(k => app.querySelectorAll('#'+k+' button').forEach(b => b.onclick = () => { sel[k] = b.dataset.v; app.querySelectorAll('#'+k+' button').forEach(x=>x.classList.toggle('sel', x===b)); }));
   app.querySelector('#fotos').onchange = async e => {
@@ -1256,21 +1616,24 @@ function quienJuega(){
     <div class="logo">MISIÓN <span>10</span><small>⭐ ¡A POR EL 10! ⭐</small></div>
     <div class="hero" style="justify-content:center;text-align:left"><div class="av">${gotita('feliz2',{bob:true,color:'azul',acc:'nada'})}</div><div><h1>¿Quién juega hoy?</h1><div class="bocadillo">¡Toca tu nombre para empezar!</div></div></div>
     <div class="jugadores">${cards}<button class="jug nuevo" id="nuevo"><div class="jav" style="font-size:3.4rem;display:grid;place-items:center">➕</div><b>Nuevo jugador</b><small>¡Únete al juego!</small></button></div>
-    ${filas.length ? `<div style="text-align:right;margin:-6px 0 12px"><button class="pill" id="editar" style="display:inline-flex">✏️ Editar o borrar jugadores</button></div>` : ''}
+    ${filas.length ? `<div style="text-align:right;margin:-6px 0 12px"><button class="pill" id="editar" style="display:inline-flex">✏️ Editar jugadores</button></div>` : ''}
     <div class="panel"><h2 style="text-align:center;margin-bottom:10px">🏆 Así van todos</h2><div id="rkbox"></div>
       <div style="text-align:center;margin-top:8px"><button class="big w" id="vertodo">Ver ranking completo</button></div></div>
-    <div class="guias-btn"><button class="big y" id="gninos">📖 ¿Cómo se juega?</button><button class="pill" id="gmamas" style="display:inline-flex;font-size:1rem">👩 Guía para mamás</button><button class="pill" id="voz" style="display:inline-flex;font-size:1rem">🔊 Voz de Gotita</button><button class="pill" id="mamas" style="display:inline-flex;font-size:1rem">👩‍👧‍👦 Zona de mamás</button></div>`;
+    <div class="guias-btn">${esApp() ? '' : '<button class="big g" id="instalar">📲 Instalar la app</button>'}<button class="big y" id="gninos">📖 ¿Cómo se juega?</button><button class="pill" id="gmamas" style="display:inline-flex;font-size:1rem">👩 Guía para mamás y papás</button><button class="pill" id="voz" style="display:inline-flex;font-size:1rem">🔊 Voz de Gotita</button><button class="pill" id="mamas" style="display:inline-flex;font-size:1rem">👩‍👧‍👦 Zona de mamás y papás</button></div>`;
   app.querySelectorAll('.jbtn').forEach(b => b.onclick = () => { cargaPerfil(b.dataset.id); aplicaFondo(); speak('¡Hola, '+NOMBRE+'!'); inicio(); });
   app.querySelector('#nuevo').onclick = () => editaPersonaje({nuevo:true, volver:quienJuega, alTerminar:(cfg,n,gc) => { const id = nuevoId(); PF.lista.push({id, nombre:n}); cargaPerfil(id); S._personaje = cfg; P().color = gc||'azul'; save(); sync(); aplicaFondo(); confeti(50); fanfarria(); speak('¡Bienvenido, '+n+'!'); inicio(); }});
   const ed = app.querySelector('#editar'); if (ed) ed.onclick = () => app.querySelector('.jugadores').classList.toggle('editando');
   app.querySelectorAll('[data-edita]').forEach(b => b.onclick = () => editaJugador(b.dataset.edita, quienJuega));
-  app.querySelectorAll('[data-borra]').forEach(b => b.onclick = () => {
+  app.querySelectorAll('[data-borra]').forEach(b => b.onclick = async () => {
     const j = PF.lista.find(x=>x.id===b.dataset.borra);
-    if (!confirm('¿Borrar a '+j.nombre+' y todos sus puntos de este aparato?')) return;
+    if (!await pideAdmin()) return;
+    if (!confirm('¿Borrar a '+j.nombre+' y todos sus puntos (en este aparato y en el ranking)?')) return;
+    await borraRanking(j.id);
     PF.lista = PF.lista.filter(x=>x.id!==j.id); if (PF.actual===j.id) PF.actual=null; localStorage.removeItem('estudia-p-'+j.id); guardaPF(); quienJuega();
   });
   app.querySelector('#vertodo').onclick = () => ranking(quienJuega);
   app.querySelector('#mamas').onclick = () => zonaMamas(quienJuega);
+  const ins = app.querySelector('#instalar'); if (ins) ins.onclick = () => instalarApp(quienJuega);
   app.querySelector('#gninos').onclick = () => guiaNinos(quienJuega);
   app.querySelector('#gmamas').onclick = () => guiaMamas(quienJuega);
   app.querySelector('#voz').onclick = () => eligeVoz(quienJuega);
@@ -1344,6 +1707,7 @@ function tema(t){
     <div class="acciones">
       <button class="big y" id="rel" ${s.dias[0]&&s.dias[0].done?'':'disabled'}>⚡ Repaso relámpago</button>
       <button class="big w" id="fal" ${nf?'':'disabled'}>📝 Repasar fallos (${nf})</button>
+      <button class="big w" id="papel">🖨️ Exámenes en papel</button>
       ${botonesPremios()}
     </div>
     <details class="parents"><summary>👩 Para mamá: lo que entra en el examen</summary><ul style="list-style:none;padding-left:4px">${lista}</ul>
@@ -1354,6 +1718,7 @@ function tema(t){
   conecta(() => tema(t));
   app.querySelectorAll('.nodo[data-k]').forEach(b => b.onclick = () => empiezaDia(t, +b.dataset.k));
   app.querySelector('#rel').onclick = () => relampago(t);
+  app.querySelector('#papel').onclick = () => papel(t, () => tema(t));
   const _x = () => {
     const hechos = t.dias.map((_,k)=>k).filter(k=>s.dias[k]&&s.dias[k].done);
     const pool = juegos(t).filter(p => hechos.includes(p.dia)).concat(autoPreguntas(t, hechos, 6));
@@ -1363,7 +1728,7 @@ function tema(t){
     const pool = s.fallos.map(id=>byId(t,id)).filter(Boolean);
     sesion(t, [{t:'learn',e:'📝',h:'Mis fallos',x:'Vamos a repasar las preguntas que te costaron. ¡Seguro que ahora te salen!'}, ...shuffle(pool).slice(0,15)], {titulo:'Mis fallos'});
   };
-  app.querySelector('#reset').onclick = () => { if (confirm('¿Seguro que quieres borrar todo el progreso de este tema?')) { delete S[t.id]; save(); tema(t); } };
+  app.querySelector('#reset').onclick = async () => { if (!await pideAdmin()) return; if (confirm('¿Seguro que quieres borrar todo el progreso de este tema?')) { delete S[t.id]; save(); tema(t); } };
 }
 
 // Crea preguntas nuevas a partir del material de un día (parejas y clasificaciones)
@@ -1562,12 +1927,37 @@ function extras(card, p){
     card.appendChild(b); setTimeout(() => speakEn(p.en), 350);
   }
 }
+// Pizarra para hacer la cuenta con el dedo (o el ratón)
+function pizarra(abierta, txtBoton){
+  const box = h(`<div class="pizarra-box"><button class="big w pz-abre">${txtBoton || '✏️ Pizarra: haz la cuenta con el dedo'}</button>
+    <div class="pz" style="display:none"><canvas></canvas><div class="pz-bar"><span>✏️ Escribe aquí con el dedo</span><button class="pz-color" title="Cambiar color">🖍️</button><button class="pz-borra">🧽 Borrar</button><button class="pz-cierra" title="Cerrar pizarra">✖</button></div></div></div>`);
+  const pz = box.querySelector('.pz'), cv = box.querySelector('canvas'), cx = cv.getContext('2d'), abre = box.querySelector('.pz-abre');
+  const COLS = ['#1d3346','#2f8fd8','#e5534b','#2fb36d']; let col = 0, pinta = false, last = null;
+  const prepara = () => { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    if (!r.width) return; const img = cv.width ? cx.getImageData(0,0,cv.width,cv.height) : null;
+    cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d); cx.setTransform(d,0,0,d,0,0);
+    if (img) cx.putImageData(img,0,0); cx.lineCap = cx.lineJoin = 'round'; };
+  const muestra = si => { pz.style.display = si ? '' : 'none'; abre.style.display = si ? 'none' : ''; if (si) requestAnimationFrame(prepara); };
+  abre.onclick = () => muestra(true);
+  box.querySelector('.pz-cierra').onclick = () => muestra(false);
+  box.querySelector('.pz-borra').onclick = () => cx.clearRect(0,0,cv.width,cv.height);
+  box.querySelector('.pz-color').onclick = e => { col = (col+1) % COLS.length; e.currentTarget.style.background = COLS[col]; };
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); pinta = true; last = pos(e);
+    cx.fillStyle = COLS[col]; cx.beginPath(); cx.arc(last[0], last[1], 2.5, 0, 7); cx.fill(); });
+  cv.addEventListener('pointermove', e => { if (!pinta) return; e.preventDefault(); const p = pos(e);
+    cx.strokeStyle = COLS[col]; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(last[0], last[1]); cx.lineTo(p[0], p[1]); cx.stroke(); last = p; });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev => cv.addEventListener(ev, () => { pinta = false; }));
+  if (abierta) muestra(true);
+  return box;
+}
 const normaliza = s => String(s).toLowerCase().replace(/[’`´]/g,"'").replace(/[.!?¡¿,;:]+/g,'').replace(/\s+/g,' ').trim();
 
 const TIPOS = {
   num(card, p, t, done){
     card.appendChild(cabecera(p.q));
     extras(card, p);
+    if (t.asignatura === 'Matemáticas') card.appendChild(pizarra(/cuenta/.test(p.fig||'') || /🧩/.test(p.q)));
     const disp = h(`<div class="display"><span>?</span></div>`); card.appendChild(disp);
     const pad = h(`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="tecla" data-n="${n}">${n}</button>`).join('')}<button class="tecla borra-t" data-n="b">⌫</button><button class="tecla" data-n="0">0</button><button class="tecla ok-t" data-n="ok">✓</button></div>`);
     card.appendChild(pad);
@@ -1590,17 +1980,55 @@ const TIPOS = {
   txt(card, p, t, done){
     card.appendChild(cabecera(p.q));
     extras(card, p);
-    const f = h(`<div style="text-align:center"><input class="campo escribe" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí"><div style="margin-top:12px"><button class="big g">Comprobar ✓</button></div></div>`);
-    card.appendChild(f);
-    const inp = f.querySelector('input'), btn = f.querySelector('button'); setTimeout(()=>inp.focus(), 100);
     const buenas = [].concat(p.a);
-    const comprueba = () => {
-      if (!inp.value.trim()){ inp.classList.add('shake'); setTimeout(()=>inp.classList.remove('shake'),400); return; }
-      const ok = buenas.some(a => normaliza(a) === normaliza(inp.value));
-      inp.disabled = btn.disabled = true; inp.classList.add(ok?'bien-d':'mal-d');
-      done(p, ok?1:0, card, ok ? '' : 'Se escribe: <b>'+esc(buenas[0])+'</b>');
+    const dictado = !!(p.en || p.dicta);
+    let hecho = false;
+    const corrige = (valor, marca) => {
+      if (hecho) return;
+      if (!valor.trim()){ marca.classList.add('shake'); setTimeout(()=>marca.classList.remove('shake'),400); return; }
+      hecho = true;
+      const ok = buenas.some(a => normaliza(a) === normaliza(valor));
+      marca.classList.add(ok?'bien-d':'mal-d');
+      return ok;
     };
-    btn.onclick = comprueba; inp.onkeydown = e => { if (e.key==='Enter') comprueba(); };
+    if (!dictado){ // pregunta normal: se escribe con el teclado del aparato
+      const f = h(`<div style="text-align:center"><input class="campo escribe" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí"><div style="margin-top:12px"><button class="big g">Comprobar ✓</button></div></div>`);
+      card.appendChild(f);
+      const inp = f.querySelector('input'), btn = f.querySelector('button'); setTimeout(()=>inp.focus(), 100);
+      const comprueba = () => { const ok = corrige(inp.value, inp); if (ok === undefined) return; inp.disabled = btn.disabled = true; done(p, ok?1:0, card, ok ? '' : 'Se escribe: <b>'+esc(buenas[0])+'</b>'); };
+      btn.onclick = comprueba; inp.onkeydown = e => { if (e.key==='Enter') comprueba(); };
+      return;
+    }
+    // DICTADO: pizarra para probar a mano + teclado de letras en pantalla (sin autocorrector que ayude)
+    card.appendChild(pizarra(false, '✏️ Pizarra: escríbela primero a mano'));
+    const ingles = !!p.en;
+    const disp = h(`<div class="display letras vacio"><span>?</span></div>`); card.appendChild(disp);
+    const filas = ['qwertyuiop','asdfghjkl','zxcvbnm'];
+    const extra = ingles ? ["'"] : ['á','é','í','ó','ú','ü','ñ'];
+    const kb = h(`<div class="kb">
+      ${!ingles ? `<div class="kb-f">${extra.map(l=>`<button class="tecla kl let" data-l="${l}">${l}</button>`).join('')}</div>` : ''}
+      ${filas.map((f,i)=>`<div class="kb-f">${i===2?'<button class="tecla kl may" data-l="may" title="Mayúscula">⇧</button>':''}${[...f].map(l=>`<button class="tecla kl let" data-l="${l}">${l}</button>`).join('')}${i===2?'<button class="tecla kl borra-t" data-l="del">⌫</button>':''}</div>`).join('')}
+      <div class="kb-f">${ingles?`<button class="tecla kl" data-l="'">'</button>`:''}<button class="tecla kl esp" data-l=" ">espacio</button><button class="tecla kl" data-l=".">.</button><button class="tecla kl ok-t" data-l="ok">✓</button></div></div>`);
+    card.appendChild(kb);
+    let v = '', may = false;
+    const pinta = () => { disp.querySelector('span').textContent = v || '?'; disp.classList.toggle('vacio', !v);
+      kb.querySelector('.may').classList.toggle('on', may);
+      kb.querySelectorAll('.let').forEach(b => { const l = b.dataset.l; b.textContent = may ? l.toUpperCase() : l; }); };
+    const comprueba = () => { const ok = corrige(v, disp); if (ok === undefined) return;
+      document.removeEventListener('keydown', tecla); kb.querySelectorAll('button').forEach(b=>b.disabled=true);
+      done(p, ok?1:0, card, ok ? '' : 'Has escrito <b>'+esc(v.trim())+'</b>. Se escribe: <b>'+esc(buenas[0])+'</b>'); };
+    const pulsa = l => { if (hecho) return;
+      if (l==='ok') return comprueba();
+      if (l==='del') v = v.slice(0,-1);
+      else if (l==='may') { may = !may; return pinta(); }
+      else if (v.length < 60){ v += may ? l.toUpperCase() : l; may = false; }
+      pinta(); };
+    kb.querySelectorAll('.kl').forEach(b => b.onclick = () => { pulsa(b.dataset.l); });
+    const tecla = e => { if (!document.body.contains(kb)) return document.removeEventListener('keydown', tecla);
+      if (e.key==='Enter') pulsa('ok'); else if (e.key==='Backspace') pulsa('del');
+      else if (e.key.length===1 && !e.ctrlKey && !e.metaKey){ e.preventDefault(); if (hecho) return; v += e.key; pinta(); } };
+    document.addEventListener('keydown', tecla);
+    pinta();
   },
 
   learn(card, p, t, done){
@@ -1724,12 +2152,42 @@ const TIPOS = {
     setQ();
   },
 
+  // Coloca los nombres: toca un nombre y después toca su río en el mapa
+  coloca(card, p, t, done){
+    const rio = id => t.mapa.rios.find(r=>r.id===id);
+    card.appendChild(cabecera(p.q || 'Coloca cada nombre en su río: toca un nombre y después toca el río.'));
+    const chips = h(`<div class="chips-rio"></div>`); card.appendChild(chips);
+    const w = h(`<div class="svgwrap"></div>`); w.innerHTML = mapaSVG(t, 'coloca', p.ara, p.ara); card.appendChild(w);
+    const svg = w.querySelector('svg');
+    // los ríos que no se preguntan se ven más clarito
+    svg.querySelectorAll('.river').forEach(l => { if (!p.rios.includes(l.id.slice(3))) l.setAttribute('stroke','#9cc8e6'); });
+    let sel = null, err = 0, n = 0;
+    shuffle(p.rios).forEach(id => {
+      const b = h(`<button class="chip-rio">${esc(rio(id).n)}</button>`); b.dataset.r = id; chips.appendChild(b);
+      b.onclick = () => { if (b.disabled) return; chips.querySelectorAll('.chip-rio').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel = b; tono([660]); };
+    });
+    const pon = id => {
+      if (!sel){ chips.classList.add('shake'); setTimeout(()=>chips.classList.remove('shake'),400); return; }
+      const line = svg.querySelector('#rv-'+id), lb = svg.querySelector('#lb-'+id);
+      if (id === sel.dataset.r){
+        const r = rio(id); line.setAttribute('stroke', VCOL[r.v]); line.setAttribute('stroke-width', p.ara ? 8 : 7);
+        lb.style.display = ''; lb.classList.add('puesto'); sel.disabled = true; sel.classList.remove('sel'); sel.classList.add('ok'); sel = null; n++; tono([880,1100]);
+        if (n === p.rios.length) done(p, nota(err), card, msgErr(err, '¡Mira bien dónde está cada río!'));
+      } else {
+        err++; beep(false); sel.classList.add('shake'); const s_ = sel; setTimeout(()=>s_.classList.remove('shake'),400);
+        line.setAttribute('stroke','#e5534b'); setTimeout(()=>line.setAttribute('stroke', p.rios.includes(id) ? '#2f8fd8' : '#9cc8e6'), 700);
+        if (err >= 2 && err % 2 === 0){ const ok = svg.querySelector('#rv-'+sel.dataset.r); const w0 = ok.getAttribute('stroke-width'); ok.setAttribute('stroke-width','12'); setTimeout(()=>ok.setAttribute('stroke-width', w0), 900); }
+      }
+    };
+    svg.querySelectorAll('.rhit').forEach(hit => hit.addEventListener('click', () => { const id = hit.dataset.r; if (svg.querySelector('#lb-'+id).classList.contains('puesto')) return; pon(id); }));
+  },
+
   map(card, p, t, done){
     const pide = shuffle(p.pide); let n=0, err=0;
     const rio = id => t.mapa.rios.find(r=>r.id===id);
     const q = cabecera(''); card.appendChild(q);
     const setQ = () => { const txt = p.q+' <b style="color:#d97b00">'+rio(pide[n]).n.toUpperCase()+'</b>'; q.querySelector('span').innerHTML = txt; speak(strip(txt)); q.querySelector('.spk').onclick=()=>speak(strip(txt)); };
-    const w = h(`<div class="svgwrap"></div>`); w.innerHTML = mapaSVG(t,'quiz', p.ara); card.appendChild(w);
+    const w = h(`<div class="svgwrap"></div>`); w.innerHTML = mapaSVG(t,'quiz', p.ara, p.ara); card.appendChild(w);
     const svg = w.querySelector('svg');
     const hecho = new Set();
     svg.querySelectorAll('.rhit').forEach(hit => hit.addEventListener('click', () => {
