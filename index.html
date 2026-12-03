@@ -503,6 +503,8 @@ svg.zoom .rhit{stroke-width:20}
 <script src="juego-temas/ingles-tema2.js"></script>
 <!-- Conexión del ranking online (Supabase) -->
 <script src="juego-config.js"></script>
+<!-- Revisor de temas creados automáticamente (el mismo que usa el servidor) -->
+<script src="supabase/functions/_shared/validar-tema.js"></script>
 
 <script>
 (function(){
@@ -574,8 +576,8 @@ const rpc = (fn, args) => api('/rest/v1/rpc/'+fn, {method:'POST', body:JSON.stri
 function aplicaTemas(){
   if (!ONLINE || !GR) return;
   const sel = new Set(GR.temas_catalogo || []);
-  const propios = (GR.temas || []).map(r => Object.assign({emoji:'📚', color:'#2f8fd8', evaluacion:1, asignatura:'', titulo:''}, r.contenido || {}, {id:'g-'+r.id}))
-    .filter(t => Array.isArray(t.dias) && t.dias.length);
+  const propios = (GR.temas || []).map(r => { const v = window.ValidarTema ? ValidarTema.limpia(r.contenido) : {ok:false};
+    return v.ok ? Object.assign(v.tema, {id:'g-'+r.id}) : null; }).filter(Boolean);
   TEMAS.length = 0;
   CATALOGO.filter(t => sel.has(t.id)).concat(propios).forEach(t => TEMAS.push(t));
   window.CALENDARIO = CAL_CATALOGO.filter(e => sel.has(e.tema)).concat(propios.filter(t => t.fecha).map(t => (
@@ -1931,8 +1933,13 @@ function zonaFamilias(volver, aviso){
       <h2 style="margin-top:0">📤 Subir materia nueva</h2>
       <label class="lab">Asignatura</label>
       <div class="sw" id="asig">${ASIGNATURAS.map(a=>`<button class="chipb" data-v="${a}">${a}</button>`).join('')}</div>
+      ${(GR && (GR.temas||[]).length) ? `<label class="lab">¿Qué es?</label>
+      <div class="sw" id="dest"><button class="chipb sel" data-v="nuevo">📘 Un tema nuevo</button><button class="chipb" data-v="parte">➕ Más partes de un tema que ya está</button></div>
+      <select id="tdest" class="campo izq" style="display:none;margin-top:8px">${GR.temas.map(r => `<option value="${esc(r.id)}">${esc((r.contenido||{}).asignatura||'')} · ${esc((r.contenido||{}).titulo||'')}</option>`).join('')}</select>` : ''}
       <label class="lab">Tema <small>(por ejemplo: "Tema 3 · Los planetas")</small></label>
       <input id="tema" class="campo izq" maxlength="60" placeholder="Nombre del tema">
+      <label class="lab">Editorial del libro <small>(opcional: Anaya, SM, Santillana...)</small></label>
+      <input id="editorial" class="campo izq" maxlength="40" placeholder="Editorial">
       <div class="dos">
         <div><label class="lab">Evaluación</label><div class="sw" id="eva">${[1,2,3].map(n=>`<button class="chipb" data-v="${n}">${n}ª</button>`).join('')}</div></div>
         <div><label class="lab">Fecha del examen</label><input id="fecha" type="date" class="campo izq"></div>
@@ -1942,7 +1949,7 @@ function zonaFamilias(volver, aviso){
       <label class="lab">Fotos del libro, del cuaderno o de la hoja de la profe</label>
       <label class="subefotos"><input id="fotos" type="file" accept="image/*" multiple hidden><span>📷 Elegir fotos o hacer foto</span></label>
       <div id="previas" class="previas"></div>
-      <p style="font-size:.85rem;opacity:.75">⚠️ Que no salgan caras de niños en las fotos, solo el libro o el cuaderno.</p>
+      <p style="font-size:.85rem;opacity:.75">⚠️ Como mucho 12 fotos. Que no salgan caras ni nombres de niños: solo el libro, el cuaderno o la hoja. El programa revisa cada foto y no deja pasar lo que no sea material escolar.</p>
       <div style="margin-top:14px"><button class="big g" id="enviar" style="width:100%;font-size:1.2rem" ${ONLINE && GR ? '' : 'disabled'}>📤 Enviar materia</button></div>
       <div id="estado" style="margin-top:10px;font-weight:600"></div>
     </div>
@@ -2004,8 +2011,10 @@ function zonaFamilias(volver, aviso){
   }
   const sel = {asig:null, eva:null}; let fotos = [];
   ['asig','eva'].forEach(k => app.querySelectorAll('#'+k+' button').forEach(b => b.onclick = () => { sel[k] = b.dataset.v; app.querySelectorAll('#'+k+' button').forEach(x=>x.classList.toggle('sel', x===b)); }));
+  let destino = 'nuevo';
+  app.querySelectorAll('#dest button').forEach(b => b.onclick = () => { destino = b.dataset.v; app.querySelectorAll('#dest button').forEach(x=>x.classList.toggle('sel', x===b)); q('#tdest').style.display = destino==='parte' ? '' : 'none'; });
   q('#fotos').onchange = async e => {
-    for (const f of e.target.files) fotos.push(await reduceFoto(f));
+    for (const f of e.target.files){ if (fotos.length >= 12){ toast('Como mucho 12 fotos por envío.'); break; } if (/^image\//.test(f.type)) fotos.push(await reduceFoto(f)); }
     q('#previas').innerHTML = fotos.map((f,i)=>`<div class="previa"><img src="${URL.createObjectURL(f)}"><button data-q="${i}">✖</button></div>`).join('');
     app.querySelectorAll('#previas [data-q]').forEach(b => b.onclick = () => { fotos.splice(+b.dataset.q,1); b.parentElement.remove(); });
   };
@@ -2021,9 +2030,11 @@ function zonaFamilias(volver, aviso){
         await api('/storage/v1/object/materia/'+ruta, {method:'POST', headers:{'Content-Type':'image/jpeg'}, body:fotos[i]});
         rutas.push(ruta);
       }
-      const fila = {grupo_id:GR.id, asignatura:sel.asig, tema:tema_, evaluacion:+sel.eva, fecha_examen:q('#fecha').value||null, notas:q('#notas').value.trim()||null, mama:SES.nombre||null, fotos:rutas, estado:'pendiente'};
-      await api('/rest/v1/materia', {method:'POST', headers:{Prefer:'return=minimal'}, body:JSON.stringify(fila)});
-      est.innerHTML = '✅ ¡Enviado! Cuando esté listo aparecerá en el juego como tema nuevo.'; confeti(30);
+      const fila = {grupo_id:GR.id, asignatura:sel.asig, tema:tema_, evaluacion:+sel.eva, fecha_examen:q('#fecha').value||null, notas:q('#notas').value.trim()||null, mama:SES.nombre||null, fotos:rutas, estado:'pendiente',
+        editorial:q('#editorial').value.trim()||null, destino, tema_destino: destino==='parte' ? q('#tdest').value : null};
+      const [nueva] = await api('/rest/v1/materia', {method:'POST', headers:{Prefer:'return=representation'}, body:JSON.stringify(fila)});
+      preparaMateria(nueva && nueva.id);
+      est.innerHTML = '✅ ¡Enviado! Ahora el programa revisa las fotos y prepara el tema solo (tarda unos minutos). Lo veréis aquí abajo.'; confeti(30);
       fotos = []; q('#previas').innerHTML = ''; q('#tema').value = ''; q('#notas').value = '';
       cargaLista();
     } catch(e){ est.innerHTML = '❌ No se ha podido enviar ('+esc(e.message)+'). Comprueba la conexión e inténtalo otra vez.'; }
@@ -2033,11 +2044,30 @@ function zonaFamilias(volver, aviso){
     if (!ONLINE || !GR) return;
     const box = q('#lista');
     try {
-      const l = await api('/rest/v1/materia?select=asignatura,tema,evaluacion,fecha_examen,mama,estado,creado,fotos&grupo_id=eq.'+GR.id+'&order=creado.desc&limit=50');
-      box.innerHTML = l.length ? l.map(m => `<div class="envio"><b>${esc(m.asignatura)} · ${esc(m.tema)}</b> <span class="est ${m.estado}">${m.estado==='listo'?'✅ Ya está en el juego':'⏳ Pendiente'}</span><br><small>${m.evaluacion}ª evaluación${m.fecha_examen?' · examen el '+m.fecha_examen.split('-').reverse().join('/'):''} · ${(m.fotos||[]).length} fotos${m.mama?' · '+esc(m.mama):''}</small></div>`).join('') : 'Todavía no se ha enviado nada.';
+      const l = await api('/rest/v1/materia?select=*&grupo_id=eq.'+GR.id+'&order=creado.desc&limit=50');
+      if (!box.isConnected) return;
+      const ESTADOS = {pendiente:'⏳ En cola', procesando:'⚙️ Preparando el tema...', listo:'✅ Ya está en el juego', rechazado:'🚫 No se ha podido usar', error:'⚠️ Ha fallado'};
+      const atascado = m => m.estado==='procesando' && m.inicio && Date.now()-new Date(m.inicio) > 10*60000;
+      box.innerHTML = l.length ? l.map(m => `<div class="envio"><b>${esc(m.asignatura)} · ${esc(m.tema)}</b> <span class="est ${esc(m.estado)}">${ESTADOS[m.estado]||esc(m.estado)}</span>
+        <br><small>${m.destino==='parte'?'➕ partes nuevas · ':''}${m.evaluacion}ª evaluación${m.fecha_examen?' · examen el '+m.fecha_examen.split('-').reverse().join('/'):''}${m.editorial?' · '+esc(m.editorial):''}${m.mama?' · '+esc(m.mama):''}</small>
+        ${m.motivo ? `<br><small style="color:${m.estado==='listo'?'inherit':'#c0392b'}">${esc(m.motivo)}</small>` : ''}
+        ${m.estado==='error' || atascado(m) ? `<br><button class="pill" data-reint="${esc(m.id)}" style="display:inline-flex;margin-top:6px">🔄 Reintentar</button>` : ''}</div>`).join('') : 'Todavía no se ha enviado nada.';
+      box.querySelectorAll('[data-reint]').forEach(b => b.onclick = async () => { b.disabled = true; try { await rpc('reintentar_materia', {m:b.dataset.reint}); preparaMateria(b.dataset.reint); } catch(e){ alert('No se ha podido: '+e.message); } cargaLista(); });
+      // cuando un tema se termina de preparar, aparece en el juego
+      const listos = l.filter(m => m.estado==='listo').map(m => String(m.id));
+      if (vistosListos && listos.some(id => !vistosListos.includes(id))){ toast('🎉 ¡Hay un tema nuevo en el juego!'); refrescaGrupo().catch(()=>{}); }
+      vistosListos = listos;
+      clearTimeout(vigila); if (l.some(m => m.estado==='pendiente' || m.estado==='procesando')) vigila = setTimeout(cargaLista, 8000);
     } catch(e){ box.textContent = 'No se ha podido cargar la lista.'; }
   };
+  let vistosListos = null;
   cargaLista();
+}
+let vigila;
+// pide al servidor que prepare un envío (si el programa aún no está instalado, se queda "en cola")
+async function preparaMateria(id){
+  if (!ONLINE || id === undefined || id === null) return;
+  try { await api('/functions/v1/procesar-materia', {method:'POST', body:JSON.stringify({materia_id:id})}); } catch(e){}
 }
 // reduce la foto para que pese poco (máx. 1600 px)
 function reduceFoto(file){
