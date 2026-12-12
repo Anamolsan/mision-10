@@ -1,6 +1,8 @@
 -- =========================================================
---  MISIÓN 10 · PLANES, SEGURIDAD Y TEMAS SIN FOTOS  (paso 4: después del 3)
+--  MISIÓN 10 · SUSCRIPCIONES, SEGURIDAD Y TEMAS SIN FOTOS  (paso 4: después del 3)
 --  Se puede ejecutar varias veces sin romper nada.
+--  · Paga CADA FAMILIA: 1 mes de prueba desde que crea la cuenta; después, suscripción.
+--    Las familias de un grupo fundador no pagan nunca.
 --  · Planes en una tabla: precios y límites se cambian aquí, sin tocar el juego.
 --  · Grupos: se pueden cerrar a familias nuevas; el código no se puede adivinar
 --    a base de probar (10 intentos fallidos por hora).
@@ -8,24 +10,24 @@
 --  · Papelera de niños borrados (30 días) y borrar la propia cuenta (RGPD).
 -- =========================================================
 
--- ---------- planes ----------
+-- ---------- planes (por familia) ----------
 create table if not exists planes (
   id text primary key,
   nombre text not null,
   descripcion text,
   precio text,                       -- texto que se enseña ("3,99 € al mes")
-  temas_mes int not null,            -- temas nuevos (o partes) que puede crear el grupo cada 30 días
-  envios_dia int not null,           -- envíos al día (protege de abusos)
-  enlace_pago text,                  -- enlace de la tienda; {grupo} se cambia por el id del grupo
+  temas_mes int not null,            -- temas nuevos (o partes) que puede crear la familia cada 30 días
+  envios_dia int not null default 3, -- envíos al día de la familia (protege de abusos)
+  enlace_pago text,                  -- enlace de la tienda; {usuario} y {email} se cambian por los de la familia
   orden int not null default 0,
   visible boolean not null default true
 );
 insert into planes (id, nombre, descripcion, precio, temas_mes, envios_dia, orden, visible) values
-  ('gratis',    'Gratis',          'Todos los juegos y retos, los temas ya preparados y 2 temas propios al mes.', 'Gratis', 2, 2, 0, true),
-  ('prueba',    'Prueba',          'Todo incluido durante la prueba.', null, 15, 5, 1, false),
-  ('familia',   'Grupo pequeño',   'Hasta 15 temas propios al mes, con fotos o escribiendo lo que están dando.', null, 15, 5, 2, true),
-  ('clase',     'Clase o AMPA',    'Hasta 50 temas propios al mes para toda la clase.', null, 50, 10, 3, true),
-  ('fundadora', 'Grupo fundador',  'El primer grupo de Misión 10.', null, 50, 10, 9, false)
+  ('prueba',    'Prueba gratis',   'Todo incluido durante el primer mes.', 'Gratis 1 mes', 4, 3, 0, false),
+  ('mensual',   'Mensual',         'Todos los juegos, retos y temas del grupo, y hasta 4 temas nuevos al mes creados con vuestras fotos o descripciones.', '3,99 € al mes', 4, 3, 1, true),
+  ('anual',     'Anual',           'Lo mismo que el mensual, pagando una vez al año (sale a menos de 3 € al mes).', '34,99 € al año', 4, 3, 2, true),
+  ('fundadora', 'Familia fundadora', 'De los primeros grupos de Misión 10: gratis para siempre.', 'Gratis', 10, 5, 9, false),
+  ('caducada',  'Sin suscripción', 'La prueba o la suscripción han terminado.', null, 0, 0, 10, false)
 on conflict (id) do nothing;
 alter table planes enable row level security;
 drop policy if exists "ver planes" on planes;
@@ -33,38 +35,69 @@ create policy "ver planes" on planes for select to anon, authenticated using (tr
 revoke all on planes from anon, authenticated;
 grant select on planes to anon, authenticated;
 
-alter table grupos alter column prueba_hasta set default (current_date + 30);    -- un mes de prueba gratis
-alter table grupos add column if not exists plan_hasta date;                     -- hasta cuándo está pagado
-alter table grupos add column if not exists abierto boolean not null default true; -- admite familias nuevas
-alter table grupos add column if not exists protegido boolean not null default false; -- no se puede borrar nunca
+-- la suscripción de cada familia
+create table if not exists cuentas (
+  usuario_id uuid primary key references auth.users(id) on delete cascade,
+  plan text not null default 'prueba',            -- 'prueba', 'mensual', 'anual', 'fundadora'
+  prueba_hasta date not null default (current_date + 30),
+  plan_hasta date,                                 -- hasta cuándo está pagado (lo pone la tienda)
+  id_cliente text,                                 -- id del cliente en la tienda de pagos
+  creado timestamptz not null default now()
+);
+alter table cuentas enable row level security;
+drop policy if exists "ver mi cuenta" on cuentas;
+create policy "ver mi cuenta" on cuentas for select to authenticated using (usuario_id = auth.uid());
+revoke all on cuentas from anon, authenticated;
+grant select on cuentas to authenticated;   -- nadie puede cambiarse el plan a sí mismo
+insert into cuentas(usuario_id, prueba_hasta) select id, greatest(created_at::date, current_date) + 30 from auth.users on conflict do nothing;
 
--- plan que tiene de verdad un grupo hoy (si la prueba o el pago caducan, pasa a gratis)
-create or replace function plan_efectivo(g uuid) returns text
+alter table grupos add column if not exists abierto boolean not null default true;    -- admite familias nuevas
+alter table grupos add column if not exists protegido boolean not null default false; -- no se puede borrar nunca
+alter table grupos add column if not exists fundador boolean not null default false;  -- sus familias no pagan
+
+-- plan que tiene de verdad una familia hoy
+create or replace function plan_efectivo(u uuid) returns text
+language plpgsql stable security definer set search_path = public as $$
+declare c cuentas; begin
+  if exists(select 1 from miembros m join grupos g on g.id = m.grupo_id where m.usuario_id = u and g.fundador) then return 'fundadora'; end if;
+  select * into c from cuentas where usuario_id = u;
+  if c.usuario_id is null then   -- aún sin fila: el mes cuenta desde que se creó la cuenta
+    return case when (select coalesce(created_at, now())::date + 30 from auth.users where id = u) >= current_date then 'prueba' else 'caducada' end;
+  end if;
+  if c.plan = 'fundadora' then return 'fundadora'; end if;
+  if c.plan in ('mensual','anual') and (c.plan_hasta is null or c.plan_hasta >= current_date) then return c.plan; end if;
+  if c.prueba_hasta >= current_date then return 'prueba'; end if;
+  return 'caducada';
+end; $$;
+create or replace function acceso_activo() returns boolean
 language sql stable security definer set search_path = public as $$
-  select case
-    when gr.plan = 'fundadora' then 'fundadora'
-    when gr.plan = 'prueba' then case when gr.prueba_hasta >= current_date then 'prueba' else 'gratis' end
-    when gr.plan = 'gratis' then 'gratis'
-    when gr.plan_hasta is null or gr.plan_hasta >= current_date then gr.plan
-    else 'gratis' end
-  from grupos gr where gr.id = g;
+  select auth.uid() is not null and plan_efectivo(auth.uid()) <> 'caducada';
 $$;
 
--- lo que el grupo lleva gastado y lo que le queda (para enseñarlo en la Zona de familias)
-create or replace function mi_plan(g uuid) returns json
-language plpgsql stable security definer set search_path = public as $$
-declare p planes; usados int; hoy int; gr grupos; begin
-  if not es_miembro(g) then raise exception 'No eres de este grupo'; end if;
-  select * into gr from grupos where id = g;
-  select * into p from planes where id = plan_efectivo(g);
-  select count(*) into usados from materia where grupo_id = g and creado > now() - interval '30 days' and estado not in ('rechazado','error');
-  select count(*) into hoy from materia where grupo_id = g and creado > now() - interval '1 day';
-  return json_build_object('plan', p.id, 'nombre', p.nombre, 'temas_mes', p.temas_mes, 'envios_dia', p.envios_dia,
-    'usados', usados, 'hoy', hoy, 'prueba_hasta', gr.prueba_hasta, 'plan_hasta', gr.plan_hasta, 'contratado', gr.plan);
+-- lo que ve la familia: su plan, cuánto le queda y lo que lleva gastado
+create or replace function mi_acceso() returns json
+language plpgsql security definer set search_path = public as $$
+declare c cuentas; p planes; usados int; ef text; begin
+  if auth.uid() is null then raise exception 'Hay que entrar con una cuenta'; end if;
+  insert into cuentas(usuario_id, prueba_hasta) select id, coalesce(created_at, now())::date + 30 from auth.users where id = auth.uid() on conflict do nothing;
+  select * into c from cuentas where usuario_id = auth.uid();
+  ef := plan_efectivo(auth.uid());
+  select * into p from planes where id = ef;
+  select count(*) into usados from materia where usuario_id = auth.uid() and creado > now() - interval '30 days' and estado not in ('rechazado','error');
+  return json_build_object('activo', ef <> 'caducada', 'plan', ef, 'nombre', p.nombre, 'temas_mes', p.temas_mes, 'usados', usados,
+    'prueba_hasta', c.prueba_hasta, 'plan_hasta', c.plan_hasta, 'hoy', current_date);
 end; $$;
-revoke all on function mi_plan(uuid) from public, anon;
-grant execute on function mi_plan(uuid) to authenticated;
+revoke all on function mi_acceso() from public, anon;
+grant execute on function mi_acceso() to authenticated;
+revoke all on function plan_efectivo(uuid) from public, anon, authenticated;
 
+-- sin suscripción no se ven los temas creados ni se guarda el progreso (los puntos no se borran)
+drop policy if exists "ver temas" on temas;
+create policy "ver temas" on temas for select to authenticated using (es_miembro(grupo_id) and acceso_activo() and (estado = 'publicado' or es_admin(grupo_id)));
+drop policy if exists "crear mis ninos" on ninos;
+create policy "crear mis ninos" on ninos for insert to authenticated with check (familia = auth.uid() and es_miembro(grupo_id) and acceso_activo());
+drop policy if exists "guardar mis ninos" on ninos;
+create policy "guardar mis ninos" on ninos for update to authenticated using (familia = auth.uid()) with check (familia = auth.uid() and es_miembro(grupo_id) and acceso_activo());
 -- ---------- grupos: cerrar, y no adivinar códigos ----------
 create table if not exists intentos_codigo (usuario uuid not null, creado timestamptz not null default now());
 create index if not exists intentos_codigo_u on intentos_codigo(usuario, creado);
@@ -139,11 +172,13 @@ declare hoy int; mes int; p planes; begin
   if length(coalesce(new.tema,'')) > 80 or length(coalesce(new.notas,'')) > 2000 or length(coalesce(new.editorial,'')) > 60 or length(coalesce(new.curso,'')) > 30 then raise exception 'Texto demasiado largo'; end if;
   if new.destino not in ('nuevo','parte') then raise exception 'Destino no válido'; end if;
   if new.destino = 'parte' and not exists(select 1 from temas where id = new.tema_destino and grupo_id = new.grupo_id) then raise exception 'Ese tema no es de este grupo'; end if;
-  select * into p from planes where id = plan_efectivo(new.grupo_id);
-  select count(*) into hoy from materia where grupo_id = new.grupo_id and creado > now() - interval '1 day';
-  select count(*) into mes from materia where grupo_id = new.grupo_id and creado > now() - interval '30 days' and estado not in ('rechazado','error');
-  if mes >= p.temas_mes then raise exception 'LIMITE_PLAN: el plan % permite % temas cada 30 días y ya los habéis usado.', p.nombre, p.temas_mes; end if;
-  if hoy >= p.envios_dia then raise exception 'Hoy ya se han enviado % temas en este grupo. Mañana podréis enviar más.', hoy; end if;
+  select * into p from planes where id = plan_efectivo(auth.uid());
+  if p.id = 'caducada' then raise exception 'LIMITE_PLAN: vuestro mes de prueba ha terminado. Suscribíos para seguir creando temas.'; end if;
+  select count(*) into hoy from materia where usuario_id = auth.uid() and creado > now() - interval '1 day';
+  select count(*) into mes from materia where usuario_id = auth.uid() and creado > now() - interval '30 days' and estado not in ('rechazado','error');
+  if mes >= p.temas_mes then raise exception 'LIMITE_PLAN: vuestro plan permite % temas nuevos cada 30 días y ya los habéis usado. Mientras, seguid jugando con los temas del grupo.', p.temas_mes; end if;
+  if hoy >= p.envios_dia then raise exception 'Hoy ya habéis enviado % temas. Mañana podréis enviar más.', hoy; end if;
+  if (select count(*) from materia where grupo_id = new.grupo_id and creado > now() - interval '1 day') >= 15 then raise exception 'Hoy ya se han enviado muchos temas en este grupo. Mañana podréis enviar más.'; end if;
   new.estado := 'pendiente'; new.motivo := null; new.tema_id := null; new.inicio := null; new.usuario_id := auth.uid();
   return new;
 end; $$;

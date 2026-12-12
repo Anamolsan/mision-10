@@ -1522,7 +1522,7 @@ const ERR = {
   'sin-sesion':'Tienes que volver a entrar con tu cuenta.', 'Código no encontrado':'No hay ningún grupo con ese código. Revísalo.'
 };
 const msgError = e => ERR[e.message]
-  || (/^LIMITE_PLAN: /.test(e.message) ? esc(e.message.replace(/^LIMITE_PLAN: /, 'Límite del plan: ')) + ' <b>Podéis mejorar el plan</b> en «⭐ Plan del grupo».' : '')
+  || (/^LIMITE_PLAN: /.test(e.message) ? esc(e.message.replace(/^LIMITE_PLAN: /, '')) + ' Lo veréis en «⭐ Tu suscripción».' : '')
   || (/^(Hay que|Como mucho|Cuenta un poco|Hoy ya|Texto demasiado|Este grupo|Ese tema|Demasiados|No eres|Solo la|Sin fotos)/.test(e.message) ? esc(e.message) : '')
   || (/fetch|network|Load failed|Failed/i.test(e.message) ? 'No hay conexión con internet. Inténtalo otra vez.' : 'Algo ha fallado ('+esc(e.message)+'). Inténtalo otra vez.');
 const CONDICIONES_VERSION = '2026-12';
@@ -1633,7 +1633,7 @@ async function cierraSesion(){
   try { await authPost('logout', {}, SES && SES.access); } catch(e){}
   PF.lista.filter(j => j.grupo && !j.pendiente).forEach(j => localStorage.removeItem('estudia-p-'+j.id));
   PF.lista = PF.lista.filter(j => !j.grupo || j.pendiente); PF.actual = null; guardaPF();
-  guardaSes(null); guardaGR(null); zonaOK = false; entrar();
+  guardaSes(null); guardaGR(null); ACC = null; localStorage.removeItem('m10-acceso'); zonaOK = false; entrar();
 }
 
 const CURSOS = ['Infantil','1º Primaria','2º Primaria','3º Primaria','4º Primaria','5º Primaria','6º Primaria','ESO','Otro'];
@@ -1693,7 +1693,7 @@ async function usaGrupo(g, rol, recienCreado){
   if (!GR || GR.id !== g.id){ PF.actual = null; guardaPF(); }
   guardaGR(Object.assign({}, g, {rol, temas:[]}));
   app.innerHTML = '<p style="text-align:center;margin-top:30vh;font-size:1.3rem;font-weight:700" class="contorno">⏳ Preparando el grupo...</p>';
-  try { await refrescaGrupo(); await traeNinos(); } catch(e){}
+  try { await refrescaGrupo(); await traeAcceso(); await traeNinos(); } catch(e){}
   aplicaTemas();
   if (recienCreado) return zonaFamilias(sigueArranque, '🎉 <b>¡Grupo creado!</b> Ahora: 1️⃣ invita a las otras familias con el código y 2️⃣ elige los temas (o sube la materia).');
   sigueArranque();
@@ -1762,10 +1762,12 @@ async function arranque(){
   aplicaTemas(); sigueArranque();
   // en segundo plano: el grupo y los niños al día
   try {
+    const antesAcc = JSON.stringify(ACC);
     const r = await refrescaGrupo();
     if (r === 'fuera') return eligeGrupo('Ya no formas parte de ese grupo. Elige otro o únete con un código.');
+    await traeAcceso();
     const c = await traeNinos();
-    if ((r === 'cambia' || c) && app.querySelector('#nuevo')) quienJuega();
+    if ((r === 'cambia' || c || JSON.stringify(ACC) !== antesAcc) && app.querySelector('#nuevo')) quienJuega();
   } catch(e){ if (!SES) entrar('entrar', 'Tu sesión ha caducado. Vuelve a entrar con tu cuenta.'); }
 }
 
@@ -1969,7 +1971,7 @@ function zonaFamilias(volver, aviso){
       <p style="margin:0 0 10px">Marca los que estudia vuestro grupo. Los temas que preparéis con vuestra materia aparecerán solos.</p>
       <div id="catalogo">${CATALOGO.map(t => `<label class="envio" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-cat="${esc(t.id)}" ${(GR.temas_catalogo||[]).includes(t.id) ? 'checked' : ''} style="width:24px;height:24px;flex:none"><span>${t.emoji} <b>${esc(t.asignatura)}</b> · ${esc(t.titulo)}${t.curso ? ' <small>('+esc(t.curso)+')</small>' : ' <small>(3º Primaria)</small>'}</span></label>`).join('')}</div>
       <button class="big g" id="guardacat" style="margin-top:10px">💾 Guardar temas</button> <span id="catmsg" style="font-weight:600"></span></div>` : ''}
-    ${ONLINE && GR ? `<div class="panel" id="planbox"><h2 style="margin-top:0">⭐ Plan del grupo</h2><div id="plan">⏳ Cargando...</div></div>` : ''}
+    ${ONLINE && GR ? `<div class="panel" id="planbox"><h2 style="margin-top:0">⭐ Tu suscripción</h2><div id="plan">⏳ Cargando...</div></div>` : ''}
     <div class="panel">
       <h2 style="margin-top:0">📤 Crear un tema nuevo</h2>
       <label class="lab">¿Cómo queréis crearlo?</label>
@@ -2034,7 +2036,7 @@ function zonaFamilias(volver, aviso){
       if (prompt('Para confirmarlo, escribe BORRAR en mayúsculas:') !== 'BORRAR') return;
       try { await rpc('borrar_mi_cuenta');
         PF.lista.filter(j => j.grupo).forEach(j => localStorage.removeItem('estudia-p-'+j.id));
-        PF.lista = PF.lista.filter(j => !j.grupo); PF.actual = null; guardaPF(); guardaSes(null); guardaGR(null); zonaOK = false;
+        PF.lista = PF.lista.filter(j => !j.grupo); PF.actual = null; guardaPF(); guardaSes(null); guardaGR(null); ACC = null; localStorage.removeItem('m10-acceso'); zonaOK = false;
         entrar('crear', '✅ Tu cuenta y tus datos se han borrado.');
       } catch(e){ alert('No se ha podido: '+e.message); }
     };
@@ -2134,29 +2136,20 @@ function zonaFamilias(volver, aviso){
   };
   let vistosListos = null;
   cargaLista();
-  // el plan del grupo: lo que lleva gastado y los planes que hay
+  // la suscripción de la familia
   const cargaPlan = async () => {
     const box = q('#plan'); if (!box) return;
     try {
-      const [mp, planes] = await Promise.all([rpc('mi_plan', {g:GR.id}), api('/rest/v1/planes?select=*&visible=eq.true&order=orden')]);
+      const [ac, planes] = await Promise.all([traeAcceso(), api('/rest/v1/planes?select=*&visible=eq.true&order=orden')]);
       if (!box.isConnected) return;
-      const fecha = f => f ? f.split('-').reverse().join('/') : '';
-      const hasta = mp.plan === 'prueba' ? ' · <b>prueba gratis hasta el '+fecha(mp.prueba_hasta)+'</b>' : mp.plan_hasta && mp.plan !== 'gratis' ? ' · hasta el '+fecha(mp.plan_hasta) : '';
-      const pct = Math.min(100, mp.usados / Math.max(1, mp.temas_mes) * 100);
-      box.innerHTML = `<p style="margin:0 0 6px">Plan actual: <b>${esc(mp.nombre)}</b>${hasta}</p>
-        <p style="margin:0 0 4px">Temas creados en los últimos 30 días: <b>${mp.usados}</b> de <b>${mp.temas_mes}</b></p>
-        <div class="bar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>
-        <p style="margin:0 0 10px;font-size:.92rem;opacity:.85">Los juegos, los retos y los temas ya preparados son siempre gratis. El plan solo cuenta los temas nuevos que crea el programa con vuestras fotos o descripciones.</p>
-        <div class="dos">${planes.map(p => `<div class="envio" style="margin:0;${p.id===mp.plan?'outline:3px solid var(--ok)':''}"><b>${esc(p.nombre)}</b>${p.precio ? ' · '+esc(p.precio) : ''}<br><small>${esc(p.descripcion||'')}</small><br>
-          ${p.id === mp.plan ? '<small style="font-weight:700;color:var(--ok2)">✅ Es vuestro plan</small>' : p.id === 'gratis' ? '' : admin ? `<button class="pill" data-plan="${esc(p.id)}" style="display:inline-flex;margin-top:6px">⭐ Elegir este plan</button>` : '<small>Lo puede cambiar quien administra el grupo.</small>'}</div>`).join('')}</div>`;
-      box.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => {
-        const p = planes.find(x => x.id === b.dataset.plan);
-        if (p && p.enlace_pago) location.href = p.enlace_pago.replace('{grupo}', encodeURIComponent(GR.id)).replace('{email}', encodeURIComponent(SES.email||''));
-        else toast('⏳ El pago en la app llegará muy pronto. Mientras, disfrutad de la prueba.');
-      });
-    } catch(e){ if (box.isConnected) box.textContent = 'No se ha podido cargar el plan.'; }
-  };
-  if (ONLINE && GR) cargaPlan();
+      if (!ac){ box.textContent = 'No se ha podido cargar la suscripción.'; return; }
+      const pct = Math.min(100, ac.usados / Math.max(1, ac.temas_mes) * 100);
+      box.innerHTML = `<p style="margin:0 0 6px">${estadoAcceso(ac)}</p>
+        ${ac.temas_mes ? `<p style="margin:0 0 4px">Temas nuevos creados por tu familia en los últimos 30 días: <b>${ac.usados}</b> de <b>${ac.temas_mes}</b></p><div class="bar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>` : ''}
+        ${ac.plan === 'fundadora' ? '' : tarjetasPlanes(planes, ac)}`;
+      conectaPlanes(box, planes);
+    } catch(e){ if (box.isConnected) box.textContent = 'No se ha podido cargar la suscripción.'; }
+  };  if (ONLINE && GR) cargaPlan();
 }
 let vigila;
 // pide al servidor que prepare un envío (si el programa aún no está instalado, se queda "en cola")
@@ -2164,6 +2157,59 @@ async function preparaMateria(id){
   if (!ONLINE || id === undefined || id === null) return;
   try { await api('/functions/v1/procesar-materia', {method:'POST', body:JSON.stringify({materia_id:id})}); } catch(e){}
 }
+// ---------- suscripción de la familia ----------
+let ACC = leeJSON('m10-acceso');   // último estado conocido (sirve sin conexión)
+async function traeAcceso(){
+  if (!ONLINE || !SES) return null;
+  try { ACC = await rpc('mi_acceso'); localStorage.setItem('m10-acceso', JSON.stringify(ACC)); } catch(e){ /* sin conexión: se usa el último */ }
+  return ACC;
+}
+const fechaES = f => f ? String(f).split('-').reverse().join('/') : '';
+const diasHasta = f => f ? Math.round((new Date(f+'T12:00:00') - new Date(new Date().toDateString()+' 12:00'))/864e5) : null;
+function estadoAcceso(ac){
+  if (!ac) return '';
+  if (ac.plan === 'fundadora') return '💛 <b>Familia fundadora</b>: Misión 10 es gratis para siempre para vosotros. ¡Gracias por ayudar a crearlo!';
+  if (ac.plan === 'prueba'){ const d = diasHasta(ac.prueba_hasta); return `🎁 <b>Mes de prueba gratis</b>: ${d > 1 ? 'quedan <b>'+d+' días</b>' : d === 1 ? 'termina <b>mañana</b>' : 'termina <b>hoy</b>'} (hasta el ${fechaES(ac.prueba_hasta)}).`; }
+  if (ac.plan === 'mensual' || ac.plan === 'anual') return `✅ <b>Suscripción ${ac.plan}</b> activa${ac.plan_hasta ? ' hasta el '+fechaES(ac.plan_hasta)+' (se renueva sola)' : ''}. ¡Gracias!`;
+  return '⏰ <b>El mes de prueba ha terminado.</b> Los puntos, personajes y premios de tus niños están guardados.';
+}
+function tarjetasPlanes(planes, ac){
+  return `<div class="dos">${planes.map(p => `<div class="envio" style="margin:0;${ac && p.id===ac.plan?'outline:3px solid var(--ok)':''}"><b style="font-size:1.1rem">${esc(p.nombre)}</b>${p.precio ? ' · <b>'+esc(p.precio)+'</b>' : ''}<br><small>${esc(p.descripcion||'')}</small><br>
+    ${ac && p.id === ac.plan ? '<small style="font-weight:700;color:var(--ok2)">✅ Es tu plan</small>' : `<button class="big g" data-plan="${esc(p.id)}" style="margin-top:8px;font-size:1rem;padding:8px 16px">⭐ Suscribirme</button>`}</div>`).join('')}</div>
+    <p style="font-size:.85rem;opacity:.75;margin:8px 0 0">El pago es seguro y se hace en la página de la tienda. Se puede cancelar cuando queráis.</p>`;
+}
+function conectaPlanes(box, planes){
+  box.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => {
+    const p = planes.find(x => x.id === b.dataset.plan);
+    if (p && p.enlace_pago) location.href = p.enlace_pago.replace('{usuario}', encodeURIComponent(SES.uid||'')).replace('{email}', encodeURIComponent(SES.email||''));
+    else toast('⏳ El pago se activará muy pronto. ¡Gracias por querer suscribiros!');
+  });
+}
+// cuando la prueba o la suscripción han terminado
+async function pantallaSuscripcion(){
+  calla(); document.body.dataset.fondo = 'mar';
+  app.innerHTML = `<div class="logo">MISIÓN <span>10</span></div>
+    <div class="card" style="max-width:640px;margin:10px auto;text-align:center">
+      <div class="av" style="width:110px;margin:0 auto">${gotita('feliz',{bob:true,color:'azul',acc:'nada'})}</div>
+      <h2 style="margin:6px 0">¡Gracias por probar Misión 10!</h2>
+      <p class="lx" style="font-size:1.05rem">${estadoAcceso(ACC)}<br>Para que tus niños sigan jugando, una persona adulta tiene que elegir un plan.</p>
+      <div id="planes" style="text-align:left">⏳ Cargando planes...</div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:16px">
+        <button class="big l" id="comprueba">✅ Ya me he suscrito: comprobar</button>
+        <button class="pill" id="zona" style="display:inline-flex">👨‍👩‍👧 Zona de familias</button>
+        <button class="pill" id="salir" style="display:inline-flex">🚪 Salir de la cuenta</button>
+      </div><div id="msg" style="margin-top:8px;font-weight:600"></div></div>`;
+  const q = s => app.querySelector(s);
+  q('#salir').onclick = cierraSesion;
+  q('#zona').onclick = () => zonaFamilias(pantallaSuscripcion);
+  q('#comprueba').onclick = async () => { q('#msg').textContent = '⏳ Comprobando...'; await traeAcceso();
+    if (ACC && ACC.activo){ confeti(60); fanfarria(); toast('🎉 ¡Suscripción activa! A jugar.'); try { await refrescaGrupo(); } catch(e){} quienJuega(); }
+    else q('#msg').textContent = 'Todavía no nos ha llegado el pago. Si acabas de pagar, espera un minuto y vuelve a pulsar.'; };
+  try { const planes = await api('/rest/v1/planes?select=*&visible=eq.true&order=orden'); const box = q('#planes'); if (!box) return; box.innerHTML = tarjetasPlanes(planes, null); conectaPlanes(box, planes); }
+  catch(e){ const box = q('#planes'); if (box) box.textContent = 'No se han podido cargar los planes. Comprueba la conexión.'; }
+}
+const sinAcceso = () => ONLINE && SES && ACC && ACC.activo === false;
+
 // reduce la foto para que pese poco (máx. 1600 px)
 function reduceFoto(file){
   return new Promise(res => {
@@ -2218,6 +2264,7 @@ async function pintaRanking(cont, temaId, max){
 }
 
 function quienJuega(){
+  if (sinAcceso()) return pantallaSuscripcion();
   calla(); PF.actual && (S = leePerfil(PF.actual));
   document.body.dataset.fondo = 'mar';
   const filas = filasLocales();
@@ -2229,7 +2276,7 @@ function quienJuega(){
     <div class="logo">MISIÓN <span>10</span><small>⭐ ¡A POR EL 10! ⭐</small></div>
     <div class="hero" style="justify-content:center;text-align:left"><div class="av">${gotita('feliz2',{bob:true,color:'azul',acc:'nada'})}</div><div><h1>¿Quién juega hoy?</h1><div class="bocadillo">¡Toca tu nombre para empezar!</div></div></div>
     <div class="jugadores">${cards}<button class="jug nuevo" id="nuevo"><div class="jav" style="font-size:3.4rem;display:grid;place-items:center">➕</div><b>Nuevo jugador</b><small>¡Únete al juego!</small></button></div>
-    ${ONLINE && GR ? `<div style="text-align:center;margin:-4px 0 14px"><span class="pill" style="display:inline-flex">👨‍👩‍👧 ${esc(GR.nombre)}</span></div>` : ''}
+    ${ONLINE && GR ? `<div style="text-align:center;margin:-4px 0 14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><span class="pill" style="display:inline-flex">👨‍👩‍👧 ${esc(GR.nombre)}</span>${ACC && ACC.plan === 'prueba' ? `<span class="pill" style="display:inline-flex;background:#fff7d6">🎁 Prueba gratis: ${(d => d > 1 ? 'quedan '+d+' días' : d === 1 ? 'termina mañana' : 'termina hoy')(diasHasta(ACC.prueba_hasta))}</span>` : ''}</div>` : ''}
     ${filas.length ? `<div style="text-align:right;margin:-6px 0 12px"><button class="pill" id="editar" style="display:inline-flex">✏️ Editar jugadores</button></div>` : ''}
     <div class="panel"><h2 style="text-align:center;margin-bottom:10px">🏆 Así van todos</h2><div id="rkbox"></div>
       <div style="text-align:center;margin-top:8px"><button class="big w" id="vertodo">Ver ranking completo</button></div></div>
