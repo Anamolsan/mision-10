@@ -10,8 +10,9 @@
 <link rel="apple-touch-icon" href="iconos/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Misión 10">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://oigzkgzhcgulsmepehkn.supabase.co; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link href="fuentes/fredoka.css" rel="stylesheet">
 <style>
 :root{--azul:#2f8fd8;--azul2:#1c5f99;--ok:#2fb36d;--ok2:#1f8150;--mal:#e5534b;--sol:#ffc83d;--sol2:#d39a00;--lila:#8b6cf0;--lila2:#5b40b8;--txt:#1d3346;
   --bg1:#9fdcff;--bg2:#d9f2ff;--bg3:#f3fbff;--ola1:#5cc0ff;--ola2:#2f8fd8}
@@ -60,6 +61,13 @@ h1,h2,h3{margin:.2em 0;line-height:1.15;font-weight:700}
 .bocadillo:before{content:"";position:absolute;left:-10px;top:16px;border:10px solid transparent;border-right-color:#fff;border-left:0}
 .nivel{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.95);border-radius:22px;padding:12px 16px;margin:0 0 14px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
 .nivel .em2{font-size:2.6rem;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffe58a,#ffb300);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);flex:none}
+.retos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:620px){.retos-grid{grid-template-columns:1fr}}
+.reto{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 10px;border-radius:18px;background:linear-gradient(160deg,#fff,#eef6ff);border:3px solid #d6e6f2;box-shadow:0 4px 0 #c5d9ea;font:inherit;color:inherit;cursor:pointer;text-align:center}
+.reto:active{transform:translateY(3px);box-shadow:0 1px 0 #c5d9ea}
+.reto .ri{font-size:2.2rem;line-height:1.1}.reto b{font-size:1.1rem}.reto small{opacity:.8}.reto .rr{opacity:1;font-weight:700;color:var(--sol2)}
+.pill.reloj{font-size:1.15rem;min-width:84px;justify-content:center}.pill.reloj.urge{background:#ffe0de;color:#c0392b;animation:latido .6s infinite}
+.nota-reto{font-size:4rem;font-weight:700;line-height:1;margin:6px 0;color:var(--azul2)}.nota-reto small{font-size:1.4rem;opacity:.7}
 .bar{height:14px;background:#e3eef7;border-radius:99px;overflow:hidden}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff9f1c);border-radius:99px;transition:width .6s}
 .acciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 18px}
@@ -577,7 +585,7 @@ function aplicaTemas(){
   if (!ONLINE || !GR) return;
   const sel = new Set(GR.temas_catalogo || []);
   const propios = (GR.temas || []).map(r => { const v = window.ValidarTema ? ValidarTema.limpia(r.contenido) : {ok:false};
-    return v.ok ? Object.assign(v.tema, {id:'g-'+r.id}) : null; }).filter(Boolean);
+    return v.ok ? numera(Object.assign(v.tema, {id:'g-'+r.id})) : null; }).filter(Boolean);
   TEMAS.length = 0;
   CATALOGO.filter(t => sel.has(t.id)).concat(propios).forEach(t => TEMAS.push(t));
   window.CALENDARIO = CAL_CATALOGO.filter(e => sel.has(e.tema)).concat(propios.filter(t => t.fecha).map(t => (
@@ -631,7 +639,9 @@ function P(){
 const totalPuntos = () => TEMAS.reduce((s,t)=>s+(st(t).puntos||0),0);
 const saldo = () => totalPuntos() - P().gastados;
 
-TEMAS.forEach(t => t.dias.forEach((d,di) => d.pasos.forEach((p,pi) => { p.id = di+':'+pi; p.dia = di; })));
+// cada pregunta sabe de qué parte es (para los fallos, los repasos y los retos)
+function numera(t){ t.dias.forEach((d,di) => d.pasos.forEach((p,pi) => { p.id = di+':'+pi; p.dia = di; })); return t; }
+TEMAS.forEach(numera);
 const juegos = t => t.dias.flatMap(d => d.pasos.filter(p => p.t !== 'learn'));
 const byId = (t,id) => juegos(t).find(p => p.id === id);
 
@@ -1511,8 +1521,12 @@ const ERR = {
   validation_failed:'Revisa que el email esté bien escrito.', email_address_invalid:'Revisa que el email esté bien escrito.', same_password:'Esa ya era tu contraseña. Escribe una distinta.',
   'sin-sesion':'Tienes que volver a entrar con tu cuenta.', 'Código no encontrado':'No hay ningún grupo con ese código. Revísalo.'
 };
-const msgError = e => ERR[e.message] || (/fetch|network|Load failed|Failed/i.test(e.message) ? 'No hay conexión con internet. Inténtalo otra vez.' : 'Algo ha fallado ('+esc(e.message)+'). Inténtalo otra vez.');
-const emailOK = em => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+const msgError = e => ERR[e.message]
+  || (/^LIMITE_PLAN: /.test(e.message) ? esc(e.message.replace(/^LIMITE_PLAN: /, 'Límite del plan: ')) + ' <b>Podéis mejorar el plan</b> en «⭐ Plan del grupo».' : '')
+  || (/^(Hay que|Como mucho|Cuenta un poco|Hoy ya|Texto demasiado|Este grupo|Ese tema|Demasiados|No eres|Solo la|Sin fotos)/.test(e.message) ? esc(e.message) : '')
+  || (/fetch|network|Load failed|Failed/i.test(e.message) ? 'No hay conexión con internet. Inténtalo otra vez.' : 'Algo ha fallado ('+esc(e.message)+'). Inténtalo otra vez.');
+const CONDICIONES_VERSION = '2026-12';
+const emailOK = em =>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
 const sacude = el => { el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'), 400); el.focus(); };
 let zonaOK = false; // ya ha escrito la contraseña en esta visita
 
@@ -1529,24 +1543,30 @@ function entrar(modo, aviso){
         ${crear ? `<label class="lab">Tu nombre <small>(así te verán las otras familias)</small></label><input id="nom" class="campo izq" maxlength="40" autocomplete="name" placeholder="Por ejemplo: Mamá de Álvaro">` : ''}
         <label class="lab">Email</label><input id="em" class="campo izq" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="tu@email.com">
         <label class="lab">Contraseña ${crear ? '<small>(mínimo 6 letras o números)</small>' : ''}</label><input id="pw" class="campo izq" type="password" autocomplete="${crear ? 'new-password' : 'current-password'}">
+        ${crear ? `<label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;cursor:pointer;font-size:.95rem"><input id="acepto" type="checkbox" style="width:24px;height:24px;flex:none;margin:0">
+          <span>Soy mayor de edad, soy madre, padre o tutor de los niños que van a jugar, y acepto las <a href="privacidad.html#condiciones" target="_blank" rel="noopener">condiciones de uso</a> y la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>` : ''}
       </div>
       <button class="big g" id="ok" style="width:100%;font-size:1.25rem;margin-top:16px">${crear ? 'Crear cuenta ➜' : 'Entrar ➜'}</button>
       <div id="msg" style="margin-top:10px;font-weight:600"></div>
       <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;align-items:center">
         <button class="pill" id="cambia" style="display:inline-flex">${crear ? '👉 Ya tengo cuenta: entrar' : '🆕 No tengo cuenta: crearla'}</button>
         ${crear ? '' : '<button class="pill" id="olvido" style="display:inline-flex">🔑 He olvidado la contraseña</button>'}
+        ${esApp() ? '' : '<button class="pill" id="instalar" style="display:inline-flex">📲 Instalar la app en el móvil o la tablet</button>'}
+        <a href="privacidad.html" target="_blank" rel="noopener" style="font-size:.85rem;opacity:.8">Privacidad y condiciones</a>
       </div></div>`;
   const q = s => app.querySelector(s), msg = q('#msg'), btn = q('#ok');
   q('#cambia').onclick = () => entrar(crear ? 'entrar' : 'crear');
+  const ins = q('#instalar'); if (ins) ins.onclick = () => instalarApp(() => entrar(modo));
   const ok = async () => {
     const em = q('#em').value.trim().toLowerCase(), pw = q('#pw').value, nom = crear ? q('#nom').value.trim().replace(/\s+/g,' ') : '';
     if (crear && !nom) return sacude(q('#nom'));
     if (!emailOK(em)) return sacude(q('#em'));
     if (pw.length < 6){ msg.textContent = '⚠️ La contraseña tiene que tener al menos 6 letras o números.'; return sacude(q('#pw')); }
+    if (crear && !q('#acepto').checked){ msg.textContent = '⚠️ Para crear la cuenta hay que marcar la casilla de las condiciones.'; return sacude(q('#acepto')); }
     btn.disabled = true; msg.textContent = '⏳ Un momento...';
     try {
       if (crear){
-        const d = await authPost('signup', {email:em, password:pw, data:{nombre:nom}});
+        const d = await authPost('signup', {email:em, password:pw, data:{nombre:nom, acepta:{fecha:new Date().toISOString(), version:CONDICIONES_VERSION}}});
         if (!d.access_token){ entrar('entrar', '📧 Te hemos enviado un email a <b>'+esc(em)+'</b>. Ábrelo y pulsa el enlace para confirmar la cuenta. Después vuelve aquí y entra.'); return; }
         guardaSes(sesDe(d));
       } else guardaSes(sesDe(await authPost('token?grant_type=password', {email:em, password:pw})));
@@ -1649,7 +1669,9 @@ async function eligeGrupo(aviso){
     const c = q('#cod').value.trim().toUpperCase(); if (c.length !== 6) return sacude(q('#cod'));
     const n = miNombre(); if (!n) return;
     msg.textContent = '⏳ Buscando el grupo...';
-    try { const g = await rpc('unirse_grupo', {codigo:c, mi_nombre:n}); confeti(40); toast('¡Bienvenida a <b>'+esc(g.nombre)+'</b>!'); usaGrupo(g, 'familia'); }
+    try { const g = await rpc('unirse_grupo', {codigo:c, mi_nombre:n});
+      if (!g || g.error || !g.id){ msg.innerHTML = '❌ '+esc((g && g.error) || 'No hay ningún grupo con ese código. Revísalo.'); return sacude(q('#cod')); }
+      confeti(40); toast('¡Bienvenida a <b>'+esc(g.nombre)+'</b>!'); usaGrupo(g, 'familia'); }
     catch(e){ msg.innerHTML = '❌ '+msgError(e); }
   };
   q('#crear').onclick = async () => {
@@ -1752,20 +1774,32 @@ let avisoInstalar = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); avisoInstalar = e; const b = document.getElementById('instalar-ya'); if (b) b.style.display = ''; });
 const esApp = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 async function instalarApp(volver){
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const android = /android/i.test(navigator.userAgent);
+  const ua = navigator.userAgent;
+  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /android/i.test(ua);
+  const dentroDeApp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Telegram|MicroMessenger|GSA\/|; wv\)/i.test(ua); // navegador de dentro de otra app
+  const iosChrome = /CriOS/i.test(ua), iosOtro = /FxiOS|EdgiOS|OPiOS/i.test(ua);
   const paso = (n, txt) => `<div class="panel guia"><div class="g-num">${n}</div><div class="g-tx">${txt}</div></div>`;
+  const enlace = location.origin + location.pathname;
+  let pasos;
+  if (ios && dentroDeApp) pasos = paso(1,'Ahora estás dentro de otra app (WhatsApp, Instagram...). Desde aquí <b>no se puede instalar</b>.') + paso(2,'Toca el botón <b>Copiar enlace</b> de abajo.') + paso(3,'Abre <b>Safari</b> (la brújula azul), pega el enlace arriba y vuelve a pulsar <b>📲 Instalar la app</b>.');
+  else if (ios && iosChrome) pasos = paso(1,'Toca el botón <b>Compartir</b> que hay en la barra de la dirección, a la derecha (un cuadrado con una flecha hacia arriba).') + paso(2,'Baja y toca <b>Añadir a pantalla de inicio</b> (si no lo ves, toca <b>Más</b>).') + paso(3,'Toca <b>Añadir</b>. Busca el icono de <b>Misión 10</b> en tu pantalla y ábrelo desde ahí.') + paso('?','¿No te sale? Toca <b>Copiar enlace</b>, ábrelo en <b>Safari</b> y hazlo desde allí.');
+  else if (ios && iosOtro) pasos = paso(1,'Este navegador no deja instalar la app. Toca el botón <b>Copiar enlace</b> de abajo.') + paso(2,'Abre <b>Safari</b> (la brújula azul) y pega el enlace arriba.') + paso(3,'Allí sigue los pasos de esta misma pantalla.');
+  else if (ios) pasos = paso(1,'Si has abierto el enlace desde WhatsApp, primero toca la <b>brújula</b> o <b>«Abrir en Safari»</b> (abajo a la derecha). Tienes que estar en <b>Safari</b>.') + paso(2,'Toca el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba). En los iPhone más nuevos, primero toca los <b>tres puntos ···</b> de abajo y después <b>Compartir</b>.') + paso(3,'Baja y toca <b>Añadir a pantalla de inicio</b> (si no lo ves, toca <b>Ver más</b>). Deja activado <b>«Abrir como app web»</b> y toca <b>Añadir</b>.') + paso(4,'Busca el icono de <b>Misión 10</b> en tu pantalla y ábrelo <b>siempre desde ahí</b>.');
+  else if (android && dentroDeApp) pasos = paso(1,'Ahora estás dentro de otra app (WhatsApp, Instagram...). Toca los <b>tres puntos ⋮</b> de arriba y elige <b>Abrir en Chrome</b>.') + paso(2,'En Chrome, vuelve a pulsar <b>📲 Instalar la app</b>.');
+  else if (android) pasos = paso(1,'Abre esta página en <b>Chrome</b>.') + paso(2,'Toca los <b>tres puntos ⋮</b> de arriba a la derecha.') + paso(3,'Toca <b>Instalar aplicación</b> (o <b>Añadir a pantalla de inicio</b>) y luego <b>Instalar</b>.');
+  else pasos = paso(1,'Abre esta página en <b>Microsoft Edge</b> o <b>Google Chrome</b>.') + paso(2,'En la barra de la dirección, a la derecha, pulsa el icono de <b>Instalar</b> (una pantallita con una flecha o un +).') + paso(3,'Pulsa <b>Instalar</b>. Te aparecerá Misión 10 en el escritorio y en el menú de inicio.');
   app.innerHTML = `<div class="hud"><button class="back">⬅ Volver</button></div>
     <h1 class="titulo-tema">📲 Instalar Misión 10</h1>
-    <p class="lx contorno" style="font-size:1.1rem">Así tendréis el juego con su icono en la pantalla, como cualquier app. No ocupa casi nada y se actualiza solo.</p>
+    <p class="lx contorno" style="font-size:1.1rem">Así tendréis el juego con su icono en la pantalla, como cualquier app. No ocupa casi nada y se actualiza solo.${ios ? ' <b>En iPhone y iPad no se descarga de la App Store</b>: se añade desde el navegador así:' : ''}</p>
     ${esApp() ? `<div class="panel" style="text-align:center;font-weight:700">✅ ¡Ya estás usando la app!</div>` : ''}
     <div style="text-align:center;margin:0 0 14px"><button class="big g" id="instalar-ya" style="font-size:1.3rem;${avisoInstalar?'':'display:none'}">📲 Instalar ahora</button></div>
-    <p class="lx contorno" style="font-size:1rem;margin-top:0">Si no aparece el botón verde, hazlo así:</p>
-    ${ios ? paso(1,'Abre esta página en <b>Safari</b>.') + paso(2,'Toca el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba).') + paso(3,'Baja y toca <b>Añadir a pantalla de inicio</b>. Luego toca <b>Añadir</b>.')
-      : android ? paso(1,'Abre esta página en <b>Chrome</b>.') + paso(2,'Toca los <b>tres puntos ⋮</b> de arriba a la derecha.') + paso(3,'Toca <b>Instalar aplicación</b> (o <b>Añadir a pantalla de inicio</b>) y luego <b>Instalar</b>.')
-      : paso(1,'Abre esta página en <b>Microsoft Edge</b> o <b>Google Chrome</b>.') + paso(2,'En la barra de la dirección, a la derecha, pulsa el icono de <b>Instalar</b> (una pantallita con una flecha o un +).') + paso(3,'Pulsa <b>Instalar</b>. Te aparecerá Misión 10 en el escritorio y en el menú de inicio.')}
-    <div class="panel" style="font-size:.95rem">💡 Al abrir la app por primera vez, entrad con la misma cuenta de familia: los niños aparecerán con todos sus puntos.</div>`;
+    ${avisoInstalar ? '<p class="lx contorno" style="font-size:1rem;margin-top:0">Si no funciona el botón verde, hazlo así:</p>' : ''}
+    ${pasos}
+    <div style="text-align:center;margin:6px 0 14px"><button class="big w" id="copiaenlace">📋 Copiar enlace</button></div>
+    <div class="panel" style="font-size:.95rem">${'💡 Al abrir la app por primera vez, entrad con la misma cuenta de familia: los niños aparecerán con todos sus puntos.'}</div>`;
   app.querySelector('.back').onclick = volver;
+  app.querySelector('#copiaenlace').onclick = async () => { try { await navigator.clipboard.writeText(enlace); toast('📋 Enlace copiado. Pégalo en Safari o Chrome.'); } catch(e){ prompt('Copia este enlace:', enlace); } };
   app.querySelector('#instalar-ya').onclick = async () => { if (!avisoInstalar) return; avisoInstalar.prompt(); try { const r = await avisoInstalar.userChoice; if (r.outcome === 'accepted') toast('¡Listo! Ya tienes <b>Misión 10</b> en tu pantalla.'); } catch(e){} avisoInstalar = null; };
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -1799,6 +1833,8 @@ function inicio(){
     <div class="hero"><div class="av">${miPJ({bob:true})}</div><div style="flex:1"><h1>${saludo()}, ${esc(NOMBRE)}!</h1><div class="hero2"><div class="av-mini">${gotita('feliz')}</div><div class="bocadillo">Soy <b>Gotita</b>. ${pick(frases)}</div></div><button class="pill" id="editpj" style="margin-top:8px;display:inline-flex">✏️ Cambiar mi personaje</button> <button class="pill" id="ayuda" style="margin-top:8px;display:inline-flex">❓ Cómo se juega</button> <button class="pill" id="vozb" style="margin-top:8px;display:inline-flex">🔊 Voz</button></div></div>
     ${nivelHTML()}
     ${(() => { const r = recomendacion(); const px = proximosExamenes().slice(0,3); return `<div class="panel examenes-home"><h3 style="margin:0 0 8px">📅 Próximos exámenes</h3>${px.map(e=>examenHTML(e,false)).join('')}${r?`<button class="big g latido" id="hoytoca" style="width:100%;margin-top:8px">👉 Te recomiendo: ${r.t.emoji} ${esc(r.t.asignatura)} · Parte ${r.k+1}</button>`:''}<div style="text-align:center;margin-top:8px"><button class="pill" id="vercal" style="display:inline-flex">Ver todos los exámenes</button></div></div>`; })()}
+    ${TEMAS.length ? (() => { const p_ = P(), hecho = p_.diarioFecha === new Date().toDateString(), racha = (p_.diarioFecha === new Date().toDateString() || p_.diarioFecha === new Date(Date.now()-864e5).toDateString()) ? (p_.diarioRacha||0) : 0;
+      return `<button class="big ${hecho ? 'w' : 'y latido'}" id="diario" style="width:100%;margin:0 0 12px">${hecho ? '✅ Reto del día hecho' : '🌟 Reto del día'}${racha ? ` · 🔥 ${racha} ${racha === 1 ? 'día' : 'días seguidos'}` : ''}${hecho ? '<br><small style="font-weight:500">Vuelve mañana para seguir la racha (puedes repetirlo para practicar)</small>' : ''}</button>`; })() : ''}
     <div class="acciones"><button class="big" id="rank">🏆 Ranking</button>${botonesPremios()}</div>
     <div class="tabs" style="margin-top:6px">${evas.map(n=>`<button class="tab ${n===evaVista?'on':''}" data-eva="${n}">${n<actual?'📦':'📘'} ${n}ª Evaluación${n<actual?' (repaso)':''}</button>`).join('')}</div>
     ${evaVista<actual?'<div class="panel" style="padding:10px 14px">📦 Estos temas son de una evaluación que ya terminó. Puedes jugarlos para repasar cuando quieras.</div>':''}
@@ -1812,6 +1848,7 @@ function inicio(){
   app.querySelector('#ayuda').onclick = () => guiaNinos(inicio);
   app.querySelector('#vozb').onclick = () => eligeVoz(inicio);
   app.querySelector('#rank').onclick = () => ranking(inicio);
+  const dr = app.querySelector('#diario'); if (dr) dr.onclick = retoDiario;
   app.querySelector('#vercal').onclick = () => calendario(inicio);
   const ht = app.querySelector('#hoytoca'); if (ht) ht.onclick = () => { const r = recomendacion(); empiezaDia(r.t, r.k); };
   conectaExamenes();
@@ -1896,7 +1933,7 @@ function guiaMamas(volver){
     ['📱','Cómo empezar','Abrid el enlace en el ordenador, la tablet o el móvil (mejor con <b>Chrome</b> o <b>Edge</b>). Entrad con vuestra <b>cuenta de familia</b> (email y contraseña) y uníos al grupo con el <b>código</b> que os pase quien lo creó. Después pulsad <b>➕ Nuevo jugador</b> y que vuestro hijo o hija se haga su personaje.<br>✅ Usad la <b>misma cuenta</b> en todos los aparatos de casa: los niños tendrán sus puntos en todos.'],
     ['📅','Calendario y "Hoy toca"','En la pantalla principal salen los <b>próximos exámenes</b>, con los días que faltan y <b>lo que hay que preparar</b> (tocad cada examen para verlo). El botón <b>👉 Te recomiendo</b> lleva al examen más cercano.'],
     ['💡','Cómo ayudarles a estudiar','• <b>Poco y a menudo</b>: un ratito (15-20 min) varias tardes es mejor que todo de golpe.<br>• Las preguntas <b>🗣️ "Dilo en voz alta"</b> son las que más ayudan: escuchadles y preguntadles "¿por qué?".<br>• <b>Elogiad el esfuerzo</b> ("has trabajado mucho") más que el resultado.<br>• Los <b>fallos son buenos</b>: el juego los repite para fijarlos.<br>• El día antes del examen, un <b>⚡ Repaso relámpago</b> y a <b>dormir bien</b>.<br>• En cada tema, "👩 Para mamá" muestra lo que entra en el examen y lo que ya han practicado.'],
-    ['📤','Zona de familias: subir materia nueva','Está abajo del todo en "¿Quién juega?" y pide la <b>contraseña de vuestra cuenta</b> (así los niños no entran).<br>1️⃣ Elegid la <b>asignatura</b>.<br>2️⃣ Escribid el <b>tema</b> (por ejemplo: "Tema 3 · Las plantas").<br>3️⃣ Marcad la <b>evaluación</b> y la <b>fecha del examen</b>.<br>4️⃣ Copiad <b>lo que ha dicho la profe</b> que entra (muy útil).<br>5️⃣ Subid <b>fotos</b> del libro, del cuaderno o de la hoja de la profe. Que se lean bien y <b>sin caras de niños</b>.<br>6️⃣ Pulsad <b>Enviar materia</b>.<br>Se convierte en un tema nuevo del juego para todo el grupo. En la lista veréis "⏳ Pendiente" o "✅ Ya está en el juego".'],
+    ['📤','Zona de familias: crear un tema nuevo','Está abajo del todo en "¿Quién juega?" y pide la <b>contraseña de vuestra cuenta</b> (así los niños no entran). Hay dos formas:<br>📷 <b>Con fotos</b> del libro, del cuaderno o de la hoja de la profe (que se lean bien y <b>sin caras de niños</b>). Si la profe ha dicho qué entra, copiadlo: ayuda mucho.<br>✍️ <b>Escribiendo lo que están dando</b>, sin fotos. Por ejemplo: <i>"Los animales vertebrados e invertebrados: los 5 grupos de vertebrados, cómo nacen y cómo respiran"</i>. El programa prepara el tema con lo que se da en ese curso.<br>Elegid el <b>curso</b>, la <b>asignatura</b>, el <b>tema</b> y la <b>evaluación</b> (la fecha del examen es opcional) y pulsad <b>Crear el tema</b>. En unos minutos estará en el juego para todo el grupo.<br>©️ Misión 10 <b>no copia el libro</b>: lo usa como guía para crear preguntas propias, y las fotos se borran al terminar.'],
     ['📘','Evaluaciones','Los temas se agrupan por evaluación. Cuando empieza una nueva, los temas anteriores pasan a <b>"📦 (repaso)"</b>: siguen ahí por si quieren repasar, pero ya no salen en el calendario. Los <b>puntos, niveles, personajes y premios se conservan</b>.'],
     ['🏆','Ranking entre amigos','Cada niño aparece con su <b>apodo, su personaje y sus puntos</b>. También hay un ranking de <b>💪 Constancia</b> (partes hechas), para premiar el esfuerzo y no solo los aciertos. Solo lo ven las familias de vuestro grupo. Si veis un nombre raro, avisad a quien administra el grupo.'],
     ['🔒','Privacidad y seguridad','• Solo se pide un <b>nombre o apodo</b>, sin apellidos.<br>• No hay publicidad ni enlaces externos.<br>• En el ranking solo se comparte el apodo, el personaje y los puntos.<br>• Cada grupo solo ve lo suyo: sus niños, su ranking y su materia.<br>• Las fotos de la Zona de familias solo se usan para preparar los temas, sin caras de niños.'],
@@ -1924,33 +1961,43 @@ function zonaFamilias(volver, aviso){
         <a class="big g" id="wa" href="https://wa.me/?text=${encodeURIComponent(invita)}" target="_blank" rel="noopener" style="text-decoration:none">💬 Enviar por WhatsApp</a>
         <button class="big w" id="copia">📋 Copiar invitación</button>
         ${admin ? '<button class="big w" id="nuevocod">🔄 Cambiar código</button>' : ''}</div>
+      ${admin ? `<div style="margin-top:12px;padding-top:10px;border-top:2px dashed #d6e6f2">${GR.abierto === false
+        ? '🔒 <b>Grupo cerrado:</b> nadie nuevo puede entrar, aunque tenga el código. <button class="big w" id="abrecierra" data-v="1" style="margin-top:6px">🔓 Abrir para que entre alguien</button>'
+        : '🔓 <b>Grupo abierto:</b> entra quien tenga el código. Cuando estén todas las familias, cerradlo. <button class="big w" id="abrecierra" data-v="0" style="margin-top:6px">🔒 Cerrar el grupo</button>'}</div>` : ''}
     </div>` : ''}
     ${ONLINE && GR && admin ? `<div class="panel"><h2 style="margin-top:0">📚 Temas ya preparados</h2>
       <p style="margin:0 0 10px">Marca los que estudia vuestro grupo. Los temas que preparéis con vuestra materia aparecerán solos.</p>
       <div id="catalogo">${CATALOGO.map(t => `<label class="envio" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-cat="${esc(t.id)}" ${(GR.temas_catalogo||[]).includes(t.id) ? 'checked' : ''} style="width:24px;height:24px;flex:none"><span>${t.emoji} <b>${esc(t.asignatura)}</b> · ${esc(t.titulo)}${t.curso ? ' <small>('+esc(t.curso)+')</small>' : ' <small>(3º Primaria)</small>'}</span></label>`).join('')}</div>
       <button class="big g" id="guardacat" style="margin-top:10px">💾 Guardar temas</button> <span id="catmsg" style="font-weight:600"></span></div>` : ''}
+    ${ONLINE && GR ? `<div class="panel" id="planbox"><h2 style="margin-top:0">⭐ Plan del grupo</h2><div id="plan">⏳ Cargando...</div></div>` : ''}
     <div class="panel">
-      <h2 style="margin-top:0">📤 Subir materia nueva</h2>
+      <h2 style="margin-top:0">📤 Crear un tema nuevo</h2>
+      <label class="lab">¿Cómo queréis crearlo?</label>
+      <div class="sw" id="modo"><button class="chipb sel" data-v="fotos">📷 Con fotos del libro o los apuntes</button><button class="chipb" data-v="texto">✍️ Escribiendo lo que están dando</button></div>
+      <label class="lab">Curso</label>
+      <div class="sw" id="curso">${CURSOS.filter(c => c !== 'Otro').map(c=>`<button class="chipb ${GR && GR.curso===c ? 'sel' : ''}" data-v="${c}">${c}</button>`).join('')}</div>
       <label class="lab">Asignatura</label>
       <div class="sw" id="asig">${ASIGNATURAS.map(a=>`<button class="chipb" data-v="${a}">${a}</button>`).join('')}</div>
       ${(GR && (GR.temas||[]).length) ? `<label class="lab">¿Qué es?</label>
       <div class="sw" id="dest"><button class="chipb sel" data-v="nuevo">📘 Un tema nuevo</button><button class="chipb" data-v="parte">➕ Más partes de un tema que ya está</button></div>
       <select id="tdest" class="campo izq" style="display:none;margin-top:8px">${GR.temas.map(r => `<option value="${esc(r.id)}">${esc((r.contenido||{}).asignatura||'')} · ${esc((r.contenido||{}).titulo||'')}</option>`).join('')}</select>` : ''}
-      <label class="lab">Tema <small>(por ejemplo: "Tema 3 · Los planetas")</small></label>
+      <label class="lab">Tema <small>(por ejemplo: "Tema 3 · Los animales")</small></label>
       <input id="tema" class="campo izq" maxlength="60" placeholder="Nombre del tema">
-      <label class="lab">Editorial del libro <small>(opcional: Anaya, SM, Santillana...)</small></label>
-      <input id="editorial" class="campo izq" maxlength="40" placeholder="Editorial">
+      <div class="solofotos"><label class="lab">Editorial del libro <small>(opcional: Anaya, SM, Santillana...)</small></label>
+      <input id="editorial" class="campo izq" maxlength="40" placeholder="Editorial"></div>
       <div class="dos">
         <div><label class="lab">Evaluación</label><div class="sw" id="eva">${[1,2,3].map(n=>`<button class="chipb" data-v="${n}">${n}ª</button>`).join('')}</div></div>
-        <div><label class="lab">Fecha del examen</label><input id="fecha" type="date" class="campo izq"></div>
+        <div><label class="lab">Fecha del examen <small>(opcional)</small></label><input id="fecha" type="date" class="campo izq"></div>
       </div>
-      <label class="lab">Lo que ha dicho la profe que entra <small>(opcional)</small></label>
-      <textarea id="notas" class="campo izq" rows="4" placeholder="Por ejemplo: saber las partes de la planta, la fotosíntesis..."></textarea>
-      <label class="lab">Fotos del libro, del cuaderno o de la hoja de la profe</label>
+      <label class="lab" id="lnotas">Lo que ha dicho la profe que entra <small>(opcional)</small></label>
+      <textarea id="notas" class="campo izq" rows="4" maxlength="2000" placeholder="Por ejemplo: saber las partes de la planta, la fotosíntesis..."></textarea>
+      <div class="solofotos"><label class="lab">Fotos del libro, del cuaderno o de la hoja de la profe</label>
       <label class="subefotos"><input id="fotos" type="file" accept="image/*" multiple hidden><span>📷 Elegir fotos o hacer foto</span></label>
       <div id="previas" class="previas"></div>
-      <p style="font-size:.85rem;opacity:.75">⚠️ Como mucho 12 fotos. Que no salgan caras ni nombres de niños: solo el libro, el cuaderno o la hoja. El programa revisa cada foto y no deja pasar lo que no sea material escolar.</p>
-      <div style="margin-top:14px"><button class="big g" id="enviar" style="width:100%;font-size:1.2rem" ${ONLINE && GR ? '' : 'disabled'}>📤 Enviar materia</button></div>
+      <p style="font-size:.85rem;opacity:.75">⚠️ Como mucho 12 fotos. Que no salgan caras ni nombres de niños: solo el libro, el cuaderno o la hoja. El programa revisa cada foto y no deja pasar lo que no sea material escolar ni material protegido (solucionarios, libro del profesor, libros de lectura, apps de pago...).</p></div>
+      <label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer;font-size:.92rem"><input id="aceptomat" type="checkbox" style="width:22px;height:22px;flex:none;margin:0">
+        <span>Lo envío solo para que estudien los niños del grupo. Entiendo que Misión 10 <b>no copia el libro</b>: lo usa como guía para crear preguntas propias, y <b>las fotos se borran</b> al terminar.</span></label>
+      <div style="margin-top:14px"><button class="big g" id="enviar" style="width:100%;font-size:1.2rem" ${ONLINE && GR ? '' : 'disabled'}>📤 Crear el tema</button></div>
       <div id="estado" style="margin-top:10px;font-weight:600"></div>
     </div>
     ${TEMAS.length ? `<div class="panel"><h2 style="margin-top:0">🖨️ Exámenes en papel</h2><p style="margin:0 0 10px">Exámenes de práctica para imprimir o guardar en PDF, con hoja de soluciones.</p><div class="papel-grid">${TEMAS.map((t,i)=>`<button class="big w" data-papel="${i}">${t.emoji} ${esc(t.asignatura)}</button>`).join('')}</div></div>` : ''}
@@ -1962,7 +2009,8 @@ function zonaFamilias(volver, aviso){
         <button class="big w" id="otrogrupo">🔀 Cambiar de grupo / unirme a otro</button>
         ${antiguos().length ? '<button class="big w" id="antiguos">📦 Pasar jugadores antiguos de este aparato</button>' : ''}
         <button class="big w" id="salirgrupo">👋 Salir de este grupo</button>
-        <button class="big w" id="salir" style="color:#c0392b">🚪 Salir de la cuenta</button></div></div>` : ''}`;
+        <button class="big w" id="salir" style="color:#c0392b">🚪 Salir de la cuenta</button></div>
+      <p style="margin:14px 0 0;font-size:.9rem"><a href="privacidad.html" target="_blank" rel="noopener">🔒 Privacidad y condiciones de uso</a> · <a href="#" id="borrarcuenta" style="color:#c0392b">🗑️ Borrar mi cuenta y todos mis datos</a></p></div>` : ''}`;
   const q = s => app.querySelector(s);
   q('.back').onclick = volver;
   q('#gm2').onclick = () => guiaMamas(vuelve);
@@ -1980,7 +2028,23 @@ function zonaFamilias(volver, aviso){
         PF.lista = PF.lista.filter(j => j.grupo !== GR.id); PF.actual = null; guardaPF(); guardaGR(null); eligeGrupo();
       } catch(e){ alert('No se ha podido: '+e.message); }
     };
+    q('#borrarcuenta').onclick = async e => {
+      e.preventDefault();
+      if (!confirm('¿Borrar tu cuenta para siempre? Se borrarán tus niños, sus puntos y tu cuenta. No se puede deshacer.')) return;
+      if (prompt('Para confirmarlo, escribe BORRAR en mayúsculas:') !== 'BORRAR') return;
+      try { await rpc('borrar_mi_cuenta');
+        PF.lista.filter(j => j.grupo).forEach(j => localStorage.removeItem('estudia-p-'+j.id));
+        PF.lista = PF.lista.filter(j => !j.grupo); PF.actual = null; guardaPF(); guardaSes(null); guardaGR(null); zonaOK = false;
+        entrar('crear', '✅ Tu cuenta y tus datos se han borrado.');
+      } catch(e){ alert('No se ha podido: '+e.message); }
+    };
     if (admin){
+      q('#abrecierra').onclick = async () => {
+        const abierto = q('#abrecierra').dataset.v === '1';
+        try { await api('/rest/v1/grupos?id=eq.'+GR.id, {method:'PATCH', headers:{Prefer:'return=minimal'}, body:JSON.stringify({abierto})});
+          GR.abierto = abierto; guardaGR(GR); toast(abierto ? '🔓 Grupo abierto. Cerradlo cuando hayan entrado.' : '🔒 Grupo cerrado. Ya no puede entrar nadie nuevo.'); vuelve();
+        } catch(e){ alert('No se ha podido: '+e.message); }
+      };
       q('#nuevocod').onclick = async () => { if (!confirm('¿Cambiar el código? El antiguo dejará de funcionar (las familias que ya están no se van).')) return;
         try { GR.codigo = await rpc('cambiar_codigo', {g:GR.id}); guardaGR(GR); vuelve(); } catch(e){ alert('No se ha podido: '+e.message); } };
       q('#guardacat').onclick = async () => {
@@ -2009,8 +2073,14 @@ function zonaFamilias(volver, aviso){
       } catch(e){ box.textContent = 'No se ha podido cargar ('+e.message+').'; }
     })();
   }
-  const sel = {asig:null, eva:null}; let fotos = [];
-  ['asig','eva'].forEach(k => app.querySelectorAll('#'+k+' button').forEach(b => b.onclick = () => { sel[k] = b.dataset.v; app.querySelectorAll('#'+k+' button').forEach(x=>x.classList.toggle('sel', x===b)); }));
+  const sel = {asig:null, eva:null, modo:'fotos', curso:(GR && CURSOS.includes(GR.curso) && GR.curso !== 'Otro') ? GR.curso : null}; let fotos = [];
+  const pintaModo = () => {
+    const texto = sel.modo === 'texto';
+    app.querySelectorAll('.solofotos').forEach(x => x.style.display = texto ? 'none' : '');
+    q('#lnotas').innerHTML = texto ? '¿Qué están estudiando? <small>(cuéntalo con tus palabras: cuanto más detalle, mejor)</small>' : 'Lo que ha dicho la profe que entra <small>(opcional)</small>';
+    q('#notas').placeholder = texto ? 'Por ejemplo: los animales vertebrados e invertebrados. Tienen que saber los 5 grupos de vertebrados, cómo nacen, cómo respiran y poner ejemplos.' : 'Por ejemplo: saber las partes de la planta, la fotosíntesis...';
+  };
+  ['asig','eva','modo','curso'].forEach(k => app.querySelectorAll('#'+k+' button').forEach(b => b.onclick = () => { sel[k] = b.dataset.v; app.querySelectorAll('#'+k+' button').forEach(x=>x.classList.toggle('sel', x===b)); if (k === 'modo') pintaModo(); }));
   let destino = 'nuevo';
   app.querySelectorAll('#dest button').forEach(b => b.onclick = () => { destino = b.dataset.v; app.querySelectorAll('#dest button').forEach(x=>x.classList.toggle('sel', x===b)); q('#tdest').style.display = destino==='parte' ? '' : 'none'; });
   q('#fotos').onchange = async e => {
@@ -2019,25 +2089,27 @@ function zonaFamilias(volver, aviso){
     app.querySelectorAll('#previas [data-q]').forEach(b => b.onclick = () => { fotos.splice(+b.dataset.q,1); b.parentElement.remove(); });
   };
   q('#enviar').onclick = async () => {
-    const tema_ = q('#tema').value.trim(), est = q('#estado');
-    if (!sel.asig || !tema_ || !sel.eva || !fotos.length){ est.innerHTML = '⚠️ Falta: ' + [!sel.asig&&'asignatura', !tema_&&'tema', !sel.eva&&'evaluación', !fotos.length&&'fotos'].filter(Boolean).join(', '); return; }
+    const tema_ = q('#tema').value.trim(), est = q('#estado'), texto = sel.modo === 'texto', notas = q('#notas').value.trim();
+    const falta = [!sel.curso&&'curso', !sel.asig&&'asignatura', !tema_&&'tema', !sel.eva&&'evaluación', !texto&&!fotos.length&&'fotos', texto&&notas.length<15&&'contar qué están estudiando (al menos una frase)'].filter(Boolean);
+    if (falta.length){ est.innerHTML = '⚠️ Falta: ' + falta.join(', '); return; }
+    if (!q('#aceptomat').checked){ est.innerHTML = '⚠️ Marca la casilla de arriba para enviar.'; return sacude(q('#aceptomat')); }
     const btn = q('#enviar'); btn.disabled = true;
     try {
       const carpeta = GR.id+'/'+new Date().toISOString().slice(0,10)+'_'+nuevoId().slice(0,8), rutas = [];
-      for (let i=0;i<fotos.length;i++){
+      for (let i=0;i<(texto ? 0 : fotos.length);i++){
         est.textContent = '⏳ Subiendo foto '+(i+1)+' de '+fotos.length+'...';
         const ruta = carpeta+'/'+(i+1)+'.jpg';
         await api('/storage/v1/object/materia/'+ruta, {method:'POST', headers:{'Content-Type':'image/jpeg'}, body:fotos[i]});
         rutas.push(ruta);
       }
-      const fila = {grupo_id:GR.id, asignatura:sel.asig, tema:tema_, evaluacion:+sel.eva, fecha_examen:q('#fecha').value||null, notas:q('#notas').value.trim()||null, mama:SES.nombre||null, fotos:rutas, estado:'pendiente',
-        editorial:q('#editorial').value.trim()||null, destino, tema_destino: destino==='parte' ? q('#tdest').value : null};
+      const fila = {grupo_id:GR.id, asignatura:sel.asig, tema:tema_, evaluacion:+sel.eva, fecha_examen:q('#fecha').value||null, notas:notas||null, mama:SES.nombre||null, fotos:rutas, estado:'pendiente',
+        editorial:texto ? null : (q('#editorial').value.trim()||null), destino, tema_destino: destino==='parte' ? q('#tdest').value : null, origen:sel.modo, curso:sel.curso};
       const [nueva] = await api('/rest/v1/materia', {method:'POST', headers:{Prefer:'return=representation'}, body:JSON.stringify(fila)});
       preparaMateria(nueva && nueva.id);
-      est.innerHTML = '✅ ¡Enviado! Ahora el programa revisa las fotos y prepara el tema solo (tarda unos minutos). Lo veréis aquí abajo.'; confeti(30);
+      est.innerHTML = '✅ ¡Enviado! Ahora el programa '+(texto ? 'revisa lo que habéis escrito' : 'revisa las fotos')+' y prepara el tema solo (tarda unos minutos). Lo veréis aquí abajo.'; confeti(30);
       fotos = []; q('#previas').innerHTML = ''; q('#tema').value = ''; q('#notas').value = '';
-      cargaLista();
-    } catch(e){ est.innerHTML = '❌ No se ha podido enviar ('+esc(e.message)+'). Comprueba la conexión e inténtalo otra vez.'; }
+      cargaLista(); cargaPlan();
+    } catch(e){ est.innerHTML = '❌ No se ha podido enviar: '+msgError(e); }
     btn.disabled = false;
   };
   const cargaLista = async () => {
@@ -2049,7 +2121,7 @@ function zonaFamilias(volver, aviso){
       const ESTADOS = {pendiente:'⏳ En cola', procesando:'⚙️ Preparando el tema...', listo:'✅ Ya está en el juego', rechazado:'🚫 No se ha podido usar', error:'⚠️ Ha fallado'};
       const atascado = m => m.estado==='procesando' && m.inicio && Date.now()-new Date(m.inicio) > 10*60000;
       box.innerHTML = l.length ? l.map(m => `<div class="envio"><b>${esc(m.asignatura)} · ${esc(m.tema)}</b> <span class="est ${esc(m.estado)}">${ESTADOS[m.estado]||esc(m.estado)}</span>
-        <br><small>${m.destino==='parte'?'➕ partes nuevas · ':''}${m.evaluacion}ª evaluación${m.fecha_examen?' · examen el '+m.fecha_examen.split('-').reverse().join('/'):''}${m.editorial?' · '+esc(m.editorial):''}${m.mama?' · '+esc(m.mama):''}</small>
+        <br><small>${m.origen==='texto'?'✍️ escrito · ':'📷 fotos · '}${m.curso?esc(m.curso)+' · ':''}${m.destino==='parte'?'➕ partes nuevas · ':''}${m.evaluacion}ª evaluación${m.fecha_examen?' · examen el '+m.fecha_examen.split('-').reverse().join('/'):''}${m.editorial?' · '+esc(m.editorial):''}${m.mama?' · '+esc(m.mama):''}</small>
         ${m.motivo ? `<br><small style="color:${m.estado==='listo'?'inherit':'#c0392b'}">${esc(m.motivo)}</small>` : ''}
         ${m.estado==='error' || atascado(m) ? `<br><button class="pill" data-reint="${esc(m.id)}" style="display:inline-flex;margin-top:6px">🔄 Reintentar</button>` : ''}</div>`).join('') : 'Todavía no se ha enviado nada.';
       box.querySelectorAll('[data-reint]').forEach(b => b.onclick = async () => { b.disabled = true; try { await rpc('reintentar_materia', {m:b.dataset.reint}); preparaMateria(b.dataset.reint); } catch(e){ alert('No se ha podido: '+e.message); } cargaLista(); });
@@ -2062,6 +2134,29 @@ function zonaFamilias(volver, aviso){
   };
   let vistosListos = null;
   cargaLista();
+  // el plan del grupo: lo que lleva gastado y los planes que hay
+  const cargaPlan = async () => {
+    const box = q('#plan'); if (!box) return;
+    try {
+      const [mp, planes] = await Promise.all([rpc('mi_plan', {g:GR.id}), api('/rest/v1/planes?select=*&visible=eq.true&order=orden')]);
+      if (!box.isConnected) return;
+      const fecha = f => f ? f.split('-').reverse().join('/') : '';
+      const hasta = mp.plan === 'prueba' ? ' · <b>prueba gratis hasta el '+fecha(mp.prueba_hasta)+'</b>' : mp.plan_hasta && mp.plan !== 'gratis' ? ' · hasta el '+fecha(mp.plan_hasta) : '';
+      const pct = Math.min(100, mp.usados / Math.max(1, mp.temas_mes) * 100);
+      box.innerHTML = `<p style="margin:0 0 6px">Plan actual: <b>${esc(mp.nombre)}</b>${hasta}</p>
+        <p style="margin:0 0 4px">Temas creados en los últimos 30 días: <b>${mp.usados}</b> de <b>${mp.temas_mes}</b></p>
+        <div class="bar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>
+        <p style="margin:0 0 10px;font-size:.92rem;opacity:.85">Los juegos, los retos y los temas ya preparados son siempre gratis. El plan solo cuenta los temas nuevos que crea el programa con vuestras fotos o descripciones.</p>
+        <div class="dos">${planes.map(p => `<div class="envio" style="margin:0;${p.id===mp.plan?'outline:3px solid var(--ok)':''}"><b>${esc(p.nombre)}</b>${p.precio ? ' · '+esc(p.precio) : ''}<br><small>${esc(p.descripcion||'')}</small><br>
+          ${p.id === mp.plan ? '<small style="font-weight:700;color:var(--ok2)">✅ Es vuestro plan</small>' : p.id === 'gratis' ? '' : admin ? `<button class="pill" data-plan="${esc(p.id)}" style="display:inline-flex;margin-top:6px">⭐ Elegir este plan</button>` : '<small>Lo puede cambiar quien administra el grupo.</small>'}</div>`).join('')}</div>`;
+      box.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => {
+        const p = planes.find(x => x.id === b.dataset.plan);
+        if (p && p.enlace_pago) location.href = p.enlace_pago.replace('{grupo}', encodeURIComponent(GR.id)).replace('{email}', encodeURIComponent(SES.email||''));
+        else toast('⏳ El pago en la app llegará muy pronto. Mientras, disfrutad de la prueba.');
+      });
+    } catch(e){ if (box.isConnected) box.textContent = 'No se ha podido cargar el plan.'; }
+  };
+  if (ONLINE && GR) cargaPlan();
 }
 let vigila;
 // pide al servidor que prepare un envío (si el programa aún no está instalado, se queda "en cola")
@@ -2226,6 +2321,11 @@ function tema(t){
     ${todo ? `<div class="panel" style="text-align:center"><div style="font-size:2.6rem">🏆</div><b style="font-size:1.3rem">¡Has recorrido todo el camino!</b><br>Sigue practicando: cada vez que juegas una parte o un repaso relámpago, las preguntas cambian.</div>` :
       `<div class="hero" style="margin:8px 0 0"><div class="av" style="width:80px">${gotita('feliz')}</div><div class="bocadillo">${t.libre ? `Cada parte es una semana del mini-test. Puedes abrir la que quieras.${t.diaActual!==undefined?` ¡Esta semana toca <b>${esc(t.dias[t.diaActual].titulo)}</b>!`:""}` : `Elige la parte que quieras y ¡a jugar! Puedes repasar todas las veces que quieras. 💪`}</div></div>`}
     <div class="camino">${nodos}</div>
+    <div class="panel"><h3 style="margin:0 0 10px">🎯 Retos</h3><div class="retos-grid">
+      <button class="reto" data-reto="crono"><span class="ri">⏱️</span><b>Contrarreloj</b><small>90 segundos: ¿cuántas aciertas?</small>${(s.retos||{}).crono ? `<small class="rr">🏅 Récord: ${s.retos.crono}</small>` : ''}</button>
+      <button class="reto" data-reto="vidas"><span class="ri">❤️</span><b>Supervivencia</b><small>3 vidas y cada vez más difícil</small>${(s.retos||{}).vidas ? `<small class="rr">🏅 Récord: ${s.retos.vidas}</small>` : ''}</button>
+      <button class="reto" data-reto="examen"><span class="ri">🎓</span><b>Examen de prueba</b><small>Como el de verdad, con nota sobre 10</small>${(s.retos||{}).examen ? `<small class="rr">🏅 Mejor nota: ${String(s.retos.examen).replace('.', ',')}</small>` : ''}</button>
+    </div></div>
     <div class="acciones">
       <button class="big y" id="rel" ${s.dias[0]&&s.dias[0].done?'':'disabled'}>⚡ Repaso relámpago</button>
       <button class="big w" id="fal" ${nf?'':'disabled'}>📝 Repasar fallos (${nf})</button>
@@ -2240,6 +2340,7 @@ function tema(t){
   conecta(() => tema(t));
   app.querySelectorAll('.nodo[data-k]').forEach(b => b.onclick = () => empiezaDia(t, +b.dataset.k));
   app.querySelector('#rel').onclick = () => relampago(t);
+  app.querySelectorAll('[data-reto]').forEach(b => b.onclick = () => reto(t, b.dataset.reto));
   app.querySelector('#papel').onclick = () => papel(t, () => tema(t));
   const _x = () => {
     const hechos = t.dias.map((_,k)=>k).filter(k=>s.dias[k]&&s.dias[k].done);
@@ -2315,20 +2416,41 @@ function empiezaDia(t, k){
 
 // ---------- motor de la sesión ----------
 const multi = r => r>=10 ? 4 : r>=5 ? 3 : r>=3 ? 2 : 1;
+let relojReto = null;
+const paraReloj = () => { clearInterval(relojReto); relojReto = null; };
 function sesion(t, pasos, opt){
+  opt = opt || {};
   const s = st(t), pr = P();
+  const R = opt.reto || null;                     // retos: 'crono', 'vidas', 'examen', 'diario'
+  const tde = p => (p && p._t) || t;               // en el reto del día cada pregunta es de su tema
+  const volver = opt.volver || (() => tema(t));
   const cola = pasos.slice();
   const primera = {}, repetido = new Set();
   let i = 0, ganados = 0, rachaSesion = 0, mejorSesion = 0;
-  pr.racha = 0;
+  let vidas = 3, aciertos = 0, respondidas = 0, sumaNotas = 0, acabado = false, quedan = opt.segundos || 0;
+  pr.racha = 0; paraReloj();
 
   function pintaHud(){
     const c = app.querySelector('#combo'); if (!c) return;
     const m = multi(pr.racha);
     c.style.display = m>1 ? '' : 'none'; c.textContent = '🔥 x'+m;
     const p = app.querySelector('#pts'); p.textContent = '⭐ '+fmt(saldo()); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump');
+    const rl = app.querySelector('#reloj'); if (rl){ rl.textContent = '⏱️ '+quedan; rl.classList.toggle('urge', quedan <= 10); }
+    const vd = app.querySelector('#vidas'); if (vd) vd.textContent = '❤️'.repeat(Math.max(0,vidas)) + '🤍'.repeat(Math.max(0,3-vidas));
+    const ac = app.querySelector('#aciertos'); if (ac) ac.textContent = '✅ '+aciertos;
+  }
+  function arrancaReloj(){
+    if (R !== 'crono' || relojReto) return;
+    relojReto = setInterval(() => {
+      if (!app.querySelector('#reloj')){ paraReloj(); return; } // ya no estamos en el reto
+      quedan--; pintaHud();
+      if (quedan <= 5 && quedan > 0) tono([600]);
+      if (quedan <= 0){ paraReloj(); acabado = true; calla(); toast('⏰ ¡Tiempo!'); fin(); }
+    }, 1000);
   }
   function pinta(){
+    if (acabado) return fin();
+    if (i >= cola.length && R === 'crono' && opt.pool && opt.pool.length) cola.push(...shuffle(opt.pool)); // en contrarreloj no se acaban las preguntas
     if (i >= cola.length) return fin();
     let p = cola[i];
     if ((p.t === 'sort' && p.items.length > 8) || (p.t === 'match' && p.pares.length > 5)){
@@ -2343,21 +2465,30 @@ function sesion(t, pasos, opt){
       p = cola[i] = q;
     }
     if (p.t === 'gen'){ // pregunta que se inventa cada vez (números al azar)
-      const g = t.gen && t.gen[p.g];
-      p = Object.assign(g ? g() : {t:'learn', h:'?'}, {id:p.id, dia:p.dia});
+      const g = tde(p).gen && tde(p).gen[p.g];
+      p = Object.assign(g ? g() : {t:'learn', h:'?'}, {id:p.id, dia:p.dia, _t:p._t});
       cola[i] = p;
     }
-    app.innerHTML = hud(`<button class="back">✖</button><div class="prog"><i style="width:${Math.max(3,i/cola.length*100)}%"></i></div>`, `<div class="pill combo" id="combo" style="display:none"></div>`) + `<div id="zona"></div>`;
-    app.querySelector('.back').onclick = () => { if (confirm('¿Salir? Los puntos ganados se guardan, pero esta parte no contará como terminada.')) tema(t); };
+    const prog = R === 'crono' ? '' : `<div class="prog"><i style="width:${Math.max(3,i/cola.length*100)}%"></i></div>`;
+    const marcador = R === 'crono' ? `<div class="pill reloj" id="reloj"></div><div class="pill" id="aciertos"></div>` : R === 'vidas' ? `<div class="pill" id="vidas"></div><div class="pill" id="aciertos"></div>` : '';
+    app.innerHTML = hud(`<button class="back">✖</button>${prog}${marcador}`, `<div class="pill combo" id="combo" style="display:none"></div>`) + `<div id="zona"></div>`;
+    app.querySelector('.back').onclick = () => { if (confirm(R ? '¿Salir del reto? Los puntos ganados se guardan.' : '¿Salir? Los puntos ganados se guardan, pero esta parte no contará como terminada.')){ paraReloj(); acabado = true; volver(); } };
     pintaHud();
+    if (p.t !== 'learn') arrancaReloj();
     const card = h(`<div class="card ${p.t==='learn'?'learn':''}"></div>`); app.querySelector('#zona').appendChild(card);
-    (TIPOS[p.t] || TIPOS.learn)(card, p, t, resultado);
+    if (R === 'diario' && p._t) card.appendChild(h(`<div class="pill" style="display:inline-flex;margin-bottom:8px;font-size:.9rem">${p._t.emoji} ${esc(p._t.asignatura)}</div>`));
+    (TIPOS[p.t] || TIPOS.learn)(card, p, tde(p), resultado);
     window.scrollTo({top:0,behavior:'smooth'});
   }
   function resultado(p, nota, card, extra){
+    if (acabado) return;
     if (p.t === 'learn'){ i++; return pinta(); }
-    const yaVista = p.id in primera;
-    if (!yaVista) primera[p.id] = nota;
+    const s = st(tde(p));
+    const clave = (p._t ? p._t.id+'|' : '') + p.id;
+    const yaVista = clave in primera;
+    if (!yaVista) primera[clave] = nota;
+    if (!yaVista || R === 'crono'){ respondidas++; sumaNotas += nota; if (nota >= 1) aciertos++; }
+    if (R === 'vidas' && nota < 1){ vidas--; if (vidas <= 0) acabado = true; }
     const cofresAntes = cofresGanados(), nivelAntes = nivel().n;
     const ok = nota >= 1;
     let gana = 0;
@@ -2371,7 +2502,7 @@ function sesion(t, pasos, opt){
       if (nota > 0) gana = 5;
       pr.racha = 0; rachaSesion = 0;
       if (!p.auto && !s.fallos.includes(p.id)) s.fallos.push(p.id);
-      if (!repetido.has(p.id)){ repetido.add(p.id); cola.push(p); }
+      if (!R && !repetido.has(p.id)){ repetido.add(p.id); cola.push(p); }
     }
     s.puntos = (s.puntos||0) + gana; ganados += gana;
     if (gana) flota('+'+gana+' ⭐', card.querySelector('.q') || card);
@@ -2384,16 +2515,19 @@ function sesion(t, pasos, opt){
     pintaHud();
     if (ok){ card.classList.remove('bien'); void card.offsetWidth; card.classList.add('bien'); }
     if (p.t === 'say'){ i++; return setTimeout(pinta, 500); }
+    if (R === 'crono' && ok){ i++; return setTimeout(() => { if (!acabado && app.querySelector('#reloj')) pinta(); }, 650); }
     const why = p.why || extra || '';
-    const fb = h(`<div class="fb ${ok?'ok':'bad'}"><div class="av">${gotita(ok?(pr.racha>=3?'wow':'feliz2'):'triste')}</div><div><b>${ok?'✅ '+pick(BIEN()):'💡 '+pick(MAL)}</b>${why?'<br>'+why:''}${!ok&&!yaVista?'<br><small>Esta pregunta volverá a salir al final.</small>':''}</div></div>`);
+    const fb = h(`<div class="fb ${ok?'ok':'bad'}"><div class="av">${gotita(ok?(pr.racha>=3?'wow':'feliz2'):'triste')}</div><div><b>${ok?'✅ '+pick(BIEN()):'💡 '+pick(MAL)}</b>${why?'<br>'+why:''}${!ok&&!yaVista&&!R?'<br><small>Esta pregunta volverá a salir al final.</small>':''}${R==='vidas'&&!ok?'<br><b>'+(vidas>0?'💔 Te quedan '+vidas+(vidas===1?' vida':' vidas'):'💔 ¡Sin vidas!')+'</b>':''}</div></div>`);
     card.appendChild(fb);
-    const nb = h(`<div class="nextbar"><button class="big g">Siguiente ➜</button></div>`);
+    const nb = h(`<div class="nextbar"><button class="big g">${acabado ? 'Ver el resultado 🏁' : 'Siguiente ➜'}</button></div>`);
     nb.querySelector('button').onclick = () => { calla(); i++; pinta(); };
     card.appendChild(nb);
     nb.scrollIntoView({behavior:'smooth', block:'end'});
     if (!ok && why) speak(why);
   }
   function fin(){
+    paraReloj(); acabado = true;
+    if (R) return finReto();
     const notas = Object.values(primera);
     const media = notas.length ? notas.reduce((a,b)=>a+b,0)/notas.length : 1;
     const est = media >= .9 ? 3 : media >= .7 ? 2 : 1;
@@ -2426,7 +2560,92 @@ function sesion(t, pasos, opt){
     const iv = setInterval(()=>{ n = Math.min(ganados, n+paso); el.textContent = '+'+fmt(n); if (n>=ganados) clearInterval(iv); }, 30);
     speak(strip(msg));
   }
+  // final de un reto: puntuación, récord y premio
+  function finReto(){
+    calla();
+    const sr = st(t); sr.retos = sr.retos || {};
+    const p_ = P(), hoy = new Date().toDateString();
+    let valor, txtValor, titulo, frase, bonus = 0, record = false, mejor;
+    if (R === 'examen'){
+      valor = Math.round(sumaNotas / Math.max(1, respondidas) * 20) / 2;   // nota sobre 10, de medio en medio
+      txtValor = String(valor).replace('.', ',');
+      record = valor > (sr.retos.examen || 0); sr.retos.examen = Math.max(valor, sr.retos.examen || 0); mejor = String(sr.retos.examen).replace('.', ',');
+      titulo = valor >= 10 ? '¡UN 10! ¡Misión cumplida!' : valor >= 9 ? '¡Sobresaliente!' : valor >= 7 ? '¡Notable!' : valor >= 5 ? '¡Aprobado!' : '¡A seguir practicando!';
+      frase = valor >= 9 ? 'Estás listo para el examen. 💪' : valor >= 5 ? 'Repasa tus fallos y vuelve a intentarlo: ¡seguro que subes!' : 'Las preguntas que has fallado te esperan en «📝 Repasar fallos». ¡Tú puedes!';
+      bonus = Math.round(valor * 10) + (valor >= 10 ? 100 : 0);
+    } else if (R === 'diario'){
+      valor = aciertos; txtValor = aciertos + ' de ' + respondidas; titulo = '¡Reto del día superado!';
+      const ayer = new Date(Date.now() - 864e5).toDateString();
+      if (p_.diarioFecha !== hoy){ p_.diarioRacha = p_.diarioFecha === ayer ? (p_.diarioRacha || 0) + 1 : 1; p_.diarioFecha = hoy; bonus = 100 + Math.min(p_.diarioRacha, 7) * 10; }
+      p_.diarioMejorRacha = Math.max(p_.diarioMejorRacha || 0, p_.diarioRacha || 0);
+      frase = bonus ? `🔥 Llevas <b>${p_.diarioRacha} ${p_.diarioRacha === 1 ? 'día' : 'días seguidos'}</b>. ¡Vuelve mañana para seguir la racha!` : 'Hoy ya habías hecho el reto: el premio es solo una vez al día. ¡Vuelve mañana!';
+    } else {
+      valor = aciertos; txtValor = String(aciertos);
+      record = aciertos > (sr.retos[R] || 0); sr.retos[R] = Math.max(aciertos, sr.retos[R] || 0); mejor = String(sr.retos[R]);
+      titulo = R === 'crono' ? '⏱️ ¡Tiempo!' : vidas > 0 ? '🏆 ¡Has superado todas las preguntas!' : '❤️ ¡Fin de las vidas!';
+      frase = R === 'crono' ? (aciertos >= 15 ? '¡Eres rapidísimo y sabes un montón!' : 'Cuanto más practiques, más rápido irás.') : 'Las preguntas eran cada vez más difíciles. ¡Has llegado muy lejos!';
+      bonus = aciertos * 3 + (record && aciertos ? 50 : 0);
+    }
+    const sb = st(tde(cola.find(x => x.t !== 'learn') || {}));
+    sb.puntos = (sb.puntos || 0) + bonus; ganados += bonus;
+    save(); if (bonus) { confeti(record ? 90 : 50); fanfarria(); }
+    const nombres = {crono:'Contrarreloj', vidas:'Supervivencia', examen:'Examen de prueba', diario:'Reto del día'};
+    app.innerHTML = `<div class="card end" style="margin-top:10px"><div class="av">${gotita(valor && (R !== 'examen' || valor >= 5) ? 'wow' : 'feliz', {bob:true})}</div>
+      <div class="pill" style="display:inline-flex">${{crono:'⏱️',vidas:'❤️',examen:'🎓',diario:'🌟'}[R]} ${nombres[R]}</div>
+      <h2>${titulo}</h2>
+      <div class="nota-reto">${R === 'examen' ? txtValor + '<small>/10</small>' : txtValor + '<small>' + (R === 'diario' ? '' : ' aciertos') + '</small>'}</div>
+      ${record ? '<div class="record">🏅 ¡NUEVO RÉCORD!</div>' : mejor ? `<p style="margin:4px 0">🏅 Tu récord: <b>${mejor}</b></p>` : ''}
+      <div class="marcador"><div>Puntos ganados<b>+${fmt(ganados)}</b></div><div>Aciertos<b>${aciertos} de ${respondidas}</b></div><div>Mejor racha<b>🔥 ${mejorSesion}</b></div></div>
+      <p class="lx" style="font-size:1.1rem">${frase}${bonus ? ` Premio: <b>+${bonus}</b> ⭐` : ''}</p>
+      <div class="btnrow" style="justify-content:center">${cofresPend()?`<button class="big y latido" data-cofre>🎁 ¡Abrir cofre! (${cofresPend()})</button>`:''}${R !== 'diario' ? `<button class="big l" id="otra">🔁 Otra vez</button>` : ''}<button class="big w" id="vol">${R === 'diario' ? 'Volver al inicio' : 'Volver al camino'}</button></div></div>`;
+    app.querySelector('#vol').onclick = volver;
+    const ot = app.querySelector('#otra'); if (ot) ot.onclick = () => reto(t, R);
+    conecta(volver);
+    speak(strip(titulo));
+  }
   pinta();
+}
+
+// ---------- retos ----------
+const DIF_TIPO = {tf:1, quiz:1, match:2, sort:2, order:2, num:2, gen:2, txt:3, spot:2, map:3, coloca:3};
+const dificultad = p => p.dif || DIF_TIPO[p.t] || 2;
+function poolReto(t){
+  const s = st(t), hechos = t.dias.map((_,k)=>k).filter(k=>s.dias[k]&&s.dias[k].done);
+  const dias = hechos.length ? hechos : t.dias.map((_,k)=>k);
+  return juegos(t).filter(p => dias.includes(p.dia) && p.t !== 'say').concat(autoPreguntas(t, dias, 8));
+}
+// examen: preguntas de todas las partes, repartidas
+function mezclaExamen(pool, n){
+  const porParte = {}; shuffle(pool).forEach(p => (porParte[p.dia] = porParte[p.dia] || []).push(p));
+  const listas = Object.values(porParte), out = [];
+  while (out.length < n && listas.some(l => l.length)) listas.forEach(l => { if (l.length && out.length < n) out.push(l.shift()); });
+  return shuffle(out);
+}
+function reto(t, tipo){
+  const pool = poolReto(t);
+  if (pool.length < 4){ toast('Este tema todavía tiene pocas preguntas para un reto.'); return; }
+  if (tipo === 'crono'){
+    const pre = shuffle(pool);
+    sesion(t, [{t:'learn', e:'⏱️', h:'Contrarreloj', x:'Tienes <b>90 segundos</b>. ¡Contesta todas las que puedas!<br>El reloj empieza con la primera pregunta. ¿Preparado?'}, ...pre], {reto:'crono', segundos:90, pool:pre});
+  } else if (tipo === 'vidas'){
+    const pre = [1,2,3].flatMap(d => shuffle(pool.filter(p => dificultad(p) === d))).slice(0, 40);
+    sesion(t, [{t:'learn', e:'❤️', h:'Supervivencia', x:'Tienes <b>3 vidas</b>. Cada fallo te quita una.<br>Las preguntas empiezan fáciles y se van poniendo <b>cada vez más difíciles</b>. ¿Hasta dónde llegarás?'}, ...pre], {reto:'vidas'});
+  } else {
+    const pre = mezclaExamen(pool, 15);
+    sesion(t, [{t:'learn', e:'🎓', h:'Examen de prueba', x:'<b>'+pre.length+' preguntas</b> de todo el tema, como en el examen de verdad.<br>Al final tendrás tu <b>nota sobre 10</b>. ¡A por el 10!'}, ...pre], {reto:'examen'});
+  }
+}
+// reto del día: 6 preguntas de todos los temas, primero las que se fallaron
+function retoDiario(){
+  const fallos = [], resto = [];
+  TEMAS.forEach(t => {
+    const s = st(t), hechos = t.dias.map((_,k)=>k).filter(k=>s.dias[k]&&s.dias[k].done);
+    s.fallos.map(id => byId(t, id)).filter(p => p && p.t !== 'say').forEach(p => fallos.push(Object.assign({}, p, {_t:t})));
+    juegos(t).filter(p => hechos.includes(p.dia) && p.t !== 'say').forEach(p => resto.push(Object.assign({}, p, {_t:t})));
+  });
+  const pre = shuffle(shuffle(fallos).slice(0, 3).concat(shuffle(resto)).filter((p, i, a) => a.findIndex(x => x._t === p._t && x.id === p.id) === i).slice(0, 6));
+  if (pre.length < 3){ toast('🌟 Haz primero alguna parte de un tema y mañana tendrás tu reto del día.'); return; }
+  sesion(pre[0]._t, [{t:'learn', e:'🌟', h:'Reto del día', x:'<b>6 preguntas</b> de tus temas, ¡y algunas que te costaron!<br>Si lo haces <b>cada día</b>, el premio crece. 🔥'}, ...pre], {reto:'diario', volver:inicio});
 }
 
 // ---------- tipos de pregunta ----------

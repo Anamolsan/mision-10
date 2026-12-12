@@ -46,9 +46,9 @@
     match(p) {
       const q = plano(p.q), pares = lista(p.pares, 2, 6, x => Array.isArray(x) && plano(x[0], LIM.opcion) && plano(x[1], LIM.opcion) ? [plano(x[0], LIM.opcion), plano(x[1], LIM.opcion)] : null);
       if (!q || pares.length < 2 || unicos(pares.map(x => x[0])).length !== pares.length || unicos(pares.map(x => x[1])).length !== pares.length) return null;
-      return { t: 'match', q, pares };
+      return con_dif({ t: 'match', q, pares }, p);
     },
-    order(p) { const q = plano(p.q), items = unicos(lista(p.items, 2, 8, x => plano(x, LIM.opcion))); return q && items.length >= 2 ? { t: 'order', q, items } : null; },
+    order(p) { const q = plano(p.q), items = unicos(lista(p.items, 2, 8, x => plano(x, LIM.opcion))); return q && items.length >= 2 ? con_dif({ t: 'order', q, items }, p) : null; },
     sort(p) {
       const q = plano(p.q), cajas = unicos(lista(p.cajas, 2, 5, x => plano(x, 40)));
       const items = lista(p.items, 2, 14, x => Array.isArray(x) && plano(x[0], LIM.opcion) && Number.isInteger(Number(x[1])) && Number(x[1]) >= 0 && Number(x[1]) < cajas.length ? [plano(x[0], LIM.opcion), Number(x[1])] : null);
@@ -66,7 +66,8 @@
       return con_why(r, p);
     }
   };
-  function con_why(r, p) { const w = html(p.why, LIM.frase); if (w) r.why = w; return r; }
+  function con_why(r, p) { const w = html(p.why, LIM.frase); if (w) r.why = w; return con_dif(r, p); }
+  function con_dif(r, p) { if ([1, 2, 3].includes(Number(p.dif))) r.dif = Number(p.dif); return r; }
 
   function parte(d, avisos, n) {
     const pasos = [];
@@ -96,6 +97,7 @@
       dias
     };
     if (fecha) tema.fecha = fecha;
+    const curso = plano(c.curso, 30); if (curso) tema.curso = curso;
     return { ok: dias.length >= 1, tema, avisos };
   }
 
