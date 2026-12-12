@@ -492,6 +492,16 @@ svg.zoom .rhit{stroke-width:20}
 .kb .tecla.may.on{background:var(--azul);color:#fff;border-color:var(--azul2)}
 .kb .tecla.ok-t{max-width:80px;flex:1.6}
 @media (max-width:560px){ .kb{gap:5px} .kb-f{gap:3px} .kb .tecla{font-size:1.1rem;padding:9px 0;border-radius:10px;border-width:2px} }
+.dlg-fondo{position:fixed;inset:0;background:rgba(15,35,55,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px;animation:dlgf .15s ease}
+.dlg{background:#fff;border:4px solid var(--sol);border-radius:24px;padding:22px 20px 18px;max-width:420px;width:100%;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.3);animation:dlgp .2s cubic-bezier(.3,1.4,.6,1)}
+.dlg.peligro{border-color:var(--mal)}
+.dlg .dlg-ic{font-size:2.4rem;line-height:1;margin-bottom:6px}
+.dlg p{margin:0 0 16px;font-size:1.1rem;line-height:1.4;color:var(--txt)}
+.dlg input{width:100%;margin:-4px 0 16px;font-size:1.1rem;padding:10px 12px;border:3px solid #d6e3ef;border-radius:14px}
+.dlg .dlg-bt{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.dlg .dlg-bt .big{flex:1;min-width:120px;font-size:1.05rem;padding:12px 14px}
+.big.rojo{background:var(--mal);box-shadow:0 5px 0 #a8322c}
+@keyframes dlgf{from{opacity:0}}@keyframes dlgp{from{transform:scale(.85);opacity:0}}
 </style>
 </head>
 <body data-fondo="mar">
@@ -737,6 +747,30 @@ function flota(txt, el){
   const d = h(`<div class="flota">${txt}</div>`); d.style.left=(r.left+r.width/2)+'px'; d.style.top=(r.top)+'px';
   document.body.appendChild(d); setTimeout(()=>d.remove(),1400);
 }
+// ventanas propias (en vez de las del navegador)
+function dialogo({texto, si='Vale', no=null, campo=null, peligro=false, icono=null}){
+  return new Promise(res => {
+    const prev = document.activeElement;
+    const d = h(`<div class="dlg-fondo" role="dialog" aria-modal="true"><div class="dlg ${peligro?'peligro':''}">
+      <div class="dlg-ic">${icono || (peligro ? '⚠️' : campo !== null ? '✏️' : no ? '🤔' : '💬')}</div><p></p>
+      ${campo !== null ? '<input class="dlg-in" autocomplete="off">' : ''}
+      <div class="dlg-bt">${no ? '<button class="big w dlg-no"></button>' : ''}<button class="big ${peligro?'rojo':'g'} dlg-si"></button></div></div></div>`);
+    d.querySelector('p').textContent = texto;
+    d.querySelector('.dlg-si').textContent = si; if (no) d.querySelector('.dlg-no').textContent = no;
+    const inp = d.querySelector('.dlg-in'); if (inp){ inp.value = campo; }
+    const fin = v => { document.removeEventListener('keydown', tecla, true); d.remove(); try { prev && prev.focus && prev.focus(); } catch(e){} res(v); };
+    const ok = () => fin(inp ? inp.value : true), cancela = () => fin(inp ? null : (no ? false : true));
+    const tecla = e => { if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); cancela(); } else if (e.key === 'Enter' && (inp || document.activeElement === d.querySelector('.dlg-si'))){ e.preventDefault(); e.stopPropagation(); ok(); } };
+    document.addEventListener('keydown', tecla, true);
+    d.querySelector('.dlg-si').onclick = ok; if (no) d.querySelector('.dlg-no').onclick = cancela;
+    d.onclick = e => { if (e.target === d && no) cancela(); };
+    document.body.appendChild(d);
+    setTimeout(() => { if (inp){ inp.focus(); inp.select(); } else d.querySelector(no ? '.dlg-no' : '.dlg-si').focus(); }, 30);
+  });
+}
+const confirma = (texto, o={}) => dialogo({texto, si:o.si||'Sí', no:o.no||'Cancelar', peligro:o.peligro});
+const avisa = texto => dialogo({texto, si:'Vale', icono:/^No se ha podido/.test(texto) ? '😕' : null});
+const pideTexto = (texto, valor='') => dialogo({texto, campo:valor, si:'Aceptar', no:'Cancelar'});
 function toast(html){ const d=h(`<div class="toast">${html}</div>`); document.body.appendChild(d); setTimeout(()=>d.remove(),2800); }
 const BIEN = () => ['¡Muy bien, '+NOMBRE+'!','¡Lo has pensado muy bien!','¡Se nota que has estudiado!','¡Correcto! Tu esfuerzo funciona','¡Has leído con atención!','¡Bravo! Tu cerebro está creciendo 🧠','¡Así se hace!','¡Genial, sigue así!'];
 const MAL  = ['¡Buen intento! Ahora ya lo sabes:','Equivocarse es parte de aprender. Mira:','¡Casi! Fíjate bien:','Los errores nos ayudan a aprender:','Todavía no... ¡pero lo vas a conseguir! Mira:'];
@@ -1074,7 +1108,7 @@ function editaPersonaje({nuevo, alTerminar, volver}){
   app.querySelector('#listo').onclick = () => {
     const inp = app.querySelector('#nom'); nombre = inp.value.trim().replace(/\s+/g,' ');
     if (!nombre){ inp.classList.add('shake'); setTimeout(()=>inp.classList.remove('shake'),400); inp.focus(); window.scrollTo({top:0,behavior:'smooth'}); return; }
-    if (misNinos().some(j=>j.nombre.toLowerCase()===nombre.toLowerCase() && (nuevo || j.id!==PF.actual))){ alert('Ya hay un jugador que se llama '+nombre+'. Elige otro nombre.'); return; }
+    if (misNinos().some(j=>j.nombre.toLowerCase()===nombre.toLowerCase() && (nuevo || j.id!==PF.actual))){ avisa('Ya hay un jugador que se llama '+nombre+'. Elige otro nombre.'); return; }
     alTerminar(cfg, nombre, gotaColor);
   };
   pinta();
@@ -1628,7 +1662,7 @@ function pideClave(siguiente, volver, titulo){
   app.querySelector('#entrar').onclick = entra; c.onkeydown = e => { if (e.key === 'Enter') entra(); };
 }
 async function cierraSesion(){
-  if (!confirm('¿Salir de la cuenta en este aparato? Los niños no podrán jugar aquí hasta que vuelvas a entrar. (Sus puntos están guardados en internet.)')) return;
+  if (!await confirma('¿Salir de la cuenta en este aparato? Los niños no podrán jugar aquí hasta que vuelvas a entrar. (Sus puntos están guardados en internet.)')) return;
   await sync();
   try { await authPost('logout', {}, SES && SES.access); } catch(e){}
   PF.lista.filter(j => j.grupo && !j.pendiente).forEach(j => localStorage.removeItem('estudia-p-'+j.id));
@@ -1802,7 +1836,7 @@ async function instalarApp(volver){
     <div style="text-align:center;margin:6px 0 14px"><button class="big w" id="copiaenlace">📋 Copiar enlace</button></div>
     <div class="panel" style="font-size:.95rem">${'💡 Al abrir la app por primera vez, entrad con la misma cuenta de familia: los niños aparecerán con todos sus puntos.'}</div>`;
   app.querySelector('.back').onclick = volver;
-  app.querySelector('#copiaenlace').onclick = async () => { try { await navigator.clipboard.writeText(enlace); toast('📋 Enlace copiado. Pégalo en Safari o Chrome.'); } catch(e){ prompt('Copia este enlace:', enlace); } };
+  app.querySelector('#copiaenlace').onclick = async () => { try { await navigator.clipboard.writeText(enlace); toast('📋 Enlace copiado. Pégalo en Safari o Chrome.'); } catch(e){ pideTexto('Copia este enlace:', enlace); } };
   app.querySelector('#instalar-ya').onclick = async () => { if (!avisoInstalar) return; avisoInstalar.prompt(); try { const r = await avisoInstalar.userChoice; if (r.outcome === 'accepted') toast('¡Listo! Ya tienes <b>Misión 10</b> en tu pantalla.'); } catch(e){} avisoInstalar = null; };
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -1987,6 +2021,12 @@ function zonaFamilias(volver, aviso){
       <p style="margin:0 0 10px">Marca los que estudia vuestro grupo. Los temas que preparéis con vuestra materia aparecerán solos.</p>
       <div id="catalogo">${CATALOGO.map(t => `<label class="envio" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-cat="${esc(t.id)}" ${(GR.temas_catalogo||[]).includes(t.id) ? 'checked' : ''} style="width:24px;height:24px;flex:none"><span>${t.emoji} <b>${esc(t.asignatura)}</b> · ${esc(t.titulo)}${t.curso ? ' <small>('+esc(t.curso)+')</small>' : ' <small>(3º Primaria)</small>'}</span></label>`).join('')}</div>
       <button class="big g" id="guardacat" style="margin-top:10px">💾 Guardar temas</button> <span id="catmsg" style="font-weight:600"></span></div>` : ''}
+    ${ONLINE && GR && admin && (GR.temas||[]).length ? `<div class="panel" id="propios"><h2 style="margin-top:0">📘 Temas creados por el grupo</h2>
+      <p style="margin:0 0 10px;font-size:.92rem;opacity:.85">Elegid en qué evaluación sale cada tema en el juego.</p>
+      ${GR.temas.map(r => { const c = r.contenido || {}; return `<div class="envio" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span style="flex:1;min-width:170px"><b>${esc(c.asignatura||'')}</b> · ${esc(c.titulo||'')}${c.fecha ? ' <small>(examen el '+esc(fechaES(c.fecha))+')</small>' : ''}</span>
+        <span class="sw" style="margin:0">${[1,2,3].map(n => `<button class="chipb ${(c.evaluacion||1)===n?'sel':''}" data-teva="${esc(r.id)}" data-n="${n}">${n}ª</button>`).join('')}</span>
+        <button class="pill" data-tborra="${esc(r.id)}" style="display:inline-flex" title="Quitar el tema">🗑️</button></div>`; }).join('')}</div>` : ''}
     ${ONLINE && GR ? `<div class="panel" id="planbox"><h2 style="margin-top:0">⭐ Tu suscripción</h2><div id="plan">⏳ Cargando...</div></div>` : ''}
     <div class="panel">
       <h2 style="margin-top:0">📤 Crear un tema o preparar un examen</h2>
@@ -2037,17 +2077,17 @@ function zonaFamilias(volver, aviso){
   q('#gm2').onclick = () => guiaMamas(vuelve);
   app.querySelectorAll('[data-papel]').forEach(b => b.onclick = () => papel(TEMAS[+b.dataset.papel], vuelve));
   if (ONLINE && GR){
-    q('#copia').onclick = async () => { try { await navigator.clipboard.writeText(invita); toast('📋 Invitación copiada. Pégala en el chat de las familias.'); } catch(e){ prompt('Copia este texto:', invita); } };
+    q('#copia').onclick = async () => { try { await navigator.clipboard.writeText(invita); toast('📋 Invitación copiada. Pégala en el chat de las familias.'); } catch(e){ pideTexto('Copia este texto:', invita); } };
     if (navigator.share) q('#wa').onclick = e => { e.preventDefault(); navigator.share({title:'Misión 10', text:invita}).catch(()=>{}); };
     q('#otrogrupo').onclick = () => eligeGrupo();
     q('#salir').onclick = cierraSesion;
     const an = q('#antiguos'); if (an) an.onclick = () => pasarAntiguos(vuelve);
     q('#salirgrupo').onclick = async () => {
-      if (!confirm('¿Salir del grupo «'+GR.nombre+'»? Tus niños dejarán de aparecer en su ranking.')) return;
+      if (!await confirma('¿Salir del grupo «'+GR.nombre+'»? Tus niños dejarán de aparecer en su ranking.')) return;
       try { await api('/rest/v1/ninos?grupo_id=eq.'+GR.id+'&familia=eq.'+SES.uid, {method:'DELETE'});
         await api('/rest/v1/miembros?grupo_id=eq.'+GR.id+'&usuario_id=eq.'+SES.uid, {method:'DELETE'});
         PF.lista = PF.lista.filter(j => j.grupo !== GR.id); PF.actual = null; guardaPF(); guardaGR(null); eligeGrupo();
-      } catch(e){ alert('No se ha podido: '+e.message); }
+      } catch(e){ avisa('No se ha podido: '+e.message); }
     };
     (async () => { // mover a un niño a otro grupo (cambio de clase o de colegio)
       const box = q('#mover'), mios = misNinos(); if (!box || !mios.length) return;
@@ -2061,31 +2101,47 @@ function zonaFamilias(volver, aviso){
           : `<p style="margin:0;font-size:.92rem">Primero uníos al grupo nuevo con su código (botón «🔀 Cambiar de grupo / unirme a otro»). Después, desde aquí podréis <b>mover a vuestro niño con todos sus puntos</b>.</p>`);
         box.querySelectorAll('[data-mueve]').forEach(b => b.onclick = async () => {
           const j = PF.lista.find(x => x.id === b.dataset.mueve), sel = box.querySelector(`[data-a="${CSS.escape(b.dataset.mueve)}"]`), g = otros.find(x => x.id === sel.value);
-          if (!j || !g || !confirm('¿Mover a «'+j.nombre+'» al grupo «'+g.nombre+'»? Se lleva todos sus puntos y premios, y dejará de salir en este grupo.')) return;
+          if (!j || !g || !await confirma('¿Mover a «'+j.nombre+'» al grupo «'+g.nombre+'»? Se lleva todos sus puntos y premios, y dejará de salir en este grupo.')) return;
           try { await sync(); await api('/rest/v1/ninos?id=eq.'+encodeURIComponent(j.id), {method:'PATCH', headers:{Prefer:'return=minimal'}, body:JSON.stringify({grupo_id:g.id})});
             j.grupo = g.id; if (PF.actual === j.id) PF.actual = null; guardaPF(); toast('✅ '+esc(j.nombre)+' ya está en «'+esc(g.nombre)+'».'); vuelve();
-          } catch(e){ alert('No se ha podido: '+e.message); }
+          } catch(e){ avisa('No se ha podido: '+e.message); }
         });
       } catch(e){}
     })();
     q('#borrarcuenta').onclick = async e => {
       e.preventDefault();
-      if (!confirm('¿Borrar tu cuenta para siempre? Se borrarán tus niños, sus puntos y tu cuenta. No se puede deshacer.')) return;
-      if (prompt('Para confirmarlo, escribe BORRAR en mayúsculas:') !== 'BORRAR') return;
+      if (!await confirma('¿Borrar tu cuenta para siempre? Se borrarán tus niños, sus puntos y tu cuenta. No se puede deshacer.', {si:'Sí, borrar', peligro:true})) return;
+      if (await pideTexto('Para confirmarlo, escribe BORRAR en mayúsculas:') !== 'BORRAR') return;
       try { await rpc('borrar_mi_cuenta');
         PF.lista.filter(j => j.grupo).forEach(j => localStorage.removeItem('estudia-p-'+j.id));
         PF.lista = PF.lista.filter(j => !j.grupo); PF.actual = null; guardaPF(); guardaSes(null); guardaGR(null); ACC = null; localStorage.removeItem('m10-acceso'); zonaOK = false;
         entrar('crear', '✅ Tu cuenta y tus datos se han borrado.');
-      } catch(e){ alert('No se ha podido: '+e.message); }
+      } catch(e){ avisa('No se ha podido: '+e.message); }
     };
     if (admin){
+      app.querySelectorAll('[data-teva]').forEach(b => b.onclick = async () => {
+        const r = (GR.temas||[]).find(x => x.id === b.dataset.teva), n = +b.dataset.n; if (!r || (r.contenido||{}).evaluacion === n) return;
+        try { const contenido = {...r.contenido, evaluacion:n};
+          await api('/rest/v1/temas?id=eq.'+encodeURIComponent(r.id), {method:'PATCH', headers:{Prefer:'return=minimal'}, body:JSON.stringify({contenido})});
+          r.contenido = contenido; guardaGR(GR); aplicaTemas(); evaVista = n;
+          app.querySelectorAll(`[data-teva="${CSS.escape(r.id)}"]`).forEach(x => x.classList.toggle('sel', x === b));
+          toast('✅ «'+esc(contenido.titulo||'')+'» ahora sale en la '+n+'ª evaluación.');
+        } catch(e){ avisa('No se ha podido: '+e.message); }
+      });
+      app.querySelectorAll('[data-tborra]').forEach(b => b.onclick = async () => {
+        const r = (GR.temas||[]).find(x => x.id === b.dataset.tborra); if (!r) return;
+        if (!await confirma('¿Quitar el tema «'+((r.contenido||{}).titulo||'')+'» del juego para todo el grupo? Los puntos que ya han ganado los niños no se pierden.', {si:'Sí, quitarlo', peligro:true})) return;
+        try { await api('/rest/v1/temas?id=eq.'+encodeURIComponent(r.id), {method:'DELETE'});
+          GR.temas = GR.temas.filter(x => x !== r); guardaGR(GR); aplicaTemas(); vuelve(); toast('🗑️ Tema quitado.');
+        } catch(e){ avisa('No se ha podido: '+e.message); }
+      });
       let curso2 = siguienteCurso(GR.curso);
       q('#cursonuevo').onclick = () => { q('#cursoform').style.display = ''; q('#cursonuevo').style.display = 'none'; };
       app.querySelectorAll('#curso2 button').forEach(b => b.onclick = () => { curso2 = b.dataset.v; app.querySelectorAll('#curso2 button').forEach(x => x.classList.toggle('sel', x === b)); });
       q('#guardacurso').onclick = async () => {
         const nombre = q('#gnom2').value.trim().replace(/\s+/g,' '); if (!nombre) return sacude(q('#gnom2'));
         if (!curso2){ q('#cursomsg').textContent = '⚠️ Elige el curso.'; return; }
-        if (!confirm('¿Pasar el grupo a «'+curso2+'»? Los temas de '+(GR.curso||'este curso')+' quedarán en «🎒 Otros cursos» para repasar. No se borra nada.')) return;
+        if (!await confirma('¿Pasar el grupo a «'+curso2+'»? Los temas de '+(GR.curso||'este curso')+' quedarán en «🎒 Otros cursos» para repasar. No se borra nada.')) return;
         q('#cursomsg').textContent = '⏳ Guardando...';
         try { await api('/rest/v1/grupos?id=eq.'+GR.id, {method:'PATCH', headers:{Prefer:'return=minimal'}, body:JSON.stringify({nombre, curso:curso2})});
           GR.nombre = nombre; GR.curso = curso2; guardaGR(GR); evaVista = 99; confeti(60); fanfarria();
@@ -2096,10 +2152,10 @@ function zonaFamilias(volver, aviso){
         const abierto = q('#abrecierra').dataset.v === '1';
         try { await api('/rest/v1/grupos?id=eq.'+GR.id, {method:'PATCH', headers:{Prefer:'return=minimal'}, body:JSON.stringify({abierto})});
           GR.abierto = abierto; guardaGR(GR); toast(abierto ? '🔓 Grupo abierto. Cerradlo cuando hayan entrado.' : '🔒 Grupo cerrado. Ya no puede entrar nadie nuevo.'); vuelve();
-        } catch(e){ alert('No se ha podido: '+e.message); }
+        } catch(e){ avisa('No se ha podido: '+e.message); }
       };
-      q('#nuevocod').onclick = async () => { if (!confirm('¿Cambiar el código? El antiguo dejará de funcionar (las familias que ya están no se van).')) return;
-        try { GR.codigo = await rpc('cambiar_codigo', {g:GR.id}); guardaGR(GR); vuelve(); } catch(e){ alert('No se ha podido: '+e.message); } };
+      q('#nuevocod').onclick = async () => { if (!await confirma('¿Cambiar el código? El antiguo dejará de funcionar (las familias que ya están no se van).')) return;
+        try { GR.codigo = await rpc('cambiar_codigo', {g:GR.id}); guardaGR(GR); vuelve(); } catch(e){ avisa('No se ha podido: '+e.message); } };
       q('#guardacat').onclick = async () => {
         const sel = [...app.querySelectorAll('[data-cat]')].filter(c => c.checked).map(c => c.dataset.cat);
         q('#catmsg').textContent = '⏳ Guardando...';
@@ -2118,11 +2174,11 @@ function zonaFamilias(volver, aviso){
             <br><small>${suyos.length ? suyos.map(n => `🧒 ${esc(n.nombre)}${admin && f.usuario_id!==SES.uid ? ` <a href="#" data-borranino="${esc(n.id)}" style="color:#c0392b">(borrar)</a>` : ''}`).join(' · ') : 'Todavía sin niños'}</small></div>`; }).join('')
           + `<p style="margin:8px 0 0;opacity:.8">${fam.length} familias · ${ninos.length} niños</p>`;
         box.querySelectorAll('[data-echa]').forEach(b => b.onclick = async () => { const f = fam.find(x => x.usuario_id === b.dataset.echa);
-          if (!confirm('¿Quitar a «'+(f.nombre||'esta familia')+'» y a sus niños del grupo?')) return;
-          try { await api('/rest/v1/ninos?grupo_id=eq.'+GR.id+'&familia=eq.'+f.usuario_id, {method:'DELETE'}); await api('/rest/v1/miembros?grupo_id=eq.'+GR.id+'&usuario_id=eq.'+f.usuario_id, {method:'DELETE'}); vuelve(); } catch(e){ alert('No se ha podido: '+e.message); } });
+          if (!await confirma('¿Quitar a «'+(f.nombre||'esta familia')+'» y a sus niños del grupo?', {si:'Sí, borrar', peligro:true})) return;
+          try { await api('/rest/v1/ninos?grupo_id=eq.'+GR.id+'&familia=eq.'+f.usuario_id, {method:'DELETE'}); await api('/rest/v1/miembros?grupo_id=eq.'+GR.id+'&usuario_id=eq.'+f.usuario_id, {method:'DELETE'}); vuelve(); } catch(e){ avisa('No se ha podido: '+e.message); } });
         box.querySelectorAll('[data-borranino]').forEach(b => b.onclick = async e => { e.preventDefault(); const n = ninos.find(x => x.id === b.dataset.borranino);
-          if (!confirm('¿Borrar a «'+n.nombre+'» del grupo, con todos sus puntos?')) return;
-          try { await api('/rest/v1/ninos?id=eq.'+encodeURIComponent(n.id), {method:'DELETE'}); vuelve(); } catch(e){ alert('No se ha podido: '+e.message); } });
+          if (!await confirma('¿Borrar a «'+n.nombre+'» del grupo, con todos sus puntos?', {si:'Sí, borrar', peligro:true})) return;
+          try { await api('/rest/v1/ninos?id=eq.'+encodeURIComponent(n.id), {method:'DELETE'}); vuelve(); } catch(e){ avisa('No se ha podido: '+e.message); } });
       } catch(e){ box.textContent = 'No se ha podido cargar ('+e.message+').'; }
     })();
   }
@@ -2195,7 +2251,7 @@ function zonaFamilias(volver, aviso){
         <br><small>${m.origen==='texto'?'✍️ escrito · ':'📷 fotos · '}${m.curso?esc(m.curso)+' · ':''}${m.destino==='parte'?'➕ partes nuevas · ':''}${m.destino==='examen'?'🎯 entrenamiento para el examen · ':''}${m.evaluacion}ª evaluación${m.fecha_examen?' · examen el '+m.fecha_examen.split('-').reverse().join('/'):''}${m.editorial?' · '+esc(m.editorial):''}${m.mama?' · '+esc(m.mama):''}</small>
         ${m.motivo ? `<br><small style="color:${m.estado==='listo'?'inherit':'#c0392b'}">${esc(m.motivo)}</small>` : ''}
         ${m.estado==='error' || atascado(m) ? `<br><button class="pill" data-reint="${esc(m.id)}" style="display:inline-flex;margin-top:6px">🔄 Reintentar</button>` : ''}</div>`).join('') : 'Todavía no se ha enviado nada.';
-      box.querySelectorAll('[data-reint]').forEach(b => b.onclick = async () => { b.disabled = true; try { await rpc('reintentar_materia', {m:b.dataset.reint}); preparaMateria(b.dataset.reint); } catch(e){ alert('No se ha podido: '+e.message); } cargaLista(); });
+      box.querySelectorAll('[data-reint]').forEach(b => b.onclick = async () => { b.disabled = true; try { await rpc('reintentar_materia', {m:b.dataset.reint}); preparaMateria(b.dataset.reint); } catch(e){ avisa('No se ha podido: '+e.message); } cargaLista(); });
       // cuando un tema se termina de preparar, aparece en el juego
       const listos = l.filter(m => m.estado==='listo').map(m => String(m.id));
       if (vistosListos && listos.some(id => !vistosListos.includes(id))){ toast('🎉 ¡Hay un tema nuevo en el juego!'); refrescaGrupo().catch(()=>{}); }
@@ -2357,8 +2413,8 @@ function quienJuega(){
   app.querySelectorAll('[data-borra]').forEach(b => b.onclick = async () => {
     const j = PF.lista.find(x=>x.id===b.dataset.borra);
     pideClave(async () => {
-      if (!confirm('¿Borrar a '+j.nombre+' y todos sus puntos (en todos los aparatos y en el ranking)?')) return quienJuega();
-      if (ONLINE && GR){ try { await api('/rest/v1/ninos?id=eq.'+encodeURIComponent(j.id), {method:'DELETE'}); } catch(e){ alert('No se ha podido borrar: '+e.message); return quienJuega(); } }
+      if (!await confirma('¿Borrar a '+j.nombre+' y todos sus puntos (en todos los aparatos y en el ranking)?', {si:'Sí, borrar', peligro:true})) return quienJuega();
+      if (ONLINE && GR){ try { await api('/rest/v1/ninos?id=eq.'+encodeURIComponent(j.id), {method:'DELETE'}); } catch(e){ avisa('No se ha podido borrar: '+e.message); return quienJuega(); } }
       PF.lista = PF.lista.filter(x=>x.id!==j.id); if (PF.actual===j.id) PF.actual=null; localStorage.removeItem('estudia-p-'+j.id); guardaPF(); quienJuega();
     }, quienJuega, '🗑️ Borrar a '+esc(j.nombre));
   });
@@ -2390,7 +2446,7 @@ function nuevoJugador(){
   const crear = () => {
     const n = nom.value.trim().replace(/\s+/g,' ');
     if (!n){ nom.classList.add('shake'); setTimeout(()=>nom.classList.remove('shake'),400); nom.focus(); return; }
-    if (PF.lista.some(j=>j.nombre.toLowerCase()===n.toLowerCase())){ alert('Ya hay un jugador que se llama '+n+'. Elige otro nombre.'); return; }
+    if (PF.lista.some(j=>j.nombre.toLowerCase()===n.toLowerCase())){ avisa('Ya hay un jugador que se llama '+n+'. Elige otro nombre.'); return; }
     const id = nuevoId(); PF.lista.push({id, nombre:n}); cargaPerfil(id);
     const p = P(); p.color = color; if (!p.compras.includes('c-'+color)) p.compras.push('c-'+color);
     save(); sync(); aplicaFondo(); confeti(40); fanfarria(); speak('¡Bienvenido, '+n+'!'); inicio();
@@ -2467,7 +2523,7 @@ function tema(t){
     const pool = s.fallos.map(id=>byId(t,id)).filter(Boolean);
     sesion(t, [{t:'learn',e:'📝',h:'Mis fallos',x:'Vamos a repasar las preguntas que te costaron. ¡Seguro que ahora te salen!'}, ...shuffle(pool).slice(0,15)], {titulo:'Mis fallos'});
   };
-  app.querySelector('#reset').onclick = () => pideClave(() => { if (confirm('¿Seguro que quieres borrar todo el progreso de este tema?')) { delete S[t.id]; save(); } tema(t); }, () => tema(t), 'Borrar el progreso del tema');
+  app.querySelector('#reset').onclick = () => pideClave(async () => { if (await confirma('¿Seguro que quieres borrar todo el progreso de este tema?', {si:'Sí, borrar', peligro:true})) { delete S[t.id]; save(); } tema(t); }, () => tema(t), 'Borrar el progreso del tema');
 }
 
 // Crea preguntas nuevas a partir del material de un día (parejas y clasificaciones)
@@ -2588,7 +2644,7 @@ function sesion(t, pasos, opt){
     const prog = R === 'crono' ? '' : `<div class="prog"><i style="width:${Math.max(3,i/cola.length*100)}%"></i></div>`;
     const marcador = R === 'crono' ? `<div class="pill reloj" id="reloj"></div><div class="pill" id="aciertos"></div>` : R === 'vidas' ? `<div class="pill" id="vidas"></div><div class="pill" id="aciertos"></div>` : '';
     app.innerHTML = hud(`<button class="back">✖</button>${prog}${marcador}`, `<div class="pill combo" id="combo" style="display:none"></div>`) + `<div id="zona"></div>`;
-    app.querySelector('.back').onclick = () => { if (confirm(R ? '¿Salir del reto? Los puntos ganados se guardan.' : '¿Salir? Los puntos ganados se guardan, pero esta parte no contará como terminada.')){ paraReloj(); acabado = true; volver(); } };
+    app.querySelector('.back').onclick = async () => { if (await confirma(R ? '¿Salir del reto? Los puntos ganados se guardan.' : '¿Salir? Los puntos ganados se guardan, pero esta parte no contará como terminada.', {si:'🚪 Salir', no:'🎮 Seguir jugando'})){ paraReloj(); acabado = true; volver(); } };
     pintaHud();
     if (p.t !== 'learn') arrancaReloj();
     const card = h(`<div class="card ${p.t==='learn'?'learn':''}"></div>`); app.querySelector('#zona').appendChild(card);
