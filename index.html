@@ -1503,20 +1503,32 @@ let avisoInstalar = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); avisoInstalar = e; const b = document.getElementById('instalar-ya'); if (b) b.style.display = ''; });
 const esApp = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 async function instalarApp(volver){
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const android = /android/i.test(navigator.userAgent);
+  const ua = navigator.userAgent;
+  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /android/i.test(ua);
+  const dentroDeApp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Telegram|MicroMessenger|GSA\/|; wv\)/i.test(ua); // navegador de dentro de otra app
+  const iosChrome = /CriOS/i.test(ua), iosOtro = /FxiOS|EdgiOS|OPiOS/i.test(ua);
   const paso = (n, txt) => `<div class="panel guia"><div class="g-num">${n}</div><div class="g-tx">${txt}</div></div>`;
+  const enlace = location.origin + location.pathname;
+  let pasos;
+  if (ios && dentroDeApp) pasos = paso(1,'Ahora estás dentro de otra app (WhatsApp, Instagram...). Desde aquí <b>no se puede instalar</b>.') + paso(2,'Toca el botón <b>Copiar enlace</b> de abajo.') + paso(3,'Abre <b>Safari</b> (la brújula azul), pega el enlace arriba y vuelve a pulsar <b>📲 Instalar la app</b>.');
+  else if (ios && iosChrome) pasos = paso(1,'Toca el botón <b>Compartir</b> que hay en la barra de la dirección, a la derecha (un cuadrado con una flecha hacia arriba).') + paso(2,'Baja y toca <b>Añadir a pantalla de inicio</b> (si no lo ves, toca <b>Más</b>).') + paso(3,'Toca <b>Añadir</b>. Busca el icono de <b>Misión 10</b> en tu pantalla y ábrelo desde ahí.') + paso('?','¿No te sale? Toca <b>Copiar enlace</b>, ábrelo en <b>Safari</b> y hazlo desde allí.');
+  else if (ios && iosOtro) pasos = paso(1,'Este navegador no deja instalar la app. Toca el botón <b>Copiar enlace</b> de abajo.') + paso(2,'Abre <b>Safari</b> (la brújula azul) y pega el enlace arriba.') + paso(3,'Allí sigue los pasos de esta misma pantalla.');
+  else if (ios) pasos = paso(1,'Si has abierto el enlace desde WhatsApp, primero toca la <b>brújula</b> o <b>«Abrir en Safari»</b> (abajo a la derecha). Tienes que estar en <b>Safari</b>.') + paso(2,'Toca el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba). En los iPhone más nuevos, primero toca los <b>tres puntos ···</b> de abajo y después <b>Compartir</b>.') + paso(3,'Baja y toca <b>Añadir a pantalla de inicio</b> (si no lo ves, toca <b>Ver más</b>). Deja activado <b>«Abrir como app web»</b> y toca <b>Añadir</b>.') + paso(4,'Busca el icono de <b>Misión 10</b> en tu pantalla y ábrelo <b>siempre desde ahí</b>.');
+  else if (android && dentroDeApp) pasos = paso(1,'Ahora estás dentro de otra app (WhatsApp, Instagram...). Toca los <b>tres puntos ⋮</b> de arriba y elige <b>Abrir en Chrome</b>.') + paso(2,'En Chrome, vuelve a pulsar <b>📲 Instalar la app</b>.');
+  else if (android) pasos = paso(1,'Abre esta página en <b>Chrome</b>.') + paso(2,'Toca los <b>tres puntos ⋮</b> de arriba a la derecha.') + paso(3,'Toca <b>Instalar aplicación</b> (o <b>Añadir a pantalla de inicio</b>) y luego <b>Instalar</b>.');
+  else pasos = paso(1,'Abre esta página en <b>Microsoft Edge</b> o <b>Google Chrome</b>.') + paso(2,'En la barra de la dirección, a la derecha, pulsa el icono de <b>Instalar</b> (una pantallita con una flecha o un +).') + paso(3,'Pulsa <b>Instalar</b>. Te aparecerá Misión 10 en el escritorio y en el menú de inicio.');
   app.innerHTML = `<div class="hud"><button class="back">⬅ Volver</button></div>
     <h1 class="titulo-tema">📲 Instalar Misión 10</h1>
-    <p class="lx contorno" style="font-size:1.1rem">Así tendréis el juego con su icono en la pantalla, como cualquier app. No ocupa casi nada y se actualiza solo.</p>
+    <p class="lx contorno" style="font-size:1.1rem">Así tendréis el juego con su icono en la pantalla, como cualquier app. No ocupa casi nada y se actualiza solo.${ios ? ' <b>En iPhone y iPad no se descarga de la App Store</b>: se añade desde el navegador así:' : ''}</p>
     ${esApp() ? `<div class="panel" style="text-align:center;font-weight:700">✅ ¡Ya estás usando la app!</div>` : ''}
     <div style="text-align:center;margin:0 0 14px"><button class="big g" id="instalar-ya" style="font-size:1.3rem;${avisoInstalar?'':'display:none'}">📲 Instalar ahora</button></div>
-    <p class="lx contorno" style="font-size:1rem;margin-top:0">Si no aparece el botón verde, hazlo así:</p>
-    ${ios ? paso(1,'Abre esta página en <b>Safari</b>.') + paso(2,'Toca el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba).') + paso(3,'Baja y toca <b>Añadir a pantalla de inicio</b>. Luego toca <b>Añadir</b>.')
-      : android ? paso(1,'Abre esta página en <b>Chrome</b>.') + paso(2,'Toca los <b>tres puntos ⋮</b> de arriba a la derecha.') + paso(3,'Toca <b>Instalar aplicación</b> (o <b>Añadir a pantalla de inicio</b>) y luego <b>Instalar</b>.')
-      : paso(1,'Abre esta página en <b>Microsoft Edge</b> o <b>Google Chrome</b>.') + paso(2,'En la barra de la dirección, a la derecha, pulsa el icono de <b>Instalar</b> (una pantallita con una flecha o un +).') + paso(3,'Pulsa <b>Instalar</b>. Te aparecerá Misión 10 en el escritorio y en el menú de inicio.')}
-    <div class="panel" style="font-size:.95rem">💡 Los puntos y personajes se guardan en cada aparato. Si ya jugabais en el navegador de este mismo aparato, en la app los encontraréis igual.</div>`;
+    ${avisoInstalar ? '<p class="lx contorno" style="font-size:1rem;margin-top:0">Si no funciona el botón verde, hazlo así:</p>' : ''}
+    ${pasos}
+    <div style="text-align:center;margin:6px 0 14px"><button class="big w" id="copiaenlace">📋 Copiar enlace</button></div>
+    <div class="panel" style="font-size:.95rem">${ios ? '💡 <b>Importante en iPhone y iPad:</b> la app guarda los puntos aparte del navegador. Antes de instalarla, entrad con cada jugador y pulsad <b>🔗 Jugar en otro aparato</b> para ver su código. Al abrir la app, pulsad <b>🔗 Ya tengo jugador en otro aparato</b> y escribid ese código: tendrá todos sus puntos.' : '💡 Los puntos y personajes se guardan en cada aparato. Si ya jugabais en el navegador de este mismo aparato, en la app los encontraréis igual.'}</div>`;
   app.querySelector('.back').onclick = volver;
+  app.querySelector('#copiaenlace').onclick = async () => { try { await navigator.clipboard.writeText(enlace); toast('📋 Enlace copiado. Pégalo en Safari o Chrome.'); } catch(e){ prompt('Copia este enlace:', enlace); } };
   app.querySelector('#instalar-ya').onclick = async () => { if (!avisoInstalar) return; avisoInstalar.prompt(); try { const r = await avisoInstalar.userChoice; if (r.outcome === 'accepted') toast('¡Listo! Ya tienes <b>Misión 10</b> en tu pantalla.'); } catch(e){} avisoInstalar = null; };
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
