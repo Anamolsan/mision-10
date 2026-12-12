@@ -84,7 +84,7 @@ async function procesa(m: any) {
   const envio = `Curso: ${curso}\nAsignatura: ${m.asignatura}\nTema: ${m.tema}\n` +
     (m.editorial ? `Editorial del libro: ${m.editorial}\n` : "") +
     (soloTexto
-      ? `Lo que están estudiando, contado por una familia (sin fotos):\n"""${notas}"""\n`
+      ? (m.destino === "examen" ? `Lo que entra en el examen, contado por una familia (sin fotos):\n"""${notas}"""\n` : `Lo que están estudiando, contado por una familia (sin fotos):\n"""${notas}"""\n`)
       : notas ? `Lo que ha dicho la profesora que entra (escrito por una familia):\n"""${notas}"""\n` : "");
 
   // 1) revisar lo que se ha enviado
@@ -103,22 +103,29 @@ async function procesa(m: any) {
   // si se añaden partes a un tema que ya existe
   // deno-lint-ignore no-explicit-any
   let existente: any = null;
-  if (m.destino === "parte" && m.tema_destino) {
+  const esExamen = m.destino === "examen";
+  if ((m.destino === "parte" || esExamen) && m.tema_destino) {
     const { data } = await admin.from("temas").select("id,contenido").eq("id", m.tema_destino).eq("grupo_id", m.grupo_id).single();
     existente = data;
     if (!existente) throw new Error("No existe el tema al que añadir partes");
   }
-  const yaHay = existente ? `\nEste envío AÑADE partes nuevas a un tema que ya existe, «${existente.contenido.titulo}», que ya tiene estas partes: ${existente.contenido.dias.map((d: { titulo: string }) => d.titulo).join(" · ")}. Planifica SOLO las partes nuevas (1 a 3) con lo que hay en estas fotos, sin repetir lo que ya está.` : "";
+  if (esExamen && !existente) throw new Error("Falta el tema del examen");
+  const partesYa = existente ? existente.contenido.dias.map((d: { titulo: string }, k: number) => `${k + 1}) ${d.titulo}`).join(" · ") : "";
+  const yaHay = esExamen ? `\nYA SE SABE QUÉ ENTRA EN EL EXAMEN (el ${fechaBonita(m.fecha_examen)}) de un tema que ya existe en el juego, «${existente.contenido.titulo}», con estas partes: ${partesYa}.\n` +
+    `Lo que se envía (fotos y/o texto) es LO QUE ENTRA en el examen: hojas de la profesora, fotocopias, páginas del libro o lo que ha contado la familia. Planifica SOLO 1 o 2 partes nuevas de ENTRENAMIENTO PARA EL EXAMEN (el título de cada una empieza por "Entrenamiento"), centradas exactamente en lo que entra: lo esencial de cada punto y lo que entra que no esté ya en las partes de arriba. ` +
+    `En contenidosExamen pon la lista de lo que entra; "parte" es el número de la parte donde se trabaja: una de las de arriba si ya está allí, o ${existente.contenido.dias.length + 1} o ${existente.contenido.dias.length + 2} para las nuevas.`
+    : existente ? `\nEste envío AÑADE partes nuevas a un tema que ya existe, «${existente.contenido.titulo}», que ya tiene estas partes: ${existente.contenido.dias.map((d: { titulo: string }) => d.titulo).join(" · ")}. Planifica SOLO las partes nuevas (1 a 3) con lo que hay en estas fotos, sin repetir lo que ya está.` : "";
 
   // 2) planificar y sacar los apuntes
   const plan = await pide(MODELO_CREA, sistemaCrea(curso, m.asignatura, soloTexto), [...imagenes, { type: "text", text: envio + yaHay + "\n\n" + (soloTexto ? PIDE_PLAN_TEXTO : PIDE_PLAN) }], ESQ_PLAN, 16000, "medium");
-  const partes = (plan.partes || []).slice(0, existente ? 3 : 6);
+  const partes = (plan.partes || []).slice(0, esExamen ? 2 : existente ? 3 : 6)
+    .map((p: { titulo: string }) => esExamen && !/^entrenamiento/i.test(p.titulo) ? { ...p, titulo: "Entrenamiento: " + p.titulo } : p);
   if (!partes.length) throw new Error("Plan vacío");
 
   // 3) crear las preguntas de cada parte (a la vez) y 4) que una maestra revisora quite las que no estén bien
   const dias = await Promise.all(partes.map(async (p: { titulo: string; emoji: string; apuntes: string }, i: number) => {
     const contexto = envio + `\nParte ${i + 1} de ${partes.length}: «${p.titulo}»\nApuntes de esta parte:\n"""${p.apuntes}"""\n`;
-    const r = await pide(MODELO_CREA, sistemaCrea(curso, m.asignatura, soloTexto), [{ type: "text", text: contexto + "\n" + PIDE_PARTE }], ESQ_PARTE, 16000, "medium");
+    const r = await pide(MODELO_CREA, sistemaCrea(curso, m.asignatura, soloTexto), [{ type: "text", text: contexto + "\n" + PIDE_PARTE + (esExamen ? PIDE_PARTE_EXAMEN : "") }], ESQ_PARTE, 16000, "medium");
     const pasos = (r.pasos || []).map(convierte);
     const preguntas = pasos.map((x: { t: string }, k: number) => [k, x] as const).filter(([, x]) => x.t !== "learn");
     const rp = await pide(MODELO_REVISA, SISTEMA_REVISA_PREGUNTAS(curso), [{ type: "text", text: contexto +
@@ -132,12 +139,15 @@ async function procesa(m: any) {
   dias.forEach((d: { _quitadas?: number }) => delete d._quitadas);
 
   // 4) montar, pasar el revisor y la segunda revisión
-  const base = existente ? existente.contenido : {
+  const contenidos = (plan.contenidosExamen || []).map((c: { texto: string; parte: number }) => [c.texto, c.parte]);
+  const base = esExamen
+    ? { ...existente.contenido, fecha: m.fecha_examen, examen: fechaBonita(m.fecha_examen), contenidosExamen: contenidos.length ? contenidos : existente.contenido.contenidosExamen }
+    : existente ? existente.contenido : {
     asignatura: m.asignatura === "Otra" ? (plan.asignatura || "Repaso") : m.asignatura,
     titulo: m.tema || plan.titulo, emoji: plan.emoji, color: plan.color,
     evaluacion: m.evaluacion, fecha: m.fecha_examen || undefined,
     examen: m.fecha_examen ? fechaBonita(m.fecha_examen) : "",
-    contenidosExamen: (plan.contenidosExamen || []).map((c: { texto: string; parte: number }) => [c.texto, c.parte]),
+    contenidosExamen: contenidos,
     dias: [],
   };
   if (!existente) base.curso = curso;
@@ -254,6 +264,9 @@ const PIDE_PLAN_TEXTO = `Planifica el tema para el juego a partir de lo que ha c
 - partes: entre 2 y 5 partes, cada una de un tamaño que un niño pueda hacer en 15-20 minutos, en el orden en que se suele enseñar. Para cada parte: titulo corto, un emoji y "apuntes": TODO lo que un niño de ese curso tiene que saber de esa parte, con datos, definiciones, ejemplos cercanos, listas, trucos para recordar y los errores típicos que suelen cometer (quien cree las preguntas solo verá estos apuntes).
 - contenidosExamen: lo que normalmente entra en un examen de este tema en ese curso (frases cortas) y en qué parte (número desde 1) se trabaja cada una.
 - titulo, emoji, color (hexadecimal oscuro y alegre, por ejemplo #2f8fd8) y asignatura.`;
+
+const PIDE_PARTE_EXAMEN = `
+ESTA PARTE ES DE ENTRENAMIENTO PARA EL EXAMEN: solo 2 o 3 tarjetas "learn" de repaso rápido de lo esencial y, después, de 14 a 18 preguntas como las de un examen de verdad de ese curso, con más de nivel 2 y 3 que de nivel 1 (más o menos 4 de nivel 1, 7 de nivel 2 y 5 de nivel 3). Cubre todo lo que entra.`;
 
 const PIDE_PARTE = `Crea los pasos de esta parte del juego, en este orden:
 1) De 3 a 6 tarjetas "learn" que expliquen todo lo de los apuntes (e: un emoji, h: título corto, x: explicación con <b>negritas</b> y <br>; poco texto por tarjeta, con un ejemplo cercano a la vida de un niño).
