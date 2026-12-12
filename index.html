@@ -1636,6 +1636,7 @@ async function cierraSesion(){
   guardaSes(null); guardaGR(null); ACC = null; localStorage.removeItem('m10-acceso'); zonaOK = false; entrar();
 }
 
+const siguienteCurso = c => { const i = CURSOS.indexOf(c); return i >= 0 && i < CURSOS.length - 2 ? CURSOS[i+1] : c; };
 const CURSOS = ['Infantil','1º Primaria','2º Primaria','3º Primaria','4º Primaria','5º Primaria','6º Primaria','ESO','Otro'];
 async function eligeGrupo(aviso){
   calla(); document.body.dataset.fondo = 'mar';
@@ -1812,15 +1813,22 @@ function saludo(){
   return hr < 13 ? '¡Buenos días' : hr < 21 ? '¡Buenas tardes' : '¡Buenas noches';
 }
 let evaVista = 99;
+// evaluación que toca por la fecha (septiembre-diciembre 1ª, enero-marzo 2ª, abril-agosto 3ª)
+function evaluacionHoy(){ const m = new Date().getMonth() + 1; return m >= 9 ? 1 : m <= 3 ? 2 : 3; }
+// los temas ya preparados sin curso son de 3º de Primaria
+const cursoDe = t => t.curso || '3º Primaria';
+const delCurso = t => !(ONLINE && GR && GR.curso && GR.curso !== 'Otro') || cursoDe(t) === GR.curso;
 function inicio(){
   calla(); aplicaFondo();
   const faltan = f => f ? Math.ceil((new Date(f+'T09:00:00') - new Date())/864e5) : null;
   const proxF = t => { const fs_ = t.fechas || (t.fecha?[t.fecha]:[]); return fs_.find(f => faltan(f) >= 0) || fs_[fs_.length-1] || null; };
   const orden = TEMAS.map((t,i)=>[t,i]).sort((a,b)=>{ const fa=faltan(proxF(a[0])), fb=faltan(proxF(b[0])); const va = fa===null||fa<0 ? 999 : fa, vb = fb===null||fb<0 ? 999 : fb; return va-vb; });
-  const evas = [...new Set(TEMAS.map(t => t.evaluacion || 1))].sort();
-  const actual = window.EVALUACION_ACTUAL || evas[evas.length-1];
-  if (!evas.includes(evaVista)) evaVista = evas.includes(actual) ? actual : evas[evas.length-1];
-  const cards = orden.filter(([t]) => (t.evaluacion||1) === evaVista).map(([t,i]) => {
+  // pestañas: las evaluaciones del curso actual del grupo y, aparte, los temas de cursos anteriores
+  const evas = [...new Set(TEMAS.filter(delCurso).map(t => t.evaluacion || 1))].sort();
+  const hayPasado = TEMAS.some(t => !delCurso(t));
+  const actual = evaluacionHoy();
+  if (!evas.includes(evaVista) && !(evaVista === 'pasado' && hayPasado)) evaVista = evas.includes(actual) ? actual : evas.length ? evas[evas.length-1] : 'pasado';
+  const cards = orden.filter(([t]) => evaVista === 'pasado' ? !delCurso(t) : delCurso(t) && (t.evaluacion||1) === evaVista).map(([t,i]) => {
     const fd = faltan(proxF(t));
     const cuenta = fd===null ? '' : fd<0 ? '<div class="cuenta-atras pasado">✅ Examen hecho</div>' : fd===0 ? '<div class="cuenta-atras hoy">🔥 ¡El examen es HOY!</div>' : fd===1 ? '<div class="cuenta-atras hoy">⏰ ¡El examen es MAÑANA!</div>' : '<div class="cuenta-atras">⏰ Faltan <b>'+fd+'</b> días</div>';
     const d = st(t).dias, hechos = t.dias.filter((_,k)=>d[k]&&d[k].done).length;
@@ -1838,13 +1846,13 @@ function inicio(){
     ${TEMAS.length ? (() => { const p_ = P(), hecho = p_.diarioFecha === new Date().toDateString(), racha = (p_.diarioFecha === new Date().toDateString() || p_.diarioFecha === new Date(Date.now()-864e5).toDateString()) ? (p_.diarioRacha||0) : 0;
       return `<button class="big ${hecho ? 'w' : 'y latido'}" id="diario" style="width:100%;margin:0 0 12px">${hecho ? '✅ Reto del día hecho' : '🌟 Reto del día'}${racha ? ` · 🔥 ${racha} ${racha === 1 ? 'día' : 'días seguidos'}` : ''}${hecho ? '<br><small style="font-weight:500">Vuelve mañana para seguir la racha (puedes repetirlo para practicar)</small>' : ''}</button>`; })() : ''}
     <div class="acciones"><button class="big" id="rank">🏆 Ranking</button>${botonesPremios()}</div>
-    <div class="tabs" style="margin-top:6px">${evas.map(n=>`<button class="tab ${n===evaVista?'on':''}" data-eva="${n}">${n<actual?'📦':'📘'} ${n}ª Evaluación${n<actual?' (repaso)':''}</button>`).join('')}</div>
-    ${evaVista<actual?'<div class="panel" style="padding:10px 14px">📦 Estos temas son de una evaluación que ya terminó. Puedes jugarlos para repasar cuando quieras.</div>':''}
+    <div class="tabs" style="margin-top:6px">${evas.map(n=>`<button class="tab ${n===evaVista?'on':''}" data-eva="${n}">${n<actual?'📦':'📘'} ${n}ª Evaluación${n<actual?' (repaso)':''}</button>`).join('')}${hayPasado?`<button class="tab ${evaVista==='pasado'?'on':''}" data-eva="pasado">🎒 Otros cursos</button>`:''}</div>
+    ${evaVista==='pasado'?'<div class="panel" style="padding:10px 14px">🎒 Estos temas son de otros cursos (por ejemplo, del curso pasado). Siguen aquí para repasar cuando quieras, ¡y tus puntos y premios también!</div>':evaVista<actual?'<div class="panel" style="padding:10px 14px">📦 Estos temas son de una evaluación que ya terminó. Puedes jugarlos para repasar cuando quieras.</div>':''}
     ${TEMAS.length ? '' : '<div class="panel" style="background:#fff7d6">📚 <b>Este grupo todavía no tiene temas.</b> Una persona adulta puede elegir temas ya preparados o subir la materia del examen en <b>👨‍👩‍👧 Zona de familias</b> (en la pantalla «¿Quién juega?»).</div>'}
     <div class="grid">${cards}<div class="tcard soon">📚 Los temas nuevos<br>aparecerán aquí</div></div>`;
   app.querySelectorAll('.tcard[data-i]').forEach(b => b.onclick = () => tema(TEMAS[b.dataset.i]));
   app.querySelector('#cambia').onclick = quienJuega;
-  app.querySelectorAll('[data-eva]').forEach(b => b.onclick = () => { evaVista = +b.dataset.eva; inicio(); });
+  app.querySelectorAll('[data-eva]').forEach(b => b.onclick = () => { evaVista = b.dataset.eva === 'pasado' ? 'pasado' : +b.dataset.eva; inicio(); });
   const edita = () => editaJugador(PF.actual, inicio);
   app.querySelector('#mipj').onclick = edita; app.querySelector('#editpj').onclick = edita;
   app.querySelector('#ayuda').onclick = () => guiaNinos(inicio);
@@ -1967,6 +1975,14 @@ function zonaFamilias(volver, aviso){
         ? '🔒 <b>Grupo cerrado:</b> nadie nuevo puede entrar, aunque tenga el código. <button class="big w" id="abrecierra" data-v="1" style="margin-top:6px">🔓 Abrir para que entre alguien</button>'
         : '🔓 <b>Grupo abierto:</b> entra quien tenga el código. Cuando estén todas las familias, cerradlo. <button class="big w" id="abrecierra" data-v="0" style="margin-top:6px">🔒 Cerrar el grupo</button>'}</div>` : ''}
     </div>` : ''}
+    ${ONLINE && GR && admin ? `<div class="panel" id="cursobox"><h2 style="margin-top:0">🎒 Curso del grupo</h2>
+      <p style="margin:0 0 8px">Ahora: <b>${esc(GR.curso || 'sin curso')}</b> · ${evaluacionHoy()}ª evaluación <small>(cambia sola por la fecha)</small></p>
+      <p style="margin:0 0 10px;font-size:.92rem;opacity:.85">En septiembre, pulsad «Empezar el curso nuevo»: los temas de este curso pasan a la pestaña <b>🎒 Otros cursos</b> para repasar, y los niños <b>conservan todos sus puntos y premios</b>.</p>
+      <button class="big w" id="cursonuevo">🎒 Empezar el curso nuevo</button>
+      <div id="cursoform" style="display:none;margin-top:10px">
+        <label class="lab">Nombre del grupo</label><input id="gnom2" class="campo izq" maxlength="50" value="${esc(GR.nombre)}">
+        <label class="lab">Curso nuevo</label><div class="sw" id="curso2">${CURSOS.map(c => `<button class="chipb ${c === siguienteCurso(GR.curso) ? 'sel' : ''}" data-v="${c}">${c}</button>`).join('')}</div>
+        <button class="big g" id="guardacurso" style="margin-top:10px">💾 Guardar</button> <span id="cursomsg" style="font-weight:600"></span></div></div>` : ''}
     ${ONLINE && GR && admin ? `<div class="panel"><h2 style="margin-top:0">📚 Temas ya preparados</h2>
       <p style="margin:0 0 10px">Marca los que estudia vuestro grupo. Los temas que preparéis con vuestra materia aparecerán solos.</p>
       <div id="catalogo">${CATALOGO.map(t => `<label class="envio" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-cat="${esc(t.id)}" ${(GR.temas_catalogo||[]).includes(t.id) ? 'checked' : ''} style="width:24px;height:24px;flex:none"><span>${t.emoji} <b>${esc(t.asignatura)}</b> · ${esc(t.titulo)}${t.curso ? ' <small>('+esc(t.curso)+')</small>' : ' <small>(3º Primaria)</small>'}</span></label>`).join('')}</div>
@@ -2012,6 +2028,7 @@ function zonaFamilias(volver, aviso){
         ${antiguos().length ? '<button class="big w" id="antiguos">📦 Pasar jugadores antiguos de este aparato</button>' : ''}
         <button class="big w" id="salirgrupo">👋 Salir de este grupo</button>
         <button class="big w" id="salir" style="color:#c0392b">🚪 Salir de la cuenta</button></div>
+      <div id="mover" style="margin-top:14px"></div>
       <p style="margin:14px 0 0;font-size:.9rem"><a href="privacidad.html" target="_blank" rel="noopener">🔒 Privacidad y condiciones de uso</a> · <a href="#" id="borrarcuenta" style="color:#c0392b">🗑️ Borrar mi cuenta y todos mis datos</a></p></div>` : ''}`;
   const q = s => app.querySelector(s);
   q('.back').onclick = volver;
@@ -2030,6 +2047,25 @@ function zonaFamilias(volver, aviso){
         PF.lista = PF.lista.filter(j => j.grupo !== GR.id); PF.actual = null; guardaPF(); guardaGR(null); eligeGrupo();
       } catch(e){ alert('No se ha podido: '+e.message); }
     };
+    (async () => { // mover a un niño a otro grupo (cambio de clase o de colegio)
+      const box = q('#mover'), mios = misNinos(); if (!box || !mios.length) return;
+      try {
+        const otros = (await api('/rest/v1/miembros?select=grupos(id,nombre,curso)&usuario_id=eq.'+SES.uid)).map(f => f.grupos).filter(g => g && g.id !== GR.id);
+        if (!box.isConnected) return;
+        box.innerHTML = `<h3 style="margin:0 0 6px">🧒 ¿Ha cambiado de clase o de colegio?</h3>` + (otros.length
+          ? `<p style="margin:0 0 8px;font-size:.92rem">Mueve a tu niño al otro grupo <b>con todos sus puntos y premios</b>.</p>` + mios.map(j => `<div class="envio" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(j.nombre)}</b> ➜
+              <select class="campo izq" data-a="${esc(j.id)}" style="flex:1;min-width:160px;margin:0">${otros.map(g => `<option value="${esc(g.id)}">${esc(g.nombre)}${g.curso ? ' · '+esc(g.curso) : ''}</option>`).join('')}</select>
+              <button class="pill" data-mueve="${esc(j.id)}" style="display:inline-flex">Mover</button></div>`).join('')
+          : `<p style="margin:0;font-size:.92rem">Primero uníos al grupo nuevo con su código (botón «🔀 Cambiar de grupo / unirme a otro»). Después, desde aquí podréis <b>mover a vuestro niño con todos sus puntos</b>.</p>`);
+        box.querySelectorAll('[data-mueve]').forEach(b => b.onclick = async () => {
+          const j = PF.lista.find(x => x.id === b.dataset.mueve), sel = box.querySelector(`[data-a="${CSS.escape(b.dataset.mueve)}"]`), g = otros.find(x => x.id === sel.value);
+          if (!j || !g || !confirm('¿Mover a «'+j.nombre+'» al grupo «'+g.nombre+'»? Se lleva todos sus puntos y premios, y dejará de salir en este grupo.')) return;
+          try { await sync(); await api('/rest/v1/ninos?id=eq.'+encodeURIComponent(j.id), {method:'PATCH', headers:{Prefer:'return=minimal'}, body:JSON.stringify({grupo_id:g.id})});
+            j.grupo = g.id; if (PF.actual === j.id) PF.actual = null; guardaPF(); toast('✅ '+esc(j.nombre)+' ya está en «'+esc(g.nombre)+'».'); vuelve();
+          } catch(e){ alert('No se ha podido: '+e.message); }
+        });
+      } catch(e){}
+    })();
     q('#borrarcuenta').onclick = async e => {
       e.preventDefault();
       if (!confirm('¿Borrar tu cuenta para siempre? Se borrarán tus niños, sus puntos y tu cuenta. No se puede deshacer.')) return;
@@ -2041,6 +2077,19 @@ function zonaFamilias(volver, aviso){
       } catch(e){ alert('No se ha podido: '+e.message); }
     };
     if (admin){
+      let curso2 = siguienteCurso(GR.curso);
+      q('#cursonuevo').onclick = () => { q('#cursoform').style.display = ''; q('#cursonuevo').style.display = 'none'; };
+      app.querySelectorAll('#curso2 button').forEach(b => b.onclick = () => { curso2 = b.dataset.v; app.querySelectorAll('#curso2 button').forEach(x => x.classList.toggle('sel', x === b)); });
+      q('#guardacurso').onclick = async () => {
+        const nombre = q('#gnom2').value.trim().replace(/\s+/g,' '); if (!nombre) return sacude(q('#gnom2'));
+        if (!curso2){ q('#cursomsg').textContent = '⚠️ Elige el curso.'; return; }
+        if (!confirm('¿Pasar el grupo a «'+curso2+'»? Los temas de '+(GR.curso||'este curso')+' quedarán en «🎒 Otros cursos» para repasar. No se borra nada.')) return;
+        q('#cursomsg').textContent = '⏳ Guardando...';
+        try { await api('/rest/v1/grupos?id=eq.'+GR.id, {method:'PATCH', headers:{Prefer:'return=minimal'}, body:JSON.stringify({nombre, curso:curso2})});
+          GR.nombre = nombre; GR.curso = curso2; guardaGR(GR); evaVista = 99; confeti(60); fanfarria();
+          vuelve(); toast('🎒 ¡Curso nuevo! Ya podéis crear los temas de '+esc(curso2)+'.');
+        } catch(e){ q('#cursomsg').innerHTML = '❌ '+msgError(e); }
+      };
       q('#abrecierra').onclick = async () => {
         const abierto = q('#abrecierra').dataset.v === '1';
         try { await api('/rest/v1/grupos?id=eq.'+GR.id, {method:'PATCH', headers:{Prefer:'return=minimal'}, body:JSON.stringify({abierto})});
