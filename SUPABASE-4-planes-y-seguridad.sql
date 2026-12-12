@@ -33,6 +33,7 @@ create policy "ver planes" on planes for select to anon, authenticated using (tr
 revoke all on planes from anon, authenticated;
 grant select on planes to anon, authenticated;
 
+alter table grupos alter column prueba_hasta set default (current_date + 30);    -- un mes de prueba gratis
 alter table grupos add column if not exists plan_hasta date;                     -- hasta cuándo está pagado
 alter table grupos add column if not exists abierto boolean not null default true; -- admite familias nuevas
 alter table grupos add column if not exists protegido boolean not null default false; -- no se puede borrar nunca
