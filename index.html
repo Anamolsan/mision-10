@@ -1573,6 +1573,7 @@ function entrar(modo, aviso){
       <h2 style="margin:6px 0">${crear ? 'Crear cuenta de familia' : 'Entrar con tu cuenta'}</h2>
       <p style="margin:0 0 6px;opacity:.85">La cuenta es para la mamá, el papá o quien cuide de los niños. <b>Los niños no necesitan email.</b></p>
       ${aviso ? `<div class="panel" style="background:#fff7d6;margin:8px 0">${aviso}</div>` : ''}
+      ${crear && !aviso && localStorage.getItem('m10-inv') ? `<div class="panel" style="background:#fff7d6;margin:8px 0">🎁 <b>¡Te ha invitado otra familia!</b> Crea tu cuenta y después el grupo de vuestra clase (o únete con un código si ya existe). <b>El primer mes es gratis.</b></div>` : ''}
       <div style="text-align:left">
         ${crear ? `<label class="lab">Tu nombre <small>(así te verán las otras familias)</small></label><input id="nom" class="campo izq" maxlength="40" autocomplete="name" placeholder="Por ejemplo: Mamá de Álvaro">` : ''}
         <label class="lab">Email</label><input id="em" class="campo izq" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="tu@email.com">
@@ -1667,7 +1668,7 @@ async function cierraSesion(){
   try { await authPost('logout', {}, SES && SES.access); } catch(e){}
   PF.lista.filter(j => j.grupo && !j.pendiente).forEach(j => localStorage.removeItem('estudia-p-'+j.id));
   PF.lista = PF.lista.filter(j => !j.grupo || j.pendiente); PF.actual = null; guardaPF();
-  guardaSes(null); guardaGR(null); ACC = null; localStorage.removeItem('m10-acceso'); zonaOK = false; entrar();
+  guardaSes(null); guardaGR(null); ACC = null; localStorage.removeItem('m10-acceso'); MI_INV = null; localStorage.removeItem('m10-inv-mio'); zonaOK = false; entrar();
 }
 
 const siguienteCurso = c => { const i = CURSOS.indexOf(c); return i >= 0 && i < CURSOS.length - 2 ? CURSOS[i+1] : c; };
@@ -1792,7 +1793,8 @@ function sigueArranque(){ if (antiguos().length && !PF.noPreguntar) pasarAntiguo
 async function arranque(){
   if (!ONLINE) return quienJuega();
   if (/access_token|error_description/.test(location.hash)){ if (await enlaceAuth()) return; }
-  if (!SES) return entrar();
+  if (!SES) return localStorage.getItem('m10-inv') ? entrar('crear') : entrar();
+  apuntaInvitacion();
   if (!GR) return eligeGrupo();
   aplicaTemas(); sigueArranque();
   // en segundo plano: el grupo y los niños al día
@@ -2027,7 +2029,8 @@ function zonaFamilias(volver, aviso){
         <span style="flex:1;min-width:170px"><b>${esc(c.asignatura||'')}</b> · ${esc(c.titulo||'')}${c.fecha ? ' <small>(examen el '+esc(fechaES(c.fecha))+')</small>' : ''}</span>
         <span class="sw" style="margin:0">${[1,2,3].map(n => `<button class="chipb ${(c.evaluacion||1)===n?'sel':''}" data-teva="${esc(r.id)}" data-n="${n}">${n}ª</button>`).join('')}</span>
         <button class="pill" data-tborra="${esc(r.id)}" style="display:inline-flex" title="Quitar el tema">🗑️</button></div>`; }).join('')}</div>` : ''}
-    ${ONLINE && GR ? `<div class="panel" id="planbox"><h2 style="margin-top:0">⭐ Tu suscripción</h2><div id="plan">⏳ Cargando...</div></div>` : ''}
+    ${ONLINE && GR ? `<div class="panel" id="planbox"><h2 style="margin-top:0">⭐ Tu suscripción</h2><div id="plan">⏳ Cargando...</div></div>
+    <div class="panel" style="text-align:center"><h2 style="margin-top:0">🎁 Invita a otra clase y gana 1 mes gratis</h2><div id="invbox">⏳ Cargando...</div></div>` : ''}
     <div class="panel">
       <h2 style="margin-top:0">📤 Crear un tema o preparar un examen</h2>
       <p style="margin:0 0 6px;font-size:.92rem;opacity:.85">💡 Al empezar la evaluación cread el tema con lo que están dando, aunque no sepáis el examen. Cuando la profe diga qué entra, elegid «🎯 Ya sabemos el examen» y se crea la parte de entrenamiento.</p>
@@ -2114,7 +2117,7 @@ function zonaFamilias(volver, aviso){
       if (await pideTexto('Para confirmarlo, escribe BORRAR en mayúsculas:') !== 'BORRAR') return;
       try { await rpc('borrar_mi_cuenta');
         PF.lista.filter(j => j.grupo).forEach(j => localStorage.removeItem('estudia-p-'+j.id));
-        PF.lista = PF.lista.filter(j => !j.grupo); PF.actual = null; guardaPF(); guardaSes(null); guardaGR(null); ACC = null; localStorage.removeItem('m10-acceso'); zonaOK = false;
+        PF.lista = PF.lista.filter(j => !j.grupo); PF.actual = null; guardaPF(); guardaSes(null); guardaGR(null); ACC = null; localStorage.removeItem('m10-acceso'); MI_INV = null; localStorage.removeItem('m10-inv-mio'); zonaOK = false;
         entrar('crear', '✅ Tu cuenta y tus datos se han borrado.');
       } catch(e){ avisa('No se ha podido: '+e.message); }
     };
@@ -2274,7 +2277,7 @@ function zonaFamilias(volver, aviso){
         ${ac.plan === 'fundadora' ? '' : tarjetasPlanes(planes, ac)}`;
       conectaPlanes(box, planes);
     } catch(e){ if (box.isConnected) box.textContent = 'No se ha podido cargar la suscripción.'; }
-  };  if (ONLINE && GR) cargaPlan();
+  };  if (ONLINE && GR){ cargaPlan(); panelInvitar(q('#invbox')); }
 }
 let vigila;
 // pide al servidor que prepare un envío (si el programa aún no está instalado, se queda "en cola")
@@ -2319,6 +2322,7 @@ async function pantallaSuscripcion(){
       <h2 style="margin:6px 0">¡Gracias por probar Misión 10!</h2>
       <p class="lx" style="font-size:1.05rem">${estadoAcceso(ACC)}<br>Para que tus niños sigan jugando, una persona adulta tiene que elegir un plan.</p>
       <div id="planes" style="text-align:left">⏳ Cargando planes...</div>
+      <div class="panel" style="margin:14px 0 0"><h3 style="margin-top:0">🎁 …o invita a otra clase y gana 1 mes gratis</h3><div id="invbox">⏳ Cargando...</div></div>
       <div style="display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:16px">
         <button class="big l" id="comprueba">✅ Ya me he suscrito: comprobar</button>
         <button class="pill" id="zona" style="display:inline-flex">👨‍👩‍👧 Zona de familias</button>
@@ -2327,6 +2331,7 @@ async function pantallaSuscripcion(){
   const q = s => app.querySelector(s);
   q('#salir').onclick = cierraSesion;
   q('#zona').onclick = () => zonaFamilias(pantallaSuscripcion);
+  panelInvitar(q('#invbox'));
   q('#comprueba').onclick = async () => { q('#msg').textContent = '⏳ Comprobando...'; await traeAcceso();
     if (ACC && ACC.activo){ confeti(60); fanfarria(); toast('🎉 ¡Suscripción activa! A jugar.'); try { await refrescaGrupo(); } catch(e){} quienJuega(); }
     else q('#msg').textContent = 'Todavía no nos ha llegado el pago. Si acabas de pagar, espera un minuto y vuelve a pulsar.'; };
@@ -2334,6 +2339,51 @@ async function pantallaSuscripcion(){
   catch(e){ const box = q('#planes'); if (box) box.textContent = 'No se han podido cargar los planes. Comprueba la conexión.'; }
 }
 const sinAcceso = () => ONLINE && SES && ACC && ACC.activo === false;
+
+// ---------- invitar a otra clase (1 mes gratis) y compartir logros ----------
+const WEB = location.origin + location.pathname;
+let MI_INV = leeJSON('m10-inv-mio');   // mi código para invitar (sirve sin conexión)
+async function traeInvitacion(){
+  if (!ONLINE || !SES) return MI_INV;
+  try { MI_INV = await rpc('mi_invitacion'); localStorage.setItem('m10-inv-mio', JSON.stringify(MI_INV)); } catch(e){}
+  return MI_INV;
+}
+const enlaceInv = () => WEB + (MI_INV && MI_INV.codigo ? '?inv=' + MI_INV.codigo : '');
+const textoInv = () => '¡Hola! Te recomiendo Misión 10, un juego para que los niños estudien los exámenes del cole jugando: preguntas, retos y premios con los temas de su clase. Se crea un grupo para la clase y todas las familias comparten los temas. El primer mes es gratis: ' + enlaceInv();
+// al llegar desde un enlace de invitación: se guarda hasta que se crea la cuenta
+(() => { const c = new URLSearchParams(location.search).get('inv');
+  if (c && /^[A-Z0-9]{6}$/i.test(c)) localStorage.setItem('m10-inv', c.toUpperCase());
+  if (c !== null) history.replaceState(null, '', location.pathname + location.hash); })();
+async function apuntaInvitacion(){
+  const c = localStorage.getItem('m10-inv'); if (!c || !ONLINE || !SES) return;
+  try { await rpc('apuntar_invitacion', {codigo:c}); localStorage.removeItem('m10-inv'); } catch(e){}
+}
+// compartir por WhatsApp (o lo que tenga el aparato); el enlace lleva el código de invitación de la familia
+function compartir(texto){
+  const todo = texto + '\n\n¿Os atrevéis? ' + enlaceInv();
+  if (navigator.share) navigator.share({title:'Misión 10', text:todo}).catch(()=>{});
+  else window.open('https://wa.me/?text=' + encodeURIComponent(todo), '_blank', 'noopener');
+}
+function panelInvitar(box){
+  const pinta = inv => {
+    if (!box.isConnected) return;
+    if (!inv || !inv.codigo){ box.innerHTML = 'No se ha podido cargar tu enlace. Comprueba la conexión.'; return; }
+    const fund = ACC && ACC.plan === 'fundadora', paga = ACC && (ACC.plan === 'mensual' || ACC.plan === 'anual');
+    const meses = Math.round((inv.regalo_dias || 0) / 30);
+    box.innerHTML = (fund
+      ? `<p style="margin:0 0 8px">Vosotros ya no pagáis nunca 💛, pero si recomendáis Misión 10 a familias de <b>otras clases</b> nos ayudáis muchísimo a que siga creciendo.</p>`
+      : `<p style="margin:0 0 8px">Pasa tu enlace a una familia de <b>otra clase</b> (o de otro colegio). Cuando cree el grupo de su clase y se unan <b>3 familias</b>, tú ganas <b>1 mes gratis</b>. Puedes ganar hasta 12 meses.${paga ? '<br><small>Si ya pagas la suscripción, los meses ganados se usan cuando dejes de pagar.</small>' : ''}</p>`)
+      + `<div style="font-weight:700;word-break:break-all;background:#fff7d6;border:3px solid var(--sol);border-radius:16px;padding:8px 12px;margin:0 0 10px">${esc(enlaceInv())}</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <a class="big g" id="invwa" href="https://wa.me/?text=${encodeURIComponent(textoInv())}" target="_blank" rel="noopener" style="text-decoration:none">💬 Enviar por WhatsApp</a>
+        <button class="big w" id="invcopia">📋 Copiar el mensaje</button></div>
+      ${inv.invitadas ? `<p style="margin:10px 0 0">👏 Familias que han entrado con tu enlace: <b>${inv.invitadas}</b>${inv.premios ? ` · clases que ya cuentan: <b>${inv.premios}</b>${fund ? '' : ` (<b>+${meses} ${meses === 1 ? 'mes' : 'meses'}</b> gratis)`}` : ''}</p>` : ''}`;
+    box.querySelector('#invcopia').onclick = async () => { try { await navigator.clipboard.writeText(textoInv()); toast('📋 Mensaje copiado. Pégalo en WhatsApp.'); } catch(e){ pideTexto('Copia este texto:', textoInv()); } };
+    if (navigator.share) box.querySelector('#invwa').onclick = e => { e.preventDefault(); navigator.share({title:'Misión 10', text:textoInv()}).catch(()=>{}); };
+  };
+  if (MI_INV) pinta(MI_INV);
+  traeInvitacion().then(pinta);
+}
 
 // reduce la foto para que pese poco (máx. 1600 px)
 function reduceFoto(file){
@@ -2723,8 +2773,11 @@ function sesion(t, pasos, opt){
       ${(() => { const hoy = new Date().toDateString(); const p = P(); if (p.hoyFecha !== hoy){ p.hoyFecha = hoy; p.hoySesiones = 0; } p.hoySesiones++; save();
         return p.hoySesiones >= 3 ? '<div class="pausa">🧘 <b>¡Llevas un buen rato estudiando!</b> Haz una pausa de 5 minutos: bebe agua y muévete. Tu cerebro guarda mejor lo aprendido cuando descansa.</div>' : ''; })()}
       <p class="lx" style="font-size:1.05rem">🔁 Cada vez que juegas, las preguntas cambian. ¡Puedes seguir practicando todo lo que quieras!</p>
-      <div class="btnrow" style="justify-content:center">${cofresPend()?`<button class="big y latido" data-cofre>🎁 ¡Abrir cofre! (${cofresPend()})</button>`:''}${k!==undefined && !ultimo?`<button class="big g" id="sig">➡️ Seguir con la Parte ${k+2}</button>`:''}${k!==undefined?`<button class="big l" id="otra">🔁 Otra vez con preguntas nuevas</button>`:`<button class="big l" id="otra">⚡ Otro repaso</button>`}<button class="big w" id="vol">Volver al camino</button></div></div>`;
+      <div class="btnrow" style="justify-content:center">${cofresPend()?`<button class="big y latido" data-cofre>🎁 ¡Abrir cofre! (${cofresPend()})</button>`:''}${k!==undefined && !ultimo?`<button class="big g" id="sig">➡️ Seguir con la Parte ${k+2}</button>`:''}${k!==undefined?`<button class="big l" id="otra">🔁 Otra vez con preguntas nuevas</button>`:`<button class="big l" id="otra">⚡ Otro repaso</button>`}<button class="big w" id="vol">Volver al camino</button></div>
+      ${est === 3 || record ? '<div style="margin-top:12px"><button class="pill" id="comparte" style="display:inline-flex">📲 Enseñárselo a la familia</button></div>' : ''}</div>`;
     app.querySelector('#vol').onclick = () => tema(t);
+    const cp = app.querySelector('#comparte'); if (cp) cp.onclick = () => compartir(
+      (est === 3 ? '⭐⭐⭐ ¡' + NOMBRE + ' ha conseguido 3 estrellas' : '🏅 ¡' + NOMBRE + ' ha batido su récord') + ' en ' + t.asignatura + ' · ' + t.titulo + (k !== undefined ? ' (Parte ' + (k+1) + ')' : '') + ' en Misión 10!' + (record ? ' 🏅 ¡Nuevo récord: ' + fmt(ganados) + ' puntos!' : ''));
     const sg = app.querySelector('#sig'); if (sg) sg.onclick = () => empiezaDia(t, k+1);
     app.querySelector('#otra').onclick = () => k !== undefined ? empiezaDia(t, k) : relampago(t);
     conecta(() => tema(t));
@@ -2769,8 +2822,16 @@ function sesion(t, pasos, opt){
       ${record ? '<div class="record">🏅 ¡NUEVO RÉCORD!</div>' : mejor ? `<p style="margin:4px 0">🏅 Tu récord: <b>${mejor}</b></p>` : ''}
       <div class="marcador"><div>Puntos ganados<b>+${fmt(ganados)}</b></div><div>Aciertos<b>${aciertos} de ${respondidas}</b></div><div>Mejor racha<b>🔥 ${mejorSesion}</b></div></div>
       <p class="lx" style="font-size:1.1rem">${frase}${bonus ? ` Premio: <b>+${bonus}</b> ⭐` : ''}</p>
-      <div class="btnrow" style="justify-content:center">${cofresPend()?`<button class="big y latido" data-cofre>🎁 ¡Abrir cofre! (${cofresPend()})</button>`:''}${R !== 'diario' ? `<button class="big l" id="otra">🔁 Otra vez</button>` : ''}<button class="big w" id="vol">${R === 'diario' ? 'Volver al inicio' : 'Volver al camino'}</button></div></div>`;
+      <div class="btnrow" style="justify-content:center">${cofresPend()?`<button class="big y latido" data-cofre>🎁 ¡Abrir cofre! (${cofresPend()})</button>`:''}${R !== 'diario' ? `<button class="big l" id="otra">🔁 Otra vez</button>` : ''}<button class="big w" id="vol">${R === 'diario' ? 'Volver al inicio' : 'Volver al camino'}</button></div>
+      ${valor ? '<div style="margin-top:12px"><button class="pill" id="comparte" style="display:inline-flex">📲 Enseñárselo a la familia</button></div>' : ''}</div>`;
     app.querySelector('#vol').onclick = volver;
+    const cp = app.querySelector('#comparte'); if (cp) cp.onclick = () => {
+      const de = ' de ' + t.asignatura + ' · ' + t.titulo, rec = record ? ' 🏅 ¡Nuevo récord!' : '';
+      compartir(R === 'examen' ? '🎓 ¡' + NOMBRE + ' ha sacado un ' + txtValor + ' en el examen de prueba' + de + ' en Misión 10!' + rec
+        : R === 'crono' ? '⏱️ ¡' + NOMBRE + ' ha acertado ' + aciertos + ' preguntas en 90 segundos' + de + ' en Misión 10!' + rec
+        : R === 'vidas' ? '❤️ ¡' + NOMBRE + ' ha superado ' + aciertos + ' preguntas en Supervivencia' + de + ' en Misión 10!' + rec
+        : '🌟 ¡' + NOMBRE + ' lleva ' + (p_.diarioRacha || 1) + ' ' + ((p_.diarioRacha || 1) === 1 ? 'día' : 'días seguidos') + ' haciendo el reto del día en Misión 10!');
+    };
     const ot = app.querySelector('#otra'); if (ot) ot.onclick = () => reto(t, R);
     conecta(volver);
     speak(strip(titulo));
