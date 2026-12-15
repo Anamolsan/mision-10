@@ -2038,7 +2038,7 @@ function zonaFamilias(volver, aviso){
       <div class="sw" id="dest"><button class="chipb sel" data-v="nuevo">📘 Un tema nuevo</button><button class="chipb" data-v="examen">🎯 Ya sabemos el examen de un tema</button><button class="chipb" data-v="parte">➕ Más partes de un tema que ya está</button></div>
       <select id="tdest" class="campo izq" style="display:none;margin-top:8px">${GR.temas.map(r => `<option value="${esc(r.id)}">${esc((r.contenido||{}).asignatura||'')} · ${esc((r.contenido||{}).titulo||'')}${(r.contenido||{}).fecha ? ' (examen el '+esc(fechaES(r.contenido.fecha))+')' : ''}</option>`).join('')}</select>` : ''}
       <label class="lab">¿Cómo queréis contarlo?</label>
-      <div class="sw" id="modo"><button class="chipb sel" data-v="fotos">📷 Con fotos (libro, apuntes, fotocopias, hoja de la profe)</button><button class="chipb" data-v="texto">✍️ Escribiéndolo</button></div>
+      <div class="sw" id="modo"><button class="chipb sel" data-v="fotos">📷 Con fotos (libro, apuntes, fotocopias, hoja de la profe)</button><button class="chipb" data-v="texto">✍️ Sin fotos: escribiéndolo</button></div>
       <label class="lab">Curso</label>
       <div class="sw" id="curso">${CURSOS.filter(c => c !== 'Otro').map(c=>`<button class="chipb ${GR && GR.curso===c ? 'sel' : ''}" data-v="${c}">${c}</button>`).join('')}</div>
       <div class="solonuevo"><label class="lab">Asignatura</label>
@@ -2216,10 +2216,13 @@ function zonaFamilias(volver, aviso){
     app.querySelectorAll('#previas [data-q]').forEach(b => b.onclick = () => { fotos.splice(+b.dataset.q,1); b.parentElement.remove(); });
   };
   q('#enviar').onclick = async () => {
-    const est = q('#estado'), texto = sel.modo === 'texto', notas = q('#notas').value.trim(), examen = destino === 'examen';
+    const notas = q('#notas').value.trim(), examen = destino === 'examen';
+    // sin fotos pero con lo que están dando escrito: se crea igual, escribiéndolo
+    if (sel.modo === 'fotos' && !fotos.length && notas.length >= 15){ sel.modo = 'texto'; app.querySelectorAll('#modo button').forEach(x => x.classList.toggle('sel', x.dataset.v === 'texto')); pintaModo(); }
+    const est = q('#estado'), texto = sel.modo === 'texto';
     const r = destino === 'nuevo' ? null : temaElegido(), rc = (r && r.contenido) || {};
     const tema_ = r ? String(rc.titulo||'').slice(0,60) : q('#tema').value.trim(), asig = r ? (rc.asignatura || 'Otra') : sel.asig, eva = r ? (rc.evaluacion || evaluacionHoy()) : +sel.eva;
-    const falta = [!sel.curso&&'curso', destino!=='nuevo'&&!r&&'elegir el tema', !asig&&'asignatura', !tema_&&'tema', !eva&&'evaluación', examen&&!q('#fecha').value&&'la fecha del examen', !texto&&!fotos.length&&'fotos',
+    const falta = [!sel.curso&&'curso', destino!=='nuevo'&&!r&&'elegir el tema', !asig&&'asignatura', !tema_&&'tema', !eva&&'evaluación', examen&&!q('#fecha').value&&'la fecha del examen', !texto&&!fotos.length&&'fotos (o, si no tenéis fotos, escribid abajo qué están estudiando)',
       texto&&notas.length<15&&(examen ? 'contar qué entra en el examen (al menos una frase)' : 'contar qué están estudiando (al menos una frase)')].filter(Boolean);
     if (falta.length){ est.innerHTML = '⚠️ Falta: ' + falta.join(', '); return; }
     if (!q('#aceptomat').checked){ est.innerHTML = '⚠️ Marca la casilla de arriba para enviar.'; return sacude(q('#aceptomat')); }
